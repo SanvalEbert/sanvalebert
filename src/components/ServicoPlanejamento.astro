@@ -1,0 +1,287 @@
+---
+// Serviço "Planejamento e materiais da disciplina", primeiro serviço do painel para professores.
+// Nesta fase de testes, o interesse é registrado pelo WhatsApp, com mensagem pronta.
+import Base from '../layouts/Base.astro';
+import { contatoWhatsApp, link, type Idioma } from '../data/site';
+import { tr } from '../i18n/tr';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+
+const t = tr(idioma, {
+  pt: {
+    titulo: 'Planejamento e materiais da disciplina · IA para Professores · Sanval Ebert',
+    descricao: 'Serviço para professores da educação básica e do ensino superior: a partir do plano de ensino e do calendário, o ambiente monta o cronograma e produz materiais de estudo interativos, atividades e avaliações.',
+    voltar: 'Painel de serviços',
+    rotulo: 'Serviço 01 · Fase de testes',
+    chamada: ['Do plano de ensino aos', 'materiais de cada aula.'],
+    resumo: 'Você envia o plano de ensino e o calendário. O ambiente distribui o conteúdo pelas aulas do período e produz o material de estudo de cada encontro, alinhado às diretrizes do seu contexto. Você revisa e decide o que vai para a turma.',
+    participar: 'Quero participar do teste',
+    mensagem: 'Olá, Sanval! Quero participar da fase de testes do serviço Planejamento e materiais da disciplina. Atuo em: ',
+    comoFunciona: 'Como funciona',
+    exemploRotulo: 'Exemplo de material',
+    exemplo: { contexto: 'Ensino superior · Engenharia de Computação', disciplina: 'Computação em Nuvem', aula: 'Aula 5 de 18 · 100 min', tema: 'Escalabilidade e elasticidade', itens: [['Leitura em cartões', '15 min'], ['Simulador de escalonamento automático', '20 min'], ['Diagrama de arquitetura clicável', '10 min'], ['Quiz com explicação', '10 min']] },
+    passosTitulo: 'Quatro etapas, do envio ao material',
+    passos: [
+      ['Escolha o contexto', 'Educação básica (série, componente e rede) ou ensino superior (curso e disciplina).'],
+      ['Envie os documentos', 'Plano de ensino e calendário. Horário das aulas e documentos opcionais completam o contexto.'],
+      ['Confira o cronograma', 'Cada aula com data, tema, tempo disponível e as diretrizes correspondentes.'],
+      ['Receba os materiais', 'Material de estudo interativo, atividades e avaliações para cada aula.'],
+    ],
+    contextosRotulo: 'Contextos',
+    contextosTitulo: 'O ambiente já traz as diretrizes. Você traz os documentos da sua turma.',
+    obrigatorio: 'obrigatório',
+    opcional: 'opcional',
+    basesRotulo: 'Diretrizes consideradas',
+    docsRotulo: 'Documentos que você envia',
+    contextos: [
+      { nome: 'Educação básica', bases: ['LDB (Lei 9.394/1996)', 'BNCC', 'Lei 14.945/2024 e Diretrizes Curriculares do Ensino Médio', 'Currículo da rede estadual ou municipal'], docs: [['Plano de ensino ou planejamento anual', true], ['Calendário escolar', true], ['Projeto político-pedagógico (PPP)', false], ['Planos de aula anteriores', false], ['Regimento escolar', false]] as [string, boolean][] },
+      { nome: 'Ensino superior', bases: ['LDB (Lei 9.394/1996)', 'Diretrizes Curriculares Nacionais do curso', 'Extensão na graduação (Res. CNE/CES 7/2018)', 'SINAES e ENADE (Lei 10.861/2004)'], docs: [['Plano de ensino da disciplina', true], ['Calendário acadêmico', true], ['Projeto pedagógico do curso (PPC)', false], ['Planos de aula anteriores', false], ['Avaliações anteriores', false]] as [string, boolean][] },
+    ],
+    entregaRotulo: 'O que você recebe',
+    entregaTitulo: 'Um livro digital interativo para cada aula',
+    entregaTexto: 'O material de estudo é uma aplicação web que o estudante percorre no celular ou no computador. Cada seção indica o tempo estimado, para caber no tempo da aula e no estudo fora dela.',
+    recursos: [
+      ['Leitura em cartões', 'Texto próprio, em telas curtas, com barra de progresso.'],
+      ['Simuladores', 'Controles deslizantes que mostram o efeito de cada variável.'],
+      ['Diagramas clicáveis', 'Cada parte de um esquema abre uma explicação.'],
+      ['Arrastar e soltar', 'Classificar conceitos e montar soluções a partir de um problema.'],
+      ['Cenários de decisão', 'Estudos de caso em que cada escolha tem uma consequência.'],
+      ['Quizzes e cartões de memorização', 'Correção imediata, com explicação para cada resposta.'],
+      ['Vídeos, podcasts e leituras complementares', 'Fontes oficiais indicadas por link, com o trecho a consultar.'],
+      ['Atividades e avaliações', 'Listas com gabarito e avaliações com rubrica por objetivo.'],
+    ],
+    cuidadosRotulo: 'Cuidados',
+    cuidados: [
+      'Todo material chega como rascunho para a revisão do professor.',
+      'Não é preciso enviar dados de estudantes.',
+      'Conteúdo de livros e de terceiros é indicado por referência, sem reprodução.',
+    ],
+    finalTitulo: ['Quer testar com a sua', 'disciplina?'],
+    finalTexto: 'Nesta fase, o teste é feito com um grupo de professores. Envie uma mensagem com a etapa ou o curso em que você atua.',
+  },
+  en: {
+    titulo: 'Course planning and materials · AI for Teachers · Sanval Ebert',
+    descricao: 'A service for school and university teachers: from the course plan and the calendar, the platform builds the schedule and produces interactive study materials, activities and assessments.',
+    voltar: 'Services panel',
+    rotulo: 'Service 01 · Pilot phase',
+    chamada: ['From the course plan to the', 'materials for each class.'],
+    resumo: 'You upload the course plan and the calendar. The platform spreads the content across the classes in the term and produces the study material for each session, aligned with the guidelines for your context. You review it and decide what goes to the class.',
+    participar: 'I want to join the pilot',
+    mensagem: 'Hello, Sanval! I would like to join the pilot of the Course planning and materials service. I teach: ',
+    comoFunciona: 'How it works',
+    exemploRotulo: 'Sample material',
+    exemplo: { contexto: 'Higher education · Computer Engineering', disciplina: 'Cloud Computing', aula: 'Class 5 of 18 · 100 min', tema: 'Scalability and elasticity', itens: [['Reading in cards', '15 min'], ['Auto-scaling simulator', '20 min'], ['Clickable architecture diagram', '10 min'], ['Quiz with explanations', '10 min']] },
+    passosTitulo: 'Four steps, from upload to material',
+    passos: [
+      ['Choose the context', 'School education (grade, subject and school network) or higher education (programme and course).'],
+      ['Upload the documents', 'Course plan and calendar. Class times and optional documents complete the context.'],
+      ['Check the schedule', 'Each class with its date, topic, available time and matching guidelines.'],
+      ['Receive the materials', 'Interactive study material, activities and assessments for each class.'],
+    ],
+    contextosRotulo: 'Contexts',
+    contextosTitulo: 'The platform already includes the guidelines. You bring your class documents.',
+    obrigatorio: 'required',
+    opcional: 'optional',
+    basesRotulo: 'Guidelines considered',
+    docsRotulo: 'Documents you upload',
+    contextos: [
+      { nome: 'School education', bases: ['Brazilian Education Law (LDB, Law 9,394/1996)', 'National Common Core Curriculum (BNCC)', 'Law 14,945/2024 and Upper Secondary Curriculum Guidelines', 'State or municipal curriculum'], docs: [['Course plan or annual plan', true], ['School calendar', true], ['School pedagogical project (PPP)', false], ['Previous lesson plans', false], ['School rules', false]] as [string, boolean][] },
+      { nome: 'Higher education', bases: ['Brazilian Education Law (LDB, Law 9,394/1996)', 'National Curriculum Guidelines for the programme', 'Extension in undergraduate programmes (CNE/CES Res. 7/2018)', 'SINAES and ENADE (Law 10,861/2004)'], docs: [['Course plan', true], ['Academic calendar', true], ['Programme pedagogical project (PPC)', false], ['Previous lesson plans', false], ['Previous assessments', false]] as [string, boolean][] },
+    ],
+    entregaRotulo: 'What you receive',
+    entregaTitulo: 'An interactive digital book for each class',
+    entregaTexto: 'The study material is a web application students go through on a phone or computer. Each section shows its estimated time, so it fits the class time and self-study.',
+    recursos: [
+      ['Reading in cards', 'Original text in short screens, with a progress bar.'],
+      ['Simulators', 'Sliders that show the effect of each variable.'],
+      ['Clickable diagrams', 'Each part of a diagram opens an explanation.'],
+      ['Drag and drop', 'Sorting concepts and building solutions from a problem.'],
+      ['Decision scenarios', 'Case studies where each choice has a consequence.'],
+      ['Quizzes and flashcards', 'Instant feedback, with an explanation for each answer.'],
+      ['Videos, podcasts and further reading', 'Official sources linked, with the part to consult.'],
+      ['Activities and assessments', 'Exercise sets with answer keys and assessments with rubrics.'],
+    ],
+    cuidadosRotulo: 'Safeguards',
+    cuidados: [
+      'All material arrives as a draft for the teacher to review.',
+      'No student data is needed.',
+      'Textbook and third-party content is referenced, not reproduced.',
+    ],
+    finalTitulo: ['Want to try it with your', 'course?'],
+    finalTexto: 'In this phase, the pilot runs with a group of teachers. Send a message with the level or programme you teach.',
+  },
+  es: {
+    titulo: 'Planificación y materiales de la asignatura · IA para Docentes · Sanval Ebert',
+    descricao: 'Servicio para docentes de educación básica y superior: a partir del plan de enseñanza y del calendario, la plataforma arma el cronograma y produce materiales de estudio interactivos, actividades y evaluaciones.',
+    voltar: 'Panel de servicios',
+    rotulo: 'Servicio 01 · Fase de pruebas',
+    chamada: ['Del plan de enseñanza a los', 'materiales de cada clase.'],
+    resumo: 'Usted envía el plan de enseñanza y el calendario. La plataforma distribuye el contenido entre las clases del periodo y produce el material de estudio de cada encuentro, alineado con las directrices de su contexto. Usted revisa y decide qué llega al grupo.',
+    participar: 'Quiero participar en la prueba',
+    mensagem: '¡Hola, Sanval! Quiero participar en la fase de pruebas del servicio Planificación y materiales de la asignatura. Enseño en: ',
+    comoFunciona: 'Cómo funciona',
+    exemploRotulo: 'Ejemplo de material',
+    exemplo: { contexto: 'Educación superior · Ingeniería de Computación', disciplina: 'Computación en la Nube', aula: 'Clase 5 de 18 · 100 min', tema: 'Escalabilidad y elasticidad', itens: [['Lectura en tarjetas', '15 min'], ['Simulador de escalado automático', '20 min'], ['Diagrama de arquitectura interactivo', '10 min'], ['Cuestionario con explicación', '10 min']] },
+    passosTitulo: 'Cuatro etapas, del envío al material',
+    passos: [
+      ['Elija el contexto', 'Educación básica (grado, asignatura y red) o educación superior (carrera y asignatura).'],
+      ['Envíe los documentos', 'Plan de enseñanza y calendario. El horario de clases y los documentos opcionales completan el contexto.'],
+      ['Revise el cronograma', 'Cada clase con fecha, tema, tiempo disponible y las directrices correspondientes.'],
+      ['Reciba los materiales', 'Material de estudio interactivo, actividades y evaluaciones para cada clase.'],
+    ],
+    contextosRotulo: 'Contextos',
+    contextosTitulo: 'La plataforma ya trae las directrices. Usted trae los documentos de su grupo.',
+    obrigatorio: 'obligatorio',
+    opcional: 'opcional',
+    basesRotulo: 'Directrices consideradas',
+    docsRotulo: 'Documentos que usted envía',
+    contextos: [
+      { nome: 'Educación básica', bases: ['LDB (Ley 9.394/1996)', 'Base Nacional Común Curricular (BNCC)', 'Ley 14.945/2024 y Directrices Curriculares de la Enseñanza Media', 'Currículo de la red estatal o municipal'], docs: [['Plan de enseñanza o planificación anual', true], ['Calendario escolar', true], ['Proyecto político-pedagógico (PPP)', false], ['Planes de clase anteriores', false], ['Reglamento escolar', false]] as [string, boolean][] },
+      { nome: 'Educación superior', bases: ['LDB (Ley 9.394/1996)', 'Directrices Curriculares Nacionales de la carrera', 'Extensión en el grado (Res. CNE/CES 7/2018)', 'SINAES y ENADE (Ley 10.861/2004)'], docs: [['Plan de enseñanza de la asignatura', true], ['Calendario académico', true], ['Proyecto pedagógico de la carrera (PPC)', false], ['Planes de clase anteriores', false], ['Evaluaciones anteriores', false]] as [string, boolean][] },
+    ],
+    entregaRotulo: 'Lo que usted recibe',
+    entregaTitulo: 'Un libro digital interactivo para cada clase',
+    entregaTexto: 'El material de estudio es una aplicación web que el estudiante recorre en el celular o en la computadora. Cada sección indica el tiempo estimado, para ajustarse al tiempo de clase y al estudio fuera de ella.',
+    recursos: [
+      ['Lectura en tarjetas', 'Texto propio, en pantallas cortas, con barra de progreso.'],
+      ['Simuladores', 'Controles deslizantes que muestran el efecto de cada variable.'],
+      ['Diagramas interactivos', 'Cada parte de un esquema abre una explicación.'],
+      ['Arrastrar y soltar', 'Clasificar conceptos y armar soluciones a partir de un problema.'],
+      ['Escenarios de decisión', 'Estudios de caso en los que cada elección tiene una consecuencia.'],
+      ['Cuestionarios y tarjetas de memoria', 'Corrección inmediata, con explicación para cada respuesta.'],
+      ['Videos, pódcasts y lecturas complementarias', 'Fuentes oficiales indicadas por enlace, con el fragmento a consultar.'],
+      ['Actividades y evaluaciones', 'Listas con respuestas y evaluaciones con rúbrica por objetivo.'],
+    ],
+    cuidadosRotulo: 'Cuidados',
+    cuidados: [
+      'Todo material llega como borrador para la revisión del docente.',
+      'No es necesario enviar datos de estudiantes.',
+      'El contenido de libros y de terceros se indica por referencia, sin reproducirlo.',
+    ],
+    finalTitulo: ['¿Quiere probarlo con su', 'asignatura?'],
+    finalTexto: 'En esta fase, la prueba se realiza con un grupo de docentes. Envíe un mensaje con la etapa o la carrera en la que enseña.',
+  },
+});
+const whatsapp = `${contatoWhatsApp}?text=${encodeURIComponent(t.mensagem)}`;
+---
+
+<Base idioma={idioma} pagina="planejamento" titulo={t.titulo} descricao={t.descricao}>
+  <section class="conteudo secao abre">
+    <div class="coluna">
+      <a class="italico voltar" href={link('professores', idioma)}><span aria-hidden="true">←</span> {t.voltar}</a>
+      <p class="rotulo destaque">{t.rotulo}</p>
+      <h1 class="titulo-pagina">{t.chamada[0]} <em>{t.chamada[1]}</em></h1>
+      <p class="abertura">{t.resumo}</p>
+      <div class="linha">
+        <a class="botao" href={whatsapp} target="_blank" rel="noopener">{t.participar} <span aria-hidden="true">↗</span></a>
+        <a class="italico" href="#como-funciona">{t.comoFunciona} <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <figure class="exemplo" aria-labelledby="exemplo-legenda">
+      <figcaption id="exemplo-legenda" class="rotulo">{t.exemploRotulo}</figcaption>
+      <p class="exemplo-contexto">{t.exemplo.contexto}</p>
+      <p class="exemplo-disciplina">{t.exemplo.disciplina}</p>
+      <p class="exemplo-aula">{t.exemplo.aula}</p>
+      <p class="exemplo-tema">{t.exemplo.tema}</p>
+      <ul>
+        {t.exemplo.itens.map(([nome, tempo]) => <li><span>{nome}</span><span class="tempo">{tempo}</span></li>)}
+      </ul>
+    </figure>
+  </section>
+
+  <section id="como-funciona" class="conteudo secao" aria-labelledby="passos">
+    <div class="cabeca-secao">
+      <p class="rotulo destaque">{t.comoFunciona}</p>
+      <h2 id="passos">{t.passosTitulo}</h2>
+    </div>
+    <ol class="passos">
+      {t.passos.map(([nome, texto], n) => (
+        <li><span class="passo-numero" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span><h3>{nome}</h3><p>{texto}</p></li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="conteudo secao" aria-labelledby="contextos">
+    <div class="cabeca-secao">
+      <p class="rotulo destaque">{t.contextosRotulo}</p>
+      <h2 id="contextos">{t.contextosTitulo}</h2>
+    </div>
+    <div class="contextos">
+      {t.contextos.map((c) => (
+        <article class="celula contexto">
+          <h3>{c.nome}</h3>
+          <p class="rotulo">{t.basesRotulo}</p>
+          <ul class="lista">{c.bases.map((b) => <li>{b}</li>)}</ul>
+          <p class="rotulo">{t.docsRotulo}</p>
+          <ul class="lista docs">{c.docs.map(([d, obrigatorio]) => <li>{d} <span class={obrigatorio ? 'marca obrigatorio' : 'marca'}>{obrigatorio ? t.obrigatorio : t.opcional}</span></li>)}</ul>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="conteudo secao" aria-labelledby="entrega">
+    <div class="cabeca-secao">
+      <p class="rotulo destaque">{t.entregaRotulo}</p>
+      <h2 id="entrega">{t.entregaTitulo}</h2>
+      <p class="apoio-texto">{t.entregaTexto}</p>
+    </div>
+    <ul class="recursos">
+      {t.recursos.map(([nome, texto]) => <li><h3>{nome}</h3><p>{texto}</p></li>)}
+    </ul>
+    <div class="cuidados">
+      <p class="rotulo destaque">{t.cuidadosRotulo}</p>
+      <ul>{t.cuidados.map((c) => <li>{c}</li>)}</ul>
+    </div>
+  </section>
+
+  <section class="conteudo secao chamada-final" aria-labelledby="final">
+    <div>
+      <h2 id="final">{t.finalTitulo[0]} <em>{t.finalTitulo[1]}</em></h2>
+      <p class="abertura">{t.finalTexto}</p>
+    </div>
+    <a class="botao" href={whatsapp} target="_blank" rel="noopener">{t.participar} <span aria-hidden="true">↗</span></a>
+  </section>
+</Base>
+
+<style>
+  .abre { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px clamp(32px, 5vw, 72px); align-items: center; }
+  .voltar { align-self: flex-start; padding: 6px 0; font-family: var(--mono); font-size: 13px; color: var(--nevoa); text-decoration: none; }
+  .voltar:hover { color: var(--ciano); }
+  .abre h1 { font-size: clamp(38px, 4.4vw, 60px); line-height: 1.06; }
+  .exemplo { display: flex; flex-direction: column; gap: 8px; padding: clamp(22px, 2.6vw, 30px); border-radius: 20px; border: 1px solid var(--fio); border-top: 1px solid rgba(130, 232, 242, .55); background: linear-gradient(145deg, rgba(18, 35, 59, .96), rgba(9, 19, 35, .98)); box-shadow: 0 24px 48px rgba(0, 0, 0, .25); }
+  .exemplo-contexto { font-family: var(--mono); font-size: 12px; color: var(--azul-claro); }
+  .exemplo-disciplina { font-size: 15px; color: var(--nevoa); margin-top: 6px; }
+  .exemplo-aula { font-family: var(--mono); font-size: 12px; color: #081423; background: #21c4ce; border-radius: 999px; padding: 3px 10px; align-self: flex-start; font-weight: 700; }
+  .exemplo-tema { font-size: 24px; font-weight: 650; letter-spacing: -.01em; margin-top: 4px; }
+  .exemplo ul { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; }
+  .exemplo li { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-top: 1px solid var(--fio); font-size: 16px; }
+  .exemplo .tempo { font-family: var(--mono); font-size: 13px; color: var(--ciano); white-space: nowrap; }
+  @media (max-width: 860px) { .abre { grid-template-columns: 1fr; } }
+
+  .passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 28px; }
+  .passos li { padding: 22px 0; border-top: 1px solid rgba(130, 232, 242, .45); display: flex; flex-direction: column; gap: 8px; }
+  .passo-numero { font-size: clamp(30px, 3vw, 40px); font-weight: 700; letter-spacing: -.04em; line-height: 1; color: var(--ciano); }
+  .passos h3 { font-size: clamp(20px, 1.9vw, 24px); }
+  .passos p { color: #d4dfed; font-size: 16px; }
+  @media (max-width: 960px) { .passos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 520px) { .passos { grid-template-columns: 1fr; } }
+
+  .apoio-texto { color: #d4dfed; max-width: 40em; }
+  .contextos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 24px; }
+  .contexto { gap: 12px; }
+  .contexto .rotulo { margin-top: 8px; }
+  .lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  .lista li { padding-left: 20px; position: relative; color: #d4dfed; font-size: 16px; }
+  .lista li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 2px; background: var(--ciano); }
+  .marca { font-family: var(--mono); font-size: 11px; color: var(--nevoa); border: 1px solid var(--fio); border-radius: 999px; padding: 1px 8px; margin-left: 6px; white-space: nowrap; }
+  .marca.obrigatorio { color: #081423; background: #21c4ce; border-color: #21c4ce; font-weight: 700; }
+
+  .recursos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr)); gap: 0 28px; }
+  .recursos li { padding: 20px 0; border-top: 1px solid var(--fio); display: flex; flex-direction: column; gap: 6px; }
+  .recursos h3 { font-size: 20px; }
+  .recursos p { color: #d4dfed; font-size: 16px; }
+  .cuidados { margin-top: 28px; padding: 20px 24px; border-radius: 16px; background: rgba(36, 82, 223, .16); border: 1px solid rgba(130, 232, 242, .3); display: flex; flex-direction: column; gap: 10px; }
+  .cuidados ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: #d4dfed; font-size: 17px; }
+  .chamada-final h2 em { color: var(--ciano); }
+</style>

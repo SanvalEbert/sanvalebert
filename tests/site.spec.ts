@@ -26,6 +26,12 @@ const paginas = [
   { rota: '/ia-para-professores/', idioma: 'pt-BR' },
   { rota: '/en/ai-for-teachers/', idioma: 'en' },
   { rota: '/es/ia-para-docentes/', idioma: 'es' },
+  { rota: '/ia-para-professores/planejamento/', idioma: 'pt-BR' },
+  { rota: '/en/ai-for-teachers/planning/', idioma: 'en' },
+  { rota: '/es/ia-para-docentes/planificacion/', idioma: 'es' },
+  { rota: '/ia-para-professores/imersao/', idioma: 'pt-BR' },
+  { rota: '/en/ai-for-teachers/immersion/', idioma: 'en' },
+  { rota: '/es/ia-para-docentes/inmersion/', idioma: 'es' },
 ];
 
 // O widget do VLibras vem de um servidor externo; nos testes ele é bloqueado
@@ -105,7 +111,7 @@ test('inscrição na própria página: valida, envia e mostra o link do grupo', 
     enviado = rota.request().postDataJSON();
     await rota.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, grupo: 'https://chat.whatsapp.com/teste' }) });
   });
-  await abrir(page, '/ia-para-professores/');
+  await abrir(page, '/ia-para-professores/imersao/');
   const form = page.locator('[data-formulario]');
   await form.getByRole('button', { name: 'Confirmar minha inscrição' }).click();
   await expect(form.getByRole('alert')).toContainText('Revise os campos');
@@ -128,7 +134,7 @@ test('inscrição na própria página: valida, envia e mostra o link do grupo', 
 
 test('inscrição mostra mensagem clara quando o e-mail já está inscrito', async ({ page }) => {
   await page.route('**/api/inscricoes', (rota) => rota.fulfill({ status: 409, contentType: 'application/json', body: '{"erro":"already_registered"}' }));
-  await abrir(page, '/es/ia-para-docentes/');
+  await abrir(page, '/es/ia-para-docentes/inmersion/');
   const form = page.locator('[data-formulario]');
   await form.getByLabel('Nombre completo').fill('María Pérez');
   await form.getByLabel('WhatsApp con código de área').fill('71999991234');
@@ -156,7 +162,7 @@ test('menu leva o professor à página IA para Professores nos três idiomas', a
 });
 
 test('página da imersão traz as novas datas, a programação e a inscrição em nova aba', async ({ page }) => {
-  await abrir(page, '/ia-para-professores/');
+  await abrir(page, '/ia-para-professores/imersao/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Nunca foi tão interessante');
   await expect(page.locator('main')).toContainText('23, 24 e 25 de fevereiro de 2027');
   await expect(page.locator('main')).toContainText('20h às 21h');
@@ -180,6 +186,35 @@ test('página da imersão traz as novas datas, a programação e a inscrição e
   const ics = await (await page.request.get('/agenda/imersao-ia-fevereiro-2027.ics')).text();
   expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(3);
   expect(ics).toContain('DTSTART:20270223T230000Z');
+});
+
+test('painel para professores lista os serviços e filtra por contexto', async ({ page }) => {
+  await abrir(page, '/ia-para-professores/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Serviços para');
+  await expect(page.locator('.portal-header .menu a.chamada')).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('link', { name: /Conhecer o serviço/ })).toHaveAttribute('href', '/ia-para-professores/planejamento/');
+  await expect(page.getByRole('link', { name: /Ver programação e inscrição/ })).toHaveAttribute('href', '/ia-para-professores/imersao/');
+  const cartoes = page.locator('[data-servicos] > li');
+  await expect(cartoes.filter({ visible: true })).toHaveCount(3);
+  await page.getByRole('button', { name: 'Ensino superior' }).click();
+  await expect(page.getByRole('button', { name: 'Ensino superior' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(cartoes.filter({ visible: true })).toHaveCount(2);
+  await page.getByRole('button', { name: 'Educação profissional' }).click();
+  await expect(page.getByRole('heading', { name: 'Imersão IA na Prática Docente' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Planejamento e materiais da disciplina' })).toBeHidden();
+});
+
+test('serviço de planejamento mostra os dois contextos e o convite para o teste', async ({ page }) => {
+  await abrir(page, '/ia-para-professores/planejamento/');
+  await expect(page.getByRole('heading', { level: 3, name: 'Educação básica' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 3, name: 'Ensino superior' })).toBeVisible();
+  await expect(page.locator('main')).toContainText('Projeto pedagógico do curso (PPC)');
+  await expect(page.locator('main')).toContainText('Projeto político-pedagógico (PPP)');
+  const participar = page.getByRole('link', { name: /Quero participar do teste/ }).first();
+  await expect(participar).toHaveAttribute('href', /^https:\/\/wa\.me\/5571985558490\?text=/);
+  await expect(page.locator('.portal-header .menu a.chamada')).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: /Painel de serviços/ }).click();
+  await expect(page).toHaveURL(/\/ia-para-professores\/$/);
 });
 
 test('o botão de voltar ao topo aparece ao rolar e leva ao início', async ({ page }) => {

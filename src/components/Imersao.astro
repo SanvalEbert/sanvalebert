@@ -149,6 +149,7 @@ const agenda = endereco('agenda/imersao-ia-fevereiro-2027.ics');
 <Base idioma={idioma} pagina="imersao" titulo={t.titulo} descricao={t.descricao}>
   <section class="conteudo secao abre">
     <div class="coluna texto">
+      <a class="voltar" href={link('professores', idioma)}><span aria-hidden="true">←</span> {tr(idioma, { pt: 'Painel de serviços', en: 'Services panel', es: 'Panel de servicios' })}</a>
       <p class="rotulo destaque">{t.rotulo}</p>
       <h1 class="titulo-pagina">{t.chamada[0]} <em>{t.chamada[1]}</em></h1>
       <p class="abertura">{t.resumo}</p>
@@ -265,6 +266,8 @@ const agenda = endereco('agenda/imersao-ia-fevereiro-2027.ics');
 <style>
   .abre { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px clamp(32px, 5vw, 72px); align-items: center; }
   .texto { gap: 22px; }
+  .voltar { align-self: flex-start; padding: 6px 0; font-family: var(--mono); font-size: 13px; color: var(--nevoa); text-decoration: none; }
+  .voltar:hover { color: var(--ciano); }
   .texto h1 { font-size: clamp(40px, 4.4vw, 62px); line-height: 1.04; }
   .quando { display: flex; flex-direction: column; gap: 4px; padding-left: 16px; border-left: 2px solid var(--ciano); }
   .quando strong { font-size: clamp(20px, 2vw, 24px); font-weight: 650; }

@@ -3,7 +3,7 @@
 // Ao rolar, a barra fica mais baixa e a marca encolhe, sempre visível à esquerda.
 // No celular: marca e idiomas na primeira linha, menu na segunda.
 // A barra é fixa; o elemento header reserva a altura inicial, para o conteúdo não pular.
-import { codigoHtml, endereco, idiomas, link, menu, nomeIdioma, paginas, type Idioma, type Pagina } from '../data/site';
+import { codigoHtml, endereco, grupoProfessores, idiomas, link, menu, nomeIdioma, paginas, type Idioma, type Pagina } from '../data/site';
 import { tr } from '../i18n/tr';
 import { t } from '../i18n/textos';
 import Logo from './Logo.astro';
@@ -11,6 +11,8 @@ interface Props { idioma: Idioma; pagina: Pagina }
 const { idioma, pagina } = Astro.props;
 const txt = t(idioma);
 const visiveis = menu.filter(item => paginas[item].pronta || item === 'sobre');
+// Item do menu marcado como atual: a própria página ou uma página do painel para professores.
+const atual = (item: Pagina) => item === pagina || (item === 'professores' && grupoProfessores.includes(pagina));
 ---
 <header class="portal-header" data-cabecalho>
  <div class="barra">
@@ -21,7 +23,7 @@ const visiveis = menu.filter(item => paginas[item].pronta || item === 'sobre');
    <nav class="menu" aria-label={txt.site.menuPrincipal}>
     {visiveis.map(item => !paginas[item].pronta && item !== 'sobre'
       ? <span class="item-indisponivel" role="link" aria-disabled="true" title={txt.site.emBreve}>{txt.menu[item]}</span>
-      : <a href={link(item, idioma)} class={item === 'imersao' ? 'chamada' : undefined} aria-current={item === pagina ? 'page' : undefined}>{item === 'imersao' && <span class="ponto" aria-hidden="true"></span>}{txt.menu[item]}</a>
+      : <a href={link(item, idioma)} class={item === 'professores' ? 'chamada' : undefined} aria-current={atual(item) ? 'page' : undefined}>{item === 'professores' && <span class="ponto" aria-hidden="true"></span>}{txt.menu[item]}</a>
     )}
    </nav>
    <nav class="idiomas" aria-label={tr(idioma, { pt: 'Idioma', en: 'Language', es: 'Idioma' })}>

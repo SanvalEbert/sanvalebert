@@ -1,0 +1,149 @@
+---
+// Painel de serviços para professores (menu: IA para Professores).
+// Cada serviço é um cartão com o contexto em que se aplica; o filtro mostra só os do contexto escolhido.
+import Base from '../layouts/Base.astro';
+import { link, type Idioma } from '../data/site';
+import { tr } from '../i18n/tr';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+
+type Contexto = 'basica' | 'superior' | 'profissional';
+
+const t = tr(idioma, {
+  pt: {
+    titulo: 'IA para Professores · Painel de serviços · Sanval Ebert',
+    descricao: 'Painel de serviços para professores da educação básica e do ensino superior: planejamento e materiais da disciplina, imersão em IA na prática docente e novos serviços em preparação.',
+    rotulo: 'TechEdu · Serviços para professores',
+    chamada: ['Serviços para', 'professores.'],
+    resumo: 'Ferramentas e formações para planejar, produzir materiais e usar Inteligência Artificial na sala de aula. Escolha o seu contexto e veja o que está disponível.',
+    filtroRotulo: 'Seu contexto',
+    filtros: { todos: 'Todos', basica: 'Educação básica', superior: 'Ensino superior', profissional: 'Educação profissional' },
+    servicos: [
+      { nome: 'Planejamento e materiais da disciplina', estado: 'Fase de testes', texto: 'Você envia o plano de ensino e o calendário. O ambiente monta o cronograma das aulas e produz materiais de estudo interativos, atividades e avaliações alinhados às diretrizes do seu contexto.', contextos: ['basica', 'superior'] as Contexto[], destino: link('planejamento', idioma), acao: 'Conhecer o serviço' },
+      { nome: 'Imersão IA na Prática Docente', estado: 'Inscrições abertas', texto: 'Três mentorias ao vivo e gratuitas, em fevereiro de 2027, para compreender, experimentar e aplicar Inteligência Artificial na prática docente.', contextos: ['basica', 'superior', 'profissional'] as Contexto[], destino: link('imersao', idioma), acao: 'Ver programação e inscrição' },
+    ],
+    proximoTitulo: 'Educação profissional',
+    proximoTexto: 'Serviços para cursos técnicos e de qualificação estão em preparação e entram neste painel.',
+    proximoEstado: 'Em preparação',
+    vazio: 'Ainda não há serviço disponível para este contexto.',
+    aplicaRotulo: 'Para',
+  },
+  en: {
+    titulo: 'AI for Teachers · Services panel · Sanval Ebert',
+    descricao: 'A services panel for school and university teachers: course planning and learning materials, an immersion on AI in teaching practice, and new services in preparation.',
+    rotulo: 'TechEdu · Services for teachers',
+    chamada: ['Services for', 'teachers.'],
+    resumo: 'Tools and training to plan, produce materials and use Artificial Intelligence in the classroom. Choose your context and see what is available.',
+    filtroRotulo: 'Your context',
+    filtros: { todos: 'All', basica: 'School education', superior: 'Higher education', profissional: 'Vocational education' },
+    servicos: [
+      { nome: 'Course planning and materials', estado: 'Pilot phase', texto: 'You upload the course plan and the academic calendar. The platform builds the class schedule and produces interactive study materials, activities and assessments aligned with the guidelines for your context.', contextos: ['basica', 'superior'] as Contexto[], destino: link('planejamento', idioma), acao: 'Learn about the service' },
+      { nome: 'AI in Teaching Practice immersion', estado: 'Registration open', texto: 'Three free live mentoring sessions in February 2027, in Portuguese, to understand, try out and apply Artificial Intelligence in teaching.', contextos: ['basica', 'superior', 'profissional'] as Contexto[], destino: link('imersao', idioma), acao: 'See programme and registration' },
+    ],
+    proximoTitulo: 'Vocational education',
+    proximoTexto: 'Services for technical and vocational courses are in preparation and will be added to this panel.',
+    proximoEstado: 'In preparation',
+    vazio: 'There is no service available for this context yet.',
+    aplicaRotulo: 'For',
+  },
+  es: {
+    titulo: 'IA para Docentes · Panel de servicios · Sanval Ebert',
+    descricao: 'Panel de servicios para docentes de educación básica y superior: planificación y materiales de la asignatura, inmersión en IA en la práctica docente y nuevos servicios en preparación.',
+    rotulo: 'TechEdu · Servicios para docentes',
+    chamada: ['Servicios para', 'docentes.'],
+    resumo: 'Herramientas y formaciones para planificar, producir materiales y usar Inteligencia Artificial en el aula. Elija su contexto y vea lo que está disponible.',
+    filtroRotulo: 'Su contexto',
+    filtros: { todos: 'Todos', basica: 'Educación básica', superior: 'Educación superior', profissional: 'Educación profesional' },
+    servicos: [
+      { nome: 'Planificación y materiales de la asignatura', estado: 'Fase de pruebas', texto: 'Usted envía el plan de enseñanza y el calendario. La plataforma arma el cronograma de clases y produce materiales de estudio interactivos, actividades y evaluaciones alineados con las directrices de su contexto.', contextos: ['basica', 'superior'] as Contexto[], destino: link('planejamento', idioma), acao: 'Conocer el servicio' },
+      { nome: 'Inmersión IA en la Práctica Docente', estado: 'Inscripciones abiertas', texto: 'Tres mentorías en vivo y gratuitas en febrero de 2027, en portugués, para comprender, experimentar y aplicar la Inteligencia Artificial en la práctica docente.', contextos: ['basica', 'superior', 'profissional'] as Contexto[], destino: link('imersao', idioma), acao: 'Ver programa e inscripción' },
+    ],
+    proximoTitulo: 'Educación profesional',
+    proximoTexto: 'Los servicios para cursos técnicos y de cualificación están en preparación y se sumarán a este panel.',
+    proximoEstado: 'En preparación',
+    vazio: 'Todavía no hay un servicio disponible para este contexto.',
+    aplicaRotulo: 'Para',
+  },
+});
+const filtros = Object.entries(t.filtros) as [Contexto | 'todos', string][];
+---
+
+<Base idioma={idioma} pagina="professores" titulo={t.titulo} descricao={t.descricao}>
+  <section class="conteudo secao topo-painel">
+    <p class="rotulo destaque">{t.rotulo}</p>
+    <h1 class="titulo-pagina">{t.chamada[0]} <em>{t.chamada[1]}</em></h1>
+    <p class="abertura">{t.resumo}</p>
+    <div class="filtro" role="group" aria-label={t.filtroRotulo}>
+      <span class="filtro-rotulo" aria-hidden="true">{t.filtroRotulo}</span>
+      {filtros.map(([chave, nome]) => (
+        <button type="button" data-filtro={chave} aria-pressed={chave === 'todos' ? 'true' : 'false'}>{nome}</button>
+      ))}
+    </div>
+  </section>
+
+  <section class="conteudo secao" aria-label={t.rotulo}>
+    <ul class="servicos" data-servicos>
+      {t.servicos.map((s, n) => (
+        <li class="servico" data-contextos={s.contextos.join(' ')}>
+          <p class="servico-topo"><span class="servico-numero">{String(n + 1).padStart(2, '0')}</span><span class="servico-estado">{s.estado}</span></p>
+          <h2>{s.nome}</h2>
+          <p class="servico-texto">{s.texto}</p>
+          <p class="servico-para"><span class="so-leitor">{t.aplicaRotulo}: </span>{s.contextos.map((c) => <span>{t.filtros[c]}</span>)}</p>
+          <a class="botao" href={s.destino}>{s.acao} <span aria-hidden="true">→</span></a>
+        </li>
+      ))}
+      <li class="servico proximo" data-contextos="profissional">
+        <p class="servico-topo"><span class="servico-numero">··</span><span class="servico-estado">{t.proximoEstado}</span></p>
+        <h2>{t.proximoTitulo}</h2>
+        <p class="servico-texto">{t.proximoTexto}</p>
+      </li>
+    </ul>
+    <p class="vazio" data-vazio hidden>{t.vazio}</p>
+  </section>
+</Base>
+
+<script>
+  // Filtro por contexto: mostra só os serviços que se aplicam ao contexto escolhido.
+  const botoes = document.querySelectorAll<HTMLButtonElement>('[data-filtro]');
+  const cartoes = document.querySelectorAll<HTMLElement>('[data-servicos] > li');
+  const vazio = document.querySelector<HTMLElement>('[data-vazio]');
+  for (const botao of botoes) {
+    botao.addEventListener('click', () => {
+      const escolhido = botao.dataset.filtro || 'todos';
+      for (const b of botoes) b.setAttribute('aria-pressed', String(b === botao));
+      let visiveis = 0;
+      for (const c of cartoes) {
+        const mostra = escolhido === 'todos' || (c.dataset.contextos || '').split(' ').includes(escolhido);
+        c.hidden = !mostra;
+        if (mostra) visiveis++;
+      }
+      if (vazio) vazio.hidden = visiveis > 0;
+    });
+  }
+</script>
+
+<style>
+  .topo-painel { display: flex; flex-direction: column; gap: 20px; }
+  .filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
+  .filtro-rotulo { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--nevoa); margin-right: 6px; }
+  .filtro button { font: inherit; font-size: 15px; color: var(--papel); background: rgba(12, 23, 41, .9); border: 1px solid var(--fio); border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer; transition: border-color .2s, background-color .2s; }
+  .filtro button:hover { border-color: rgba(130, 232, 242, .6); }
+  .filtro button[aria-pressed='true'] { background: #21c4ce; border-color: #21c4ce; color: #081423; font-weight: 650; }
+  .servicos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px; }
+  .servico { display: flex; flex-direction: column; gap: 14px; padding: clamp(22px, 2.6vw, 32px); border-radius: 20px; border: 1px solid var(--fio); border-top: 1px solid rgba(130, 232, 242, .45); background: linear-gradient(145deg, rgba(18, 35, 59, .94), rgba(9, 19, 35, .96)); }
+  .servico[hidden], .vazio[hidden] { display: none; }
+  .servico-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
+  .servico-numero { font-size: 34px; font-weight: 700; letter-spacing: -.04em; line-height: 1; color: var(--ciano); }
+  .servico-estado { font-family: var(--mono); font-size: 12px; color: #081423; background: #21c4ce; border-radius: 999px; padding: 4px 10px; font-weight: 700; }
+  .servico h2 { font-size: clamp(24px, 2.4vw, 30px); }
+  .servico-texto { color: #d4dfed; font-size: 17px; line-height: 1.6; }
+  .servico-para { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
+  .servico-para span:not(.so-leitor) { font-family: var(--mono); font-size: 12px; color: var(--azul-claro); border: 1px solid var(--fio); border-radius: 8px; padding: 4px 8px; }
+  .servico .botao { align-self: flex-start; }
+  .proximo { border-style: dashed; border-top-style: dashed; background: rgba(9, 19, 35, .6); }
+  .proximo .servico-estado { background: transparent; color: var(--nevoa); border: 1px solid var(--fio); font-weight: 500; }
+  .proximo .servico-numero { color: var(--nevoa); }
+  .vazio { color: var(--nevoa); margin-top: 16px; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>
