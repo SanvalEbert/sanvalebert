@@ -12,14 +12,15 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:links": "node scripts/check-links.mjs",
-    "test": "npm run check && npm run build && npm run check:links && node --test tests/api.test.mjs tests/inscricoes.test.mjs && npm run test:e2e",
+    "test": "npm run check && npm run build && npm run check:links && node --test tests/api.test.mjs tests/inscricoes.test.mjs tests/planejamento.test.mjs && npm run test:e2e",
     "test:e2e": "playwright test"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.5",
     "@fontsource-variable/newsreader": "^5.3.0",
     "@fontsource/jetbrains-mono": "^5.3.0",
-    "astro": "^7.4.12"
+    "astro": "^7.4.12",
+    "mammoth": "^1.13.0"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",

@@ -4,5 +4,13 @@
   "buildCommand": "npm run check && npm run build && npm run check:links",
   "outputDirectory": "dist",
   "cleanUrls": true,
-  "trailingSlash": true
+  "trailingSlash": true,
+  "functions": {
+    "api/planejamento-gerar.js": {
+      "maxDuration": 180
+    },
+    "api/planejamento-pedido.js": {
+      "maxDuration": 60
+    }
+  }
 }

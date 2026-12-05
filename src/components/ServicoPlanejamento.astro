@@ -17,6 +17,7 @@ const t = tr(idioma, {
     chamada: ['Do plano de ensino aos', 'materiais de cada aula.'],
     resumo: 'Você envia o plano de ensino e o calendário. O ambiente distribui o conteúdo pelas aulas do período e produz o material de estudo de cada encontro, alinhado às diretrizes do seu contexto. Você revisa e decide o que vai para a turma.',
     participar: 'Quero participar do teste',
+    conversar: 'Prefiro conversar pelo WhatsApp',
     mensagem: 'Olá, Sanval! Quero participar da fase de testes do serviço Planejamento e materiais da disciplina. Atuo em: ',
     comoFunciona: 'Como funciona',
     exemploRotulo: 'Exemplo de material',
@@ -58,7 +59,7 @@ const t = tr(idioma, {
       'Conteúdo de livros e de terceiros é indicado por referência, sem reprodução.',
     ],
     finalTitulo: ['Quer testar com a sua', 'disciplina?'],
-    finalTexto: 'Nesta fase, o teste é feito com um grupo de professores. Envie uma mensagem com a etapa ou o curso em que você atua.',
+    finalTexto: 'Informe sua turma, envie o plano de ensino e o calendário e escolha entre a produção assistida pela equipe e a geração automática.',
   },
   en: {
     titulo: 'Course planning and materials · AI for Teachers · Sanval Ebert',
@@ -68,6 +69,7 @@ const t = tr(idioma, {
     chamada: ['From the course plan to the', 'materials for each class.'],
     resumo: 'You upload the course plan and the calendar. The platform spreads the content across the classes in the term and produces the study material for each session, aligned with the guidelines for your context. You review it and decide what goes to the class.',
     participar: 'I want to join the pilot',
+    conversar: 'I would rather talk on WhatsApp',
     mensagem: 'Hello, Sanval! I would like to join the pilot of the Course planning and materials service. I teach: ',
     comoFunciona: 'How it works',
     exemploRotulo: 'Sample material',
@@ -109,7 +111,7 @@ const t = tr(idioma, {
       'Textbook and third-party content is referenced, not reproduced.',
     ],
     finalTitulo: ['Want to try it with your', 'course?'],
-    finalTexto: 'In this phase, the pilot runs with a group of teachers. Send a message with the level or programme you teach.',
+    finalTexto: 'Describe your class, upload the course plan and calendar, and choose between assisted production by the team and automatic generation.',
   },
   es: {
     titulo: 'Planificación y materiales de la asignatura · IA para Docentes · Sanval Ebert',
@@ -119,6 +121,7 @@ const t = tr(idioma, {
     chamada: ['Del plan de enseñanza a los', 'materiales de cada clase.'],
     resumo: 'Usted envía el plan de enseñanza y el calendario. La plataforma distribuye el contenido entre las clases del periodo y produce el material de estudio de cada encuentro, alineado con las directrices de su contexto. Usted revisa y decide qué llega al grupo.',
     participar: 'Quiero participar en la prueba',
+    conversar: 'Prefiero conversar por WhatsApp',
     mensagem: '¡Hola, Sanval! Quiero participar en la fase de pruebas del servicio Planificación y materiales de la asignatura. Enseño en: ',
     comoFunciona: 'Cómo funciona',
     exemploRotulo: 'Ejemplo de material',
@@ -160,10 +163,11 @@ const t = tr(idioma, {
       'El contenido de libros y de terceros se indica por referencia, sin reproducirlo.',
     ],
     finalTitulo: ['¿Quiere probarlo con su', 'asignatura?'],
-    finalTexto: 'En esta fase, la prueba se realiza con un grupo de docentes. Envíe un mensaje con la etapa o la carrera en la que enseña.',
+    finalTexto: 'Describa su grupo, envíe el plan de enseñanza y el calendario y elija entre la producción asistida por el equipo y la generación automática.',
   },
 });
 const whatsapp = `${contatoWhatsApp}?text=${encodeURIComponent(t.mensagem)}`;
+const teste = link('planejamentoTeste', idioma);
 ---
 
 <Base idioma={idioma} pagina="planejamento" titulo={t.titulo} descricao={t.descricao}>
@@ -174,7 +178,7 @@ const whatsapp = `${contatoWhatsApp}?text=${encodeURIComponent(t.mensagem)}`;
       <h1 class="titulo-pagina">{t.chamada[0]} <em>{t.chamada[1]}</em></h1>
       <p class="abertura">{t.resumo}</p>
       <div class="linha">
-        <a class="botao" href={whatsapp} target="_blank" rel="noopener">{t.participar} <span aria-hidden="true">↗</span></a>
+        <a class="botao" href={teste}>{t.participar} <span aria-hidden="true">→</span></a>
         <a class="italico" href="#como-funciona">{t.comoFunciona} <span aria-hidden="true">↓</span></a>
       </div>
     </div>
@@ -240,7 +244,10 @@ const whatsapp = `${contatoWhatsApp}?text=${encodeURIComponent(t.mensagem)}`;
       <h2 id="final">{t.finalTitulo[0]} <em>{t.finalTitulo[1]}</em></h2>
       <p class="abertura">{t.finalTexto}</p>
     </div>
-    <a class="botao" href={whatsapp} target="_blank" rel="noopener">{t.participar} <span aria-hidden="true">↗</span></a>
+    <div class="final-acoes">
+      <a class="botao" href={teste}>{t.participar} <span aria-hidden="true">→</span></a>
+      <a class="italico" href={whatsapp} target="_blank" rel="noopener">{t.conversar} <span aria-hidden="true">↗</span></a>
+    </div>
   </section>
 </Base>
 
@@ -284,4 +291,5 @@ const whatsapp = `${contatoWhatsApp}?text=${encodeURIComponent(t.mensagem)}`;
   .cuidados { margin-top: 28px; padding: 20px 24px; border-radius: 16px; background: rgba(36, 82, 223, .16); border: 1px solid rgba(130, 232, 242, .3); display: flex; flex-direction: column; gap: 10px; }
   .cuidados ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; color: #d4dfed; font-size: 17px; }
   .chamada-final h2 em { color: var(--ciano); }
+  .final-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
 </style>

@@ -1,0 +1,664 @@
+---
+// Fluxo de teste do serviço "Planejamento e materiais da disciplina".
+// Etapas: 1) você e sua turma, 2) documentos, 3) como receber, 4) resultado.
+// Produção assistida grava o pedido (api/planejamento-pedido); geração automática chama api/planejamento-gerar.
+// O material gerado é montado no navegador com textContent (nada do modelo vira HTML).
+import Base from '../layouts/Base.astro';
+import { endereco, link, type Idioma } from '../data/site';
+import { tr } from '../i18n/tr';
+
+interface Props { idioma: Idioma }
+const { idioma } = Astro.props;
+
+const t = tr(idioma, {
+  pt: {
+    titulo: 'Teste do serviço de planejamento e materiais · IA para Professores · Sanval Ebert',
+    descricao: 'Fase de testes do serviço Planejamento e materiais da disciplina: informe sua turma, envie o plano de ensino e o calendário e escolha entre produção assistida e geração automática.',
+    voltar: 'Planejamento e materiais da disciplina',
+    rotulo: 'Fase de testes',
+    h1: ['Monte o planejamento', 'da sua disciplina.'],
+    resumo: 'Três etapas: sua turma, seus documentos e a forma de receber o material.',
+    etapas: ['Você e sua turma', 'Documentos', 'Como receber', 'Resultado'],
+    etapaDe: 'Etapa {n} de 4',
+    dados: 'Seus dados', nome: 'Nome completo', email: 'E-mail', whatsapp: 'WhatsApp com DDD (opcional)', instituicao: 'Instituição onde ensina',
+    contexto: 'Onde você vai trabalhar', basica: 'Educação básica', basicaTexto: 'Ensino fundamental (anos finais) e ensino médio.', superior: 'Ensino superior', superiorTexto: 'Cursos de graduação.', profissional: 'Educação profissional', profissionalTexto: 'Em preparação.',
+    etapa: 'Etapa e série', etapasOpcoes: ['6º ano', '7º ano', '8º ano', '9º ano', '1ª série do ensino médio', '2ª série do ensino médio', '3ª série do ensino médio'],
+    componente: 'Componente curricular', rede: 'Rede de ensino (ex.: estadual da Bahia)', livro: 'Livro adotado (opcional)',
+    curso: 'Curso em que atua', disciplina: 'Disciplina', semestre: 'Semestre (opcional)', carga: 'Carga horária (opcional)',
+    documentos: 'Documentos', docsTexto: 'PDF, Word (.docx), texto ou foto. Até 3,5 MB no total.',
+    plano: 'Plano de ensino da disciplina', calendario: 'Calendário escolar ou acadêmico', projeto: 'Projeto pedagógico (PPP ou PPC) — opcional', outros: 'Outros documentos: planos de aula, avaliações, regimento — opcional',
+    horarios: 'Horários das aulas', horariosAjuda: 'Ex.: terças e quintas, das 19h às 20h40, de 2 de fevereiro a 26 de junho.',
+    observacoes: 'Observações (opcional)', observacoesAjuda: 'Perfil da turma, preferências, o que você quer priorizar.',
+    tamanho: '{t} de 3,5 MB usados',
+    modo: 'Como você quer receber o material',
+    assistida: 'Produção assistida', assistidaTexto: 'Sua solicitação e seus documentos chegam à equipe, que produz o material completo, com simuladores e recursos feitos para a disciplina, e entra em contato com você.',
+    automatica: 'Geração automática', automaticaTexto: 'O ambiente lê os documentos agora, monta o cronograma e o alinhamento e gera o material de cada aula que você escolher. Os documentos não ficam guardados.',
+    consentimento: 'Autorizo o uso dos meus dados e documentos para este teste, conforme a política de privacidade.', privacidade: 'Ver a política de privacidade',
+    semDadosAlunos: 'Não envie dados de estudantes.',
+    voltarEtapa: 'Voltar', avancar: 'Continuar', enviarAssistida: 'Enviar para a equipe', enviarAutomatica: 'Gerar cronograma',
+    revise: 'Revise os campos destacados.', arquivoInvalido: 'O arquivo {n} não é aceito. Use PDF, Word (.docx), texto ou imagem.', muitoGrande: 'Os arquivos passam de 3,5 MB. Reduza o tamanho ou envie menos documentos.',
+    enviando: 'Enviando os documentos…', gerandoPlano: 'Lendo os documentos e montando o cronograma. Isso leva até dois minutos.', gerandoAula: 'Gerando o material da aula. Isso leva até um minuto.',
+    sucessoAssistida: 'Pedido recebido', sucessoAssistidaTexto: 'Seu pedido foi registrado com o protocolo {p}. A equipe vai analisar os documentos e entrar em contato pelo e-mail informado.',
+    novoPedido: 'Fazer outro pedido',
+    erros: { invalid_fields: 'Algum campo não foi aceito. Revise os dados e os documentos.', too_many_requests: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos.', daily_limit: 'O limite de gerações deste teste para o seu e-mail foi atingido hoje. Tente amanhã ou escolha a produção assistida.', ai_not_configured: 'A geração automática está indisponível no momento. Escolha a produção assistida.', generation_failed: 'Não foi possível gerar agora. Tente de novo em instantes.', storage_unavailable: 'Não foi possível guardar os documentos agora. Tente de novo em instantes.', requests_not_configured: 'O envio de pedidos está indisponível no momento.', rede: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.' },
+    mapaTitulo: 'Cronograma e alinhamento', mapaTexto: 'Confira o cronograma montado a partir dos seus documentos. Escolha uma aula para gerar o material de estudo.',
+    diretrizes: 'Diretrizes consideradas', avisos: 'Pontos de atenção', cronograma: 'Cronograma', alinhamento: 'Alinhamento do plano',
+    colAula: 'Aula', colData: 'Data', colTema: 'Tema', colDuracao: 'Duração', colAcao: 'Material', gerarMaterial: 'Gerar material', semData: 'a definir',
+    tipos: { aula: 'Aula', avaliacao: 'Avaliação', revisao: 'Revisão' }, situacao: { alinhada: 'Alinhada', revisar: 'Revisar' },
+    materialDe: 'Material da aula {n}', minutos: '{m} min', objetivos: 'Objetivos', referencias: 'Referências do plano',
+    secoes: { leitura: 'Leitura', flashcards: 'Cartões', classificacao: 'Classificar', cenario: 'Cenário', quiz: 'Quiz', aprofundamento: 'Aprofundar' },
+    anterior: 'Anterior', proximo: 'Próximo', cartaoDe: '{a} de {b}', virar: 'Toque para ver a resposta',
+    conferir: 'Conferir', acertos: '{a} de {b} corretos', escolha: 'Escolha…', certo: 'Correto', errado: 'Revise',
+    adequada: 'Escolha adequada', inadequada: 'Escolha com problemas', explicacao: 'Explicação',
+    buscar: 'Buscar em {d}', tiposAprof: { leitura: 'Leitura', video: 'Vídeo', podcast: 'Podcast', documentacao: 'Documentação' },
+    sugestao: 'Sugestão para o professor', voltarMapa: 'Voltar ao cronograma', revisao: 'Rascunho gerado por IA para a sua revisão antes de usar com a turma.',
+  },
+  en: {
+    titulo: 'Course planning and materials pilot · AI for Teachers · Sanval Ebert',
+    descricao: 'Pilot of the Course planning and materials service: describe your class, upload the course plan and calendar, and choose between assisted production and automatic generation.',
+    voltar: 'Course planning and materials',
+    rotulo: 'Pilot phase',
+    h1: ['Build the plan for', 'your course.'],
+    resumo: 'Three steps: your class, your documents and how you want to receive the material.',
+    etapas: ['You and your class', 'Documents', 'Delivery', 'Result'],
+    etapaDe: 'Step {n} of 4',
+    dados: 'Your details', nome: 'Full name', email: 'Email', whatsapp: 'WhatsApp with area code (optional)', instituicao: 'Institution where you teach',
+    contexto: 'Where you teach', basica: 'School education', basicaTexto: 'Lower and upper secondary (Brazilian system).', superior: 'Higher education', superiorTexto: 'Undergraduate programmes.', profissional: 'Vocational education', profissionalTexto: 'In preparation.',
+    etapa: 'Grade', etapasOpcoes: ['6th grade', '7th grade', '8th grade', '9th grade', '1st year of upper secondary', '2nd year of upper secondary', '3rd year of upper secondary'],
+    componente: 'Subject', rede: 'School network (e.g. Bahia state network)', livro: 'Textbook (optional)',
+    curso: 'Programme you teach in', disciplina: 'Course', semestre: 'Semester (optional)', carga: 'Workload (optional)',
+    documentos: 'Documents', docsTexto: 'PDF, Word (.docx), text or photo. Up to 3.5 MB in total.',
+    plano: 'Course plan', calendario: 'School or academic calendar', projeto: 'Pedagogical project (PPP or PPC) — optional', outros: 'Other documents: lesson plans, assessments, school rules — optional',
+    horarios: 'Class times', horariosAjuda: 'E.g. Tuesdays and Thursdays, 7:00–8:40 pm, from 2 February to 26 June.',
+    observacoes: 'Notes (optional)', observacoesAjuda: 'Class profile, preferences, what you want to prioritise.',
+    tamanho: '{t} of 3.5 MB used',
+    modo: 'How you want to receive the material',
+    assistida: 'Assisted production', assistidaTexto: 'Your request and documents go to the team, which produces the full material, with simulators and resources made for the course, and contacts you.',
+    automatica: 'Automatic generation', automaticaTexto: 'The platform reads the documents now, builds the schedule and alignment and generates the material for each class you choose. Documents are not stored.',
+    consentimento: 'I authorise the use of my data and documents for this pilot, as described in the privacy policy.', privacidade: 'See the privacy policy',
+    semDadosAlunos: 'Do not upload student data.',
+    voltarEtapa: 'Back', avancar: 'Continue', enviarAssistida: 'Send to the team', enviarAutomatica: 'Build the schedule',
+    revise: 'Please check the highlighted fields.', arquivoInvalido: 'The file {n} is not accepted. Use PDF, Word (.docx), text or an image.', muitoGrande: 'The files exceed 3.5 MB. Reduce their size or send fewer documents.',
+    enviando: 'Uploading the documents…', gerandoPlano: 'Reading the documents and building the schedule. This takes up to two minutes.', gerandoAula: 'Generating the class material. This takes up to a minute.',
+    sucessoAssistida: 'Request received', sucessoAssistidaTexto: 'Your request was registered under reference {p}. The team will review the documents and contact you by email.',
+    novoPedido: 'Make another request',
+    erros: { invalid_fields: 'A field was not accepted. Check your details and documents.', too_many_requests: 'Too many attempts in a short time. Please wait a few minutes.', daily_limit: 'The pilot’s daily generation limit for your email has been reached. Try tomorrow or choose assisted production.', ai_not_configured: 'Automatic generation is unavailable right now. Choose assisted production.', generation_failed: 'Generation failed. Please try again shortly.', storage_unavailable: 'The documents could not be stored right now. Please try again shortly.', requests_not_configured: 'Requests are unavailable right now.', rede: 'Could not reach the server. Check your connection and try again.' },
+    mapaTitulo: 'Schedule and alignment', mapaTexto: 'Check the schedule built from your documents. Choose a class to generate its study material.',
+    diretrizes: 'Guidelines considered', avisos: 'Points to check', cronograma: 'Schedule', alinhamento: 'Plan alignment',
+    colAula: 'Class', colData: 'Date', colTema: 'Topic', colDuracao: 'Length', colAcao: 'Material', gerarMaterial: 'Generate material', semData: 'to be set',
+    tipos: { aula: 'Class', avaliacao: 'Assessment', revisao: 'Review' }, situacao: { alinhada: 'Aligned', revisar: 'Check' },
+    materialDe: 'Material for class {n}', minutos: '{m} min', objetivos: 'Objectives', referencias: 'Plan references',
+    secoes: { leitura: 'Reading', flashcards: 'Cards', classificacao: 'Sort', cenario: 'Scenario', quiz: 'Quiz', aprofundamento: 'Go further' },
+    anterior: 'Previous', proximo: 'Next', cartaoDe: '{a} of {b}', virar: 'Tap to see the answer',
+    conferir: 'Check', acertos: '{a} of {b} correct', escolha: 'Choose…', certo: 'Correct', errado: 'Review',
+    adequada: 'Suitable choice', inadequada: 'Problematic choice', explicacao: 'Explanation',
+    buscar: 'Search {d}', tiposAprof: { leitura: 'Reading', video: 'Video', podcast: 'Podcast', documentacao: 'Documentation' },
+    sugestao: 'Suggestion for the teacher', voltarMapa: 'Back to the schedule', revisao: 'AI-generated draft for you to review before using it with the class.',
+  },
+  es: {
+    titulo: 'Prueba del servicio de planificación y materiales · IA para Docentes · Sanval Ebert',
+    descricao: 'Fase de pruebas del servicio Planificación y materiales de la asignatura: describa su grupo, envíe el plan de enseñanza y el calendario y elija entre producción asistida y generación automática.',
+    voltar: 'Planificación y materiales de la asignatura',
+    rotulo: 'Fase de pruebas',
+    h1: ['Arme la planificación', 'de su asignatura.'],
+    resumo: 'Tres etapas: su grupo, sus documentos y la forma de recibir el material.',
+    etapas: ['Usted y su grupo', 'Documentos', 'Cómo recibir', 'Resultado'],
+    etapaDe: 'Etapa {n} de 4',
+    dados: 'Sus datos', nome: 'Nombre completo', email: 'Correo electrónico', whatsapp: 'WhatsApp con código de área (opcional)', instituicao: 'Institución donde enseña',
+    contexto: 'Dónde va a trabajar', basica: 'Educación básica', basicaTexto: 'Secundaria (sistema brasileño).', superior: 'Educación superior', superiorTexto: 'Carreras de grado.', profissional: 'Educación profesional', profissionalTexto: 'En preparación.',
+    etapa: 'Grado', etapasOpcoes: ['6.º año', '7.º año', '8.º año', '9.º año', '1.er año de la enseñanza media', '2.º año de la enseñanza media', '3.er año de la enseñanza media'],
+    componente: 'Asignatura', rede: 'Red de enseñanza (ej.: estatal de Bahía)', livro: 'Libro adoptado (opcional)',
+    curso: 'Carrera en la que enseña', disciplina: 'Asignatura', semestre: 'Semestre (opcional)', carga: 'Carga horaria (opcional)',
+    documentos: 'Documentos', docsTexto: 'PDF, Word (.docx), texto o foto. Hasta 3,5 MB en total.',
+    plano: 'Plan de enseñanza de la asignatura', calendario: 'Calendario escolar o académico', projeto: 'Proyecto pedagógico (PPP o PPC) — opcional', outros: 'Otros documentos: planes de clase, evaluaciones, reglamento — opcional',
+    horarios: 'Horario de clases', horariosAjuda: 'Ej.: martes y jueves, de 19 h a 20:40 h, del 2 de febrero al 26 de junio.',
+    observacoes: 'Observaciones (opcional)', observacoesAjuda: 'Perfil del grupo, preferencias, qué quiere priorizar.',
+    tamanho: '{t} de 3,5 MB usados',
+    modo: 'Cómo quiere recibir el material',
+    assistida: 'Producción asistida', assistidaTexto: 'Su solicitud y sus documentos llegan al equipo, que produce el material completo, con simuladores y recursos hechos para la asignatura, y se comunica con usted.',
+    automatica: 'Generación automática', automaticaTexto: 'La plataforma lee los documentos ahora, arma el cronograma y la alineación y genera el material de cada clase que usted elija. Los documentos no se guardan.',
+    consentimento: 'Autorizo el uso de mis datos y documentos para esta prueba, según la política de privacidad.', privacidade: 'Ver la política de privacidad',
+    semDadosAlunos: 'No envíe datos de estudiantes.',
+    voltarEtapa: 'Volver', avancar: 'Continuar', enviarAssistida: 'Enviar al equipo', enviarAutomatica: 'Generar cronograma',
+    revise: 'Revise los campos destacados.', arquivoInvalido: 'El archivo {n} no se acepta. Use PDF, Word (.docx), texto o imagen.', muitoGrande: 'Los archivos superan 3,5 MB. Reduzca el tamaño o envíe menos documentos.',
+    enviando: 'Enviando los documentos…', gerandoPlano: 'Leyendo los documentos y armando el cronograma. Tarda hasta dos minutos.', gerandoAula: 'Generando el material de la clase. Tarda hasta un minuto.',
+    sucessoAssistida: 'Solicitud recibida', sucessoAssistidaTexto: 'Su solicitud quedó registrada con el protocolo {p}. El equipo analizará los documentos y se comunicará por el correo informado.',
+    novoPedido: 'Hacer otra solicitud',
+    erros: { invalid_fields: 'Algún campo no fue aceptado. Revise los datos y los documentos.', too_many_requests: 'Demasiados intentos en poco tiempo. Espere unos minutos.', daily_limit: 'Se alcanzó hoy el límite de generaciones de esta prueba para su correo. Intente mañana o elija la producción asistida.', ai_not_configured: 'La generación automática no está disponible ahora. Elija la producción asistida.', generation_failed: 'No fue posible generar ahora. Intente de nuevo en unos instantes.', storage_unavailable: 'No fue posible guardar los documentos ahora. Intente de nuevo en unos instantes.', requests_not_configured: 'El envío de solicitudes no está disponible ahora.', rede: 'No fue posible comunicarse con el servidor. Revise su conexión e intente de nuevo.' },
+    mapaTitulo: 'Cronograma y alineación', mapaTexto: 'Revise el cronograma armado a partir de sus documentos. Elija una clase para generar el material de estudio.',
+    diretrizes: 'Directrices consideradas', avisos: 'Puntos de atención', cronograma: 'Cronograma', alinhamento: 'Alineación del plan',
+    colAula: 'Clase', colData: 'Fecha', colTema: 'Tema', colDuracao: 'Duración', colAcao: 'Material', gerarMaterial: 'Generar material', semData: 'por definir',
+    tipos: { aula: 'Clase', avaliacao: 'Evaluación', revisao: 'Repaso' }, situacao: { alinhada: 'Alineada', revisar: 'Revisar' },
+    materialDe: 'Material de la clase {n}', minutos: '{m} min', objetivos: 'Objetivos', referencias: 'Referencias del plan',
+    secoes: { leitura: 'Lectura', flashcards: 'Tarjetas', classificacao: 'Clasificar', cenario: 'Escenario', quiz: 'Cuestionario', aprofundamento: 'Profundizar' },
+    anterior: 'Anterior', proximo: 'Siguiente', cartaoDe: '{a} de {b}', virar: 'Toque para ver la respuesta',
+    conferir: 'Verificar', acertos: '{a} de {b} correctos', escolha: 'Elija…', certo: 'Correcto', errado: 'Revise',
+    adequada: 'Elección adecuada', inadequada: 'Elección con problemas', explicacao: 'Explicación',
+    buscar: 'Buscar en {d}', tiposAprof: { leitura: 'Lectura', video: 'Video', podcast: 'Pódcast', documentacao: 'Documentación' },
+    sugestao: 'Sugerencia para el docente', voltarMapa: 'Volver al cronograma', revisao: 'Borrador generado por IA para su revisión antes de usarlo con el grupo.',
+  },
+});
+const config = JSON.stringify({ t, idioma });
+---
+
+<Base idioma={idioma} pagina="planejamentoTeste" titulo={t.titulo} descricao={t.descricao}>
+  <section class="conteudo secao topo-fluxo">
+    <a class="voltar" href={link('planejamento', idioma)}><span aria-hidden="true">←</span> {t.voltar}</a>
+    <p class="rotulo destaque">{t.rotulo}</p>
+    <h1 class="titulo-pagina">{t.h1[0]} <em>{t.h1[1]}</em></h1>
+    <p class="abertura">{t.resumo}</p>
+    <ol class="etapas" data-etapas>
+      {t.etapas.map((e, n) => <li data-etapa-marca={n + 1} aria-current={n === 0 ? 'step' : undefined}><span class="etapa-num">{n + 1}</span>{e}</li>)}
+    </ol>
+  </section>
+
+  <section class="conteudo secao" data-fluxo data-config={config}>
+    <p class="aviso-erro" role="alert" data-erro hidden></p>
+    <form class="fluxo" data-form novalidate>
+
+      <div class="passo" data-passo="1">
+        <p class="passo-rotulo">{t.etapaDe.replace('{n}', '1')}</p>
+        <fieldset>
+          <legend>{t.dados}</legend>
+          <div class="campos">
+            <label>{t.nome}<input name="nome" autocomplete="name" required minlength="3" maxlength="160" /></label>
+            <label>{t.email}<input name="email" type="email" autocomplete="email" required maxlength="180" /></label>
+            <label>{t.whatsapp}<input name="whatsapp" type="tel" autocomplete="tel" maxlength="30" /></label>
+            <label>{t.instituicao}<input name="instituicao" required minlength="2" maxlength="180" /></label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>{t.contexto}</legend>
+          <div class="cartoes-opcao">
+            <label class="opcao"><input type="radio" name="nivel" value="basica" checked /><span><strong>{t.basica}</strong><small>{t.basicaTexto}</small></span></label>
+            <label class="opcao"><input type="radio" name="nivel" value="superior" /><span><strong>{t.superior}</strong><small>{t.superiorTexto}</small></span></label>
+            <label class="opcao desativada"><input type="radio" name="nivel" value="profissional" disabled /><span><strong>{t.profissional}</strong><small>{t.profissionalTexto}</small></span></label>
+          </div>
+          <div class="campos" data-nivel="basica">
+            <label>{t.etapa}<select name="etapa" required>{t.etapasOpcoes.map((o) => <option>{o}</option>)}</select></label>
+            <label>{t.componente}<input name="componente" required maxlength="80" /></label>
+            <label>{t.rede}<input name="rede" maxlength="120" /></label>
+            <label>{t.livro}<input name="livro" maxlength="200" /></label>
+          </div>
+          <div class="campos" data-nivel="superior" hidden>
+            <label>{t.curso}<input name="curso" required maxlength="120" disabled /></label>
+            <label>{t.disciplina}<input name="disciplina" required maxlength="160" disabled /></label>
+            <label>{t.semestre}<input name="semestre" maxlength="20" disabled /></label>
+            <label>{t.carga}<input name="cargaHoraria" maxlength="20" disabled /></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="passo" data-passo="2" hidden>
+        <p class="passo-rotulo">{t.etapaDe.replace('{n}', '2')}</p>
+        <fieldset>
+          <legend>{t.documentos}</legend>
+          <p class="ajuda">{t.docsTexto} {t.semDadosAlunos}</p>
+          <div class="campos uma">
+            <label>{t.plano}<input type="file" name="plano" required accept=".pdf,.docx,.txt,image/*" /></label>
+            <label>{t.calendario}<input type="file" name="calendario" required accept=".pdf,.docx,.txt,image/*" /></label>
+            <label>{t.horarios}<textarea name="horarios" required minlength="3" maxlength="600" rows="2" aria-describedby="ajuda-horarios"></textarea><small id="ajuda-horarios" class="ajuda">{t.horariosAjuda}</small></label>
+            <label>{t.projeto}<input type="file" name="projeto" accept=".pdf,.docx,.txt,image/*" /></label>
+            <label>{t.outros}<input type="file" name="outros" multiple accept=".pdf,.docx,.txt,image/*" /></label>
+            <label>{t.observacoes}<textarea name="observacoes" maxlength="1500" rows="3" aria-describedby="ajuda-obs"></textarea><small id="ajuda-obs" class="ajuda">{t.observacoesAjuda}</small></label>
+          </div>
+          <p class="ajuda" data-tamanho aria-live="polite"></p>
+        </fieldset>
+      </div>
+
+      <div class="passo" data-passo="3" hidden>
+        <p class="passo-rotulo">{t.etapaDe.replace('{n}', '3')}</p>
+        <fieldset>
+          <legend>{t.modo}</legend>
+          <div class="cartoes-opcao duas">
+            <label class="opcao"><input type="radio" name="modo" value="automatica" checked /><span><strong>{t.automatica}</strong><small>{t.automaticaTexto}</small></span></label>
+            <label class="opcao"><input type="radio" name="modo" value="assistida" /><span><strong>{t.assistida}</strong><small>{t.assistidaTexto}</small></span></label>
+          </div>
+          <label class="consentimento"><input type="checkbox" name="consentimento" required /> <span>{t.consentimento} <a href={link('privacidade', idioma)} target="_blank" rel="noopener">{t.privacidade}</a></span></label>
+          <label class="robo" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+        </fieldset>
+      </div>
+
+      <div class="acoes" data-acoes>
+        <button type="button" class="secundario" data-voltar hidden>{t.voltarEtapa}</button>
+        <button type="button" class="botao" data-avancar>{t.avancar}</button>
+        <button type="submit" class="botao" data-enviar hidden>{t.enviarAutomatica}</button>
+      </div>
+    </form>
+
+    <p class="carregando" data-carregando role="status" hidden><span class="giro" aria-hidden="true"></span><span data-carregando-texto></span></p>
+
+    <div class="resultado" data-resultado-assistida hidden tabindex="-1">
+      <h2>{t.sucessoAssistida}</h2>
+      <p class="abertura" data-protocolo></p>
+      <button type="button" class="secundario" data-reiniciar>{t.novoPedido}</button>
+    </div>
+
+    <div class="resultado" data-mapa hidden tabindex="-1">
+      <h2>{t.mapaTitulo}</h2>
+      <p class="abertura">{t.mapaTexto}</p>
+      <p class="revisao">{t.revisao}</p>
+      <p class="mapa-resumo" data-mapa-resumo></p>
+      <div class="caixa" data-mapa-avisos-caixa hidden><h3>{t.avisos}</h3><ul data-mapa-avisos></ul></div>
+      <h3>{t.cronograma}</h3>
+      <div class="tabela-rolagem">
+        <table>
+          <thead><tr><th scope="col">{t.colAula}</th><th scope="col">{t.colData}</th><th scope="col">{t.colTema}</th><th scope="col">{t.colDuracao}</th><th scope="col">{t.colAcao}</th></tr></thead>
+          <tbody data-cronograma></tbody>
+        </table>
+      </div>
+      <h3>{t.alinhamento}</h3>
+      <ul class="alinhamento" data-alinhamento></ul>
+      <h3>{t.diretrizes}</h3>
+      <ul class="lista-simples" data-diretrizes></ul>
+    </div>
+
+    <div class="resultado" data-material hidden tabindex="-1"></div>
+  </section>
+</Base>
+
+<script>
+  type Dic = Record<string, any>;
+  const raiz = document.querySelector<HTMLElement>('[data-fluxo]')!;
+  const { t, idioma } = JSON.parse(raiz.dataset.config || '{}') as { t: Dic; idioma: string };
+  const form = raiz.querySelector<HTMLFormElement>('[data-form]')!;
+  const erro = raiz.querySelector<HTMLElement>('[data-erro]')!;
+  const carregando = raiz.querySelector<HTMLElement>('[data-carregando]')!;
+  const marcas = document.querySelectorAll<HTMLElement>('[data-etapa-marca]');
+  const LIMITE = 3_500_000;
+  const MIMES: Record<string, string> = { pdf: 'application/pdf', docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', txt: 'text/plain', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' };
+  let passo = 1;
+  let pessoa: Dic = {};
+  let contexto: Dic = {};
+  let plano: Dic | null = null;
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Dic = {}, ...filhos: (Node | string | null | undefined)[]) => {
+    const n = document.createElement(tag);
+    for (const [k, v] of Object.entries(props)) {
+      if (k === 'class') n.className = v; else if (k === 'text') n.textContent = v; else if (k.startsWith('on')) n.addEventListener(k.slice(2), v); else if (v !== undefined && v !== null && v !== false) n.setAttribute(k, v === true ? '' : String(v));
+    }
+    for (const f of filhos) if (f !== null && f !== undefined) n.append(f);
+    return n;
+  };
+  const fmt = (s: string, v: Dic) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ''));
+  const campo = (nome: string) => form.elements.namedItem(nome) as HTMLInputElement;
+
+  function mostrarErro(texto: string) { erro.textContent = texto; erro.hidden = !texto; if (texto) erro.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  function ocupado(texto: string) { carregando.hidden = !texto; raiz.querySelector('[data-carregando-texto]')!.textContent = texto; }
+  function marcarEtapa(n: number) { marcas.forEach((m) => { if (Number(m.dataset.etapaMarca) === n) m.setAttribute('aria-current', 'step'); else m.removeAttribute('aria-current'); }); }
+
+  // Nível: mostra os campos da educação básica ou do ensino superior.
+  form.querySelectorAll<HTMLInputElement>('input[name="nivel"]').forEach((r) => r.addEventListener('change', () => {
+    for (const grupo of form.querySelectorAll<HTMLElement>('[data-nivel]')) {
+      const ativo = grupo.dataset.nivel === r.value;
+      grupo.hidden = !ativo;
+      grupo.querySelectorAll<HTMLInputElement>('input, select').forEach((c) => { c.disabled = !ativo; });
+    }
+  }));
+
+  function irPara(n: number) {
+    passo = n;
+    form.querySelectorAll<HTMLElement>('[data-passo]').forEach((p) => { p.hidden = Number(p.dataset.passo) !== n; });
+    raiz.querySelector<HTMLElement>('[data-voltar]')!.hidden = n === 1;
+    raiz.querySelector<HTMLElement>('[data-avancar]')!.hidden = n === 3;
+    raiz.querySelector<HTMLElement>('[data-enviar]')!.hidden = n !== 3;
+    marcarEtapa(n);
+    mostrarErro('');
+    form.querySelector<HTMLElement>(`[data-passo="${n}"] legend`)?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  function validarPasso(n: number) {
+    const campos = [...form.querySelectorAll<HTMLInputElement>(`[data-passo="${n}"] input, [data-passo="${n}"] select, [data-passo="${n}"] textarea`)].filter((c) => !c.disabled && c.name !== 'website');
+    let ok = true;
+    for (const c of campos) {
+      const valido = c.checkValidity();
+      c.setAttribute('aria-invalid', String(!valido));
+      if (!valido && ok) { c.focus(); ok = false; }
+    }
+    if (!ok) mostrarErro(t.revise);
+    return ok;
+  }
+
+  const arquivosEscolhidos = () => {
+    const lista: { tipo: string; arquivo: File }[] = [];
+    for (const [nome, tipo] of [['plano', 'plano'], ['calendario', 'calendario'], ['projeto', contexto.nivel === 'superior' ? 'ppc' : 'ppp'], ['outros', 'outro']]) {
+      for (const a of Array.from(campo(nome).files || [])) lista.push({ tipo, arquivo: a });
+    }
+    return lista;
+  };
+  function atualizarTamanho() {
+    const total = arquivosEscolhidos().reduce((s, x) => s + x.arquivo.size, 0);
+    raiz.querySelector('[data-tamanho]')!.textContent = fmt(t.tamanho, { t: `${(total / 1e6).toLocaleString(idioma, { maximumFractionDigits: 1 })} MB` });
+    return total;
+  }
+  form.querySelectorAll('input[type="file"]').forEach((c) => c.addEventListener('change', atualizarTamanho));
+
+  function mimeDe(a: File) { return MIMES[(a.name.split('.').pop() || '').toLowerCase()] || ''; }
+  function base64(a: File): Promise<string> {
+    return new Promise((ok, falha) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1] || ''); r.onerror = falha; r.readAsDataURL(a); });
+  }
+
+  raiz.querySelector('[data-avancar]')!.addEventListener('click', () => {
+    if (!validarPasso(passo)) return;
+    if (passo === 2) {
+      const lista = arquivosEscolhidos();
+      const invalido = lista.find((x) => !mimeDe(x.arquivo));
+      if (invalido) return mostrarErro(fmt(t.arquivoInvalido, { n: invalido.arquivo.name }));
+      if (atualizarTamanho() > LIMITE) return mostrarErro(t.muitoGrande);
+    }
+    if (passo === 1) {
+      const nivel = (form.querySelector<HTMLInputElement>('input[name="nivel"]:checked')!).value;
+      contexto = nivel === 'basica'
+        ? { nivel, etapa: campo('etapa').value, componente: campo('componente').value, rede: campo('rede').value, livro: campo('livro').value }
+        : { nivel, curso: campo('curso').value, disciplina: campo('disciplina').value, semestre: campo('semestre').value, cargaHoraria: campo('cargaHoraria').value };
+      pessoa = { nome: campo('nome').value, email: campo('email').value, whatsapp: campo('whatsapp').value, instituicao: campo('instituicao').value };
+    }
+    irPara(passo + 1);
+    if (passo === 3) atualizarBotao();
+  });
+  raiz.querySelector('[data-voltar]')!.addEventListener('click', () => irPara(passo - 1));
+  const atualizarBotao = () => {
+    const modo = form.querySelector<HTMLInputElement>('input[name="modo"]:checked')!.value;
+    raiz.querySelector('[data-enviar]')!.textContent = modo === 'assistida' ? t.enviarAssistida : t.enviarAutomatica;
+  };
+  form.querySelectorAll('input[name="modo"]').forEach((r) => r.addEventListener('change', atualizarBotao));
+
+  async function chamar(rota: string, corpo: Dic) {
+    try {
+      const r = await fetch(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+      let dados: Dic = {};
+      try { dados = await r.json(); } catch { dados = { erro: r.status === 413 ? 'invalid_fields' : 'generation_failed' }; }
+      return { ok: r.ok, dados };
+    } catch {
+      return { ok: false, dados: { erro: 'rede' } };
+    }
+  }
+  const mensagemErro = (codigo: string) => t.erros[codigo] || t.erros.generation_failed;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validarPasso(3)) return;
+    const modo = form.querySelector<HTMLInputElement>('input[name="modo"]:checked')!.value;
+    const documentos = await Promise.all(arquivosEscolhidos().map(async (x) => ({ tipo: x.tipo, nome: x.arquivo.name, mime: mimeDe(x.arquivo), dados: await base64(x.arquivo) })));
+    const corpo = { ...pessoa, consentimento: true, idioma, contexto, documentos, horarios: campo('horarios').value, observacoes: campo('observacoes').value, website: campo('website').value };
+    const botoes = raiz.querySelectorAll<HTMLButtonElement>('[data-acoes] button');
+    botoes.forEach((b) => { b.disabled = true; });
+    mostrarErro('');
+    if (modo === 'assistida') {
+      ocupado(t.enviando);
+      const { ok, dados } = await chamar('/api/planejamento-pedido', corpo);
+      ocupado('');
+      botoes.forEach((b) => { b.disabled = false; });
+      if (!ok) return mostrarErro(mensagemErro(dados.erro));
+      form.hidden = true;
+      const caixa = raiz.querySelector<HTMLElement>('[data-resultado-assistida]')!;
+      caixa.querySelector('[data-protocolo]')!.textContent = fmt(t.sucessoAssistidaTexto, { p: dados.protocolo || '' });
+      caixa.hidden = false; caixa.focus(); marcarEtapa(4);
+      return;
+    }
+    ocupado(t.gerandoPlano);
+    const { ok, dados } = await chamar('/api/planejamento-gerar', { ...corpo, etapa: 'plano' });
+    ocupado('');
+    botoes.forEach((b) => { b.disabled = false; });
+    if (!ok || !dados.plano) return mostrarErro(mensagemErro(dados.erro));
+    plano = dados.plano;
+    form.hidden = true;
+    mostrarMapa();
+  });
+
+  raiz.querySelector('[data-reiniciar]')!.addEventListener('click', () => {
+    form.reset(); form.hidden = false; raiz.querySelector<HTMLElement>('[data-resultado-assistida]')!.hidden = true; irPara(1);
+  });
+
+  function mostrarMapa() {
+    const mapa = raiz.querySelector<HTMLElement>('[data-mapa]')!;
+    const p = plano!;
+    mapa.querySelector('[data-mapa-resumo]')!.textContent = `${p.disciplina}. ${p.resumo_plano}`;
+    const avisos = mapa.querySelector('[data-mapa-avisos]')!;
+    avisos.replaceChildren(...(p.avisos || []).map((a: string) => el('li', { text: a })));
+    mapa.querySelector<HTMLElement>('[data-mapa-avisos-caixa]')!.hidden = !(p.avisos || []).length;
+    mapa.querySelector('[data-cronograma]')!.replaceChildren(...(p.cronograma || []).map((a: Dic) => el('tr', {},
+      el('td', {}, el('span', { class: 'num-aula', text: String(a.numero) }), el('span', { class: `tipo tipo-${a.tipo}`, text: t.tipos[a.tipo] || a.tipo })),
+      el('td', { text: a.data || t.semData }),
+      el('td', {}, el('strong', { text: a.tema }), a.objetivos?.length ? el('small', { text: a.objetivos.join(' · ') }) : null, a.observacao ? el('small', { class: 'obs', text: a.observacao }) : null),
+      el('td', { text: fmt(t.minutos, { m: a.duracao_min }) }),
+      el('td', {}, a.tipo === 'avaliacao' ? null : el('button', { type: 'button', class: 'secundario pequeno', text: t.gerarMaterial, 'aria-label': `${t.gerarMaterial}: ${t.colAula} ${a.numero}`, onclick: () => gerarAula(a) })),
+    )));
+    mapa.querySelector('[data-alinhamento]')!.replaceChildren(...(p.alinhamento || []).map((u: Dic) => el('li', {},
+      el('p', {}, el('strong', { text: u.unidade }), ' ', el('span', { class: `situacao ${u.situacao}`, text: t.situacao[u.situacao] || u.situacao })),
+      u.referencias?.length ? el('p', { class: 'codigos', text: u.referencias.join(' · ') }) : null,
+      u.comentario ? el('p', { class: 'comentario', text: u.comentario }) : null,
+    )));
+    mapa.querySelector('[data-diretrizes]')!.replaceChildren(...(p.diretrizes_usadas || []).map((d: string) => el('li', { text: d })));
+    raiz.querySelector<HTMLElement>('[data-material]')!.hidden = true;
+    mapa.hidden = false; mapa.focus(); marcarEtapa(4);
+  }
+
+  async function gerarAula(aula: Dic) {
+    mostrarErro('');
+    const mapa = raiz.querySelector<HTMLElement>('[data-mapa]')!;
+    mapa.querySelectorAll<HTMLButtonElement>('[data-cronograma] button').forEach((b) => { b.disabled = true; });
+    ocupado(t.gerandoAula);
+    carregando.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    const { ok, dados } = await chamar('/api/planejamento-gerar', { ...pessoa, consentimento: true, idioma, contexto, etapa: 'aula', aula, disciplina: plano!.disciplina, resumoPlano: plano!.resumo_plano });
+    ocupado('');
+    mapa.querySelectorAll<HTMLButtonElement>('[data-cronograma] button').forEach((b) => { b.disabled = false; });
+    if (!ok || !dados.material) return mostrarErro(mensagemErro(dados.erro));
+    mapa.hidden = true;
+    mostrarMaterial(aula, dados.material);
+  }
+
+  // ---------- Material interativo ----------
+  function mostrarMaterial(aula: Dic, m: Dic) {
+    const caixa = raiz.querySelector<HTMLElement>('[data-material]')!;
+    const secoes = ['leitura', 'flashcards', 'classificacao', 'cenario', 'quiz', 'aprofundamento'].filter((s) => m[s]);
+    const total = secoes.reduce((s, k) => s + (Number(m[k].minutos) || 0), 0);
+    const painel = el('div', { class: 'painel-secao' });
+    const abas = el('div', { class: 'abas', role: 'group', 'aria-label': m.titulo });
+    const vistos = new Set<string>();
+    const progresso = el('progress', { max: String(secoes.length), value: '0', 'aria-label': 'Progresso' });
+    const abrir = (s: string) => {
+      vistos.add(s); progresso.value = vistos.size;
+      abas.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.secao === s)));
+      painel.replaceChildren(montar(s, m[s]));
+    };
+    for (const s of secoes) abas.append(el('button', { type: 'button', 'data-secao': s, 'aria-pressed': 'false', onclick: () => abrir(s) }, t.secoes[s], el('small', { text: fmt(t.minutos, { m: m[s].minutos }) })));
+    caixa.replaceChildren(
+      el('button', { type: 'button', class: 'secundario pequeno', text: `← ${t.voltarMapa}`, onclick: () => { caixa.hidden = true; mostrarMapa(); } }),
+      el('p', { class: 'rotulo destaque', text: `${fmt(t.materialDe, { n: aula.numero })}${aula.data ? ` · ${aula.data}` : ''} · ${fmt(t.minutos, { m: total })}` }),
+      el('h2', { text: m.titulo }),
+      el('p', { class: 'abertura', text: m.resumo }),
+      el('p', { class: 'revisao', text: t.revisao }),
+      el('div', { class: 'objetivos' }, el('h3', { text: t.objetivos }), el('ul', {}, ...(m.objetivos || []).map((o: string) => el('li', { text: o }))), m.referencias?.length ? el('p', { class: 'codigos', text: `${t.referencias}: ${m.referencias.join(' · ')}` }) : null),
+      progresso, abas, painel,
+      m.sugestao_professor ? el('div', { class: 'caixa' }, el('h3', { text: t.sugestao }), el('p', { text: m.sugestao_professor })) : '',
+    );
+    caixa.hidden = false; caixa.focus();
+    abrir(secoes[0]);
+  }
+
+  function montar(tipo: string, s: Dic): HTMLElement {
+    if (tipo === 'leitura') {
+      let i = 0;
+      const corpo = el('div', { class: 'cartao-leitura', 'aria-live': 'polite' });
+      const contador = el('span', { class: 'contador' });
+      const ant = el('button', { type: 'button', class: 'secundario', text: `← ${t.anterior}` });
+      const prox = el('button', { type: 'button', class: 'botao', text: `${t.proximo} →` });
+      const mostrar = () => {
+        const c = s.cartoes[i];
+        corpo.replaceChildren(el('h3', { text: c.titulo }), el('p', { text: c.texto }));
+        contador.textContent = fmt(t.cartaoDe, { a: i + 1, b: s.cartoes.length });
+        ant.disabled = i === 0; prox.disabled = i === s.cartoes.length - 1;
+      };
+      ant.addEventListener('click', () => { i--; mostrar(); });
+      prox.addEventListener('click', () => { i++; mostrar(); });
+      mostrar();
+      return el('div', {}, corpo, el('div', { class: 'navegacao-cartoes' }, ant, contador, prox));
+    }
+    if (tipo === 'flashcards') {
+      return el('div', { class: 'grade-cartoes' }, ...s.cartoes.map((c: Dic) => {
+        const b = el('button', { type: 'button', class: 'flashcard', 'aria-pressed': 'false' }, el('strong', { text: c.frente }), el('small', { text: t.virar }));
+        b.addEventListener('click', () => {
+          const virado = b.getAttribute('aria-pressed') !== 'true';
+          b.setAttribute('aria-pressed', String(virado));
+          b.replaceChildren(virado ? el('span', { text: c.verso }) : el('strong', { text: c.frente }), virado ? '' : el('small', { text: t.virar }));
+        });
+        return b;
+      }));
+    }
+    if (tipo === 'classificacao') {
+      const linhas = s.itens.map((it: Dic, n: number) => {
+        const sel = el('select', { id: `classe-${n}` }, el('option', { value: '', text: t.escolha }), ...s.categorias.map((c: string) => el('option', { value: c, text: c })));
+        const marca = el('span', { class: 'marca-resultado' });
+        return { it, sel, marca, linha: el('li', {}, el('label', { for: `classe-${n}`, text: it.texto }), sel, marca) };
+      });
+      const placar = el('p', { class: 'placar', 'aria-live': 'polite' });
+      const conferir = el('button', { type: 'button', class: 'botao', text: t.conferir, onclick: () => {
+        let certos = 0;
+        for (const l of linhas) { const ok = l.sel.value === l.it.categoria; if (ok) certos++; l.marca.textContent = ok ? `✓ ${t.certo}` : `✗ ${t.errado}: ${l.it.categoria}`; l.marca.className = `marca-resultado ${ok ? 'ok' : 'nao'}`; }
+        placar.textContent = fmt(t.acertos, { a: certos, b: linhas.length });
+      } });
+      return el('div', {}, el('p', { text: s.instrucao }), el('ul', { class: 'classificacao' }, ...linhas.map((l: Dic) => l.linha)), conferir, placar);
+    }
+    if (tipo === 'cenario') {
+      const resposta = el('div', { class: 'resposta-cenario', 'aria-live': 'polite' });
+      return el('div', {}, el('p', { class: 'situacao-cenario', text: s.situacao }), el('p', {}, el('strong', { text: s.pergunta })),
+        el('div', { class: 'opcoes-cenario' }, ...s.opcoes.map((o: Dic) => el('button', { type: 'button', class: 'secundario', text: o.texto, onclick: () => resposta.replaceChildren(el('p', { class: o.adequada ? 'ok' : 'nao', text: o.adequada ? t.adequada : t.inadequada }), el('p', { text: o.consequencia })) }))),
+        resposta);
+    }
+    if (tipo === 'quiz') {
+      const placar = el('p', { class: 'placar', 'aria-live': 'polite' });
+      const respostas = new Map<number, boolean>();
+      return el('div', {}, el('ol', { class: 'quiz' }, ...s.questoes.map((q: Dic, n: number) => {
+        const retorno = el('div', { class: 'retorno', 'aria-live': 'polite' });
+        return el('li', {}, el('fieldset', {}, el('legend', { text: q.enunciado }),
+          ...q.alternativas.map((a: string, k: number) => el('label', { class: 'alternativa' }, el('input', { type: 'radio', name: `q${n}`, value: String(k), onchange: () => {
+            const ok = k === q.correta; respostas.set(n, ok);
+            retorno.replaceChildren(el('p', { class: ok ? 'ok' : 'nao', text: ok ? t.certo : `${t.errado}: ${q.alternativas[q.correta] ?? ''}` }), el('p', { text: `${t.explicacao}: ${q.explicacao}` }));
+            placar.textContent = fmt(t.acertos, { a: [...respostas.values()].filter(Boolean).length, b: s.questoes.length });
+          } }), el('span', { text: a }))), retorno));
+      })), placar);
+    }
+    return el('ul', { class: 'aprofundamento' }, ...s.itens.map((i: Dic) => {
+      const dominio = String(i.dominio || '').replace(/^https?:\/\//, '').split('/')[0];
+      const url = `https://www.google.com/search?q=${encodeURIComponent(`${dominio ? `site:${dominio} ` : ''}${i.busca}`)}`;
+      return el('li', {}, el('span', { class: 'tipo', text: t.tiposAprof[i.tipo] || i.tipo }), el('strong', { text: i.titulo }), el('small', { text: i.fonte }), el('p', { text: i.por_que }),
+        el('a', { href: url, target: '_blank', rel: 'noopener', text: `${fmt(t.buscar, { d: dominio || i.fonte })} ↗` }));
+    }));
+  }
+</script>
+
+<style>
+  .topo-fluxo { display: flex; flex-direction: column; gap: 16px; }
+  .voltar { align-self: flex-start; padding: 6px 0; font-family: var(--mono); font-size: 13px; color: var(--nevoa); text-decoration: none; }
+  .voltar:hover { color: var(--ciano); }
+  .etapas { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .etapas li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--fio); color: var(--nevoa); font-size: 15px; }
+  .etapas li[aria-current] { background: #21c4ce; border-color: #21c4ce; color: #081423; font-weight: 650; }
+  .etapa-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(130, 232, 242, .14); font-family: var(--mono); font-size: 12px; }
+  .etapas li[aria-current] .etapa-num { background: #081423; color: #f2f4f8; }
+
+  .fluxo { display: flex; flex-direction: column; gap: 24px; max-width: 900px; }
+  .passo-rotulo { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ciano); margin-bottom: 8px; }
+  fieldset { border: 1px solid var(--fio); border-radius: 18px; padding: clamp(18px, 2.4vw, 28px); margin: 0 0 20px; background: rgba(12, 23, 41, .7); min-width: 0; }
+  legend { font-size: 21px; font-weight: 650; padding: 0 8px; }
+  .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; margin-top: 12px; }
+  .campos.uma { grid-template-columns: 1fr; }
+  .campos[hidden] { display: none; }
+  label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
+  input:not([type='radio']):not([type='checkbox']), select, textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--papel); background: #081324; border: 1px solid rgba(139, 188, 255, .4); border-radius: 10px; padding: 12px; min-height: 46px; }
+  input[type='file'] { padding: 10px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--ciano); outline-offset: 1px; }
+  [aria-invalid='true'] { border-color: #ff9a8a !important; }
+  .ajuda { font-family: var(--sans); font-size: 14px; font-weight: 400; color: var(--nevoa); }
+  .cartoes-opcao { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; margin-top: 8px; }
+  .cartoes-opcao.duas { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
+  .opcao { flex-direction: row; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 14px; border: 1px solid var(--fio); cursor: pointer; background: rgba(8, 19, 36, .8); }
+  .opcao:has(input:checked) { border-color: #21c4ce; box-shadow: inset 0 0 0 1px #21c4ce; }
+  .opcao input { margin-top: 4px; accent-color: #21c4ce; width: 18px; height: 18px; flex: none; }
+  .opcao span { display: flex; flex-direction: column; gap: 4px; }
+  .opcao small { font-weight: 400; color: #d4dfed; font-size: 15px; line-height: 1.5; }
+  .opcao.desativada { opacity: .6; cursor: not-allowed; border-style: dashed; }
+  .consentimento { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; margin-top: 18px; color: #d4dfed; }
+  .consentimento input { margin-top: 5px; width: 18px; height: 18px; accent-color: #21c4ce; flex: none; }
+  .consentimento a { color: var(--ciano); }
+  .robo { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .acoes { display: flex; flex-wrap: wrap; gap: 12px; }
+  .acoes [hidden] { display: none; }
+  button.botao { cursor: pointer; }
+  button:disabled { opacity: .55; cursor: wait; }
+  .secundario { font: inherit; font-family: var(--mono); font-size: 13px; color: var(--papel); background: transparent; border: 1px solid rgba(139, 188, 255, .45); border-radius: 10px; padding: 14px 20px; cursor: pointer; }
+  .secundario:hover { border-color: var(--ciano); color: var(--ciano); }
+  .pequeno { padding: 9px 12px; font-size: 12px; }
+  .aviso-erro { padding: 14px 18px; border-radius: 12px; background: rgba(255, 120, 100, .14); border: 1px solid rgba(255, 154, 138, .6); color: #ffd9d2; }
+  .aviso-erro[hidden] { display: none; }
+  .carregando { display: flex; align-items: center; gap: 12px; margin-top: 20px; color: #d4dfed; }
+  .carregando[hidden] { display: none; }
+  .giro { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(130, 232, 242, .25); border-top-color: var(--ciano); animation: girar 1s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .giro { animation: none; } }
+
+  .resultado { display: flex; flex-direction: column; gap: 16px; }
+  .resultado[hidden] { display: none; }
+  .resultado:focus { outline: none; }
+  .resultado h3 { font-size: 22px; margin-top: 12px; }
+  .revisao { font-size: 15px; color: #081423; background: #82e8f2; border-radius: 10px; padding: 10px 14px; align-self: flex-start; }
+  .mapa-resumo { color: #d4dfed; }
+  .caixa { padding: 18px 22px; border-radius: 16px; background: rgba(36, 82, 223, .16); border: 1px solid rgba(130, 232, 242, .3); }
+  .caixa[hidden] { display: none; }
+  .caixa ul { margin: 8px 0 0; padding-left: 20px; color: #d4dfed; }
+  .tabela-rolagem { overflow-x: auto; border: 1px solid var(--fio); border-radius: 14px; }
+  table { width: 100%; min-width: 720px; border-collapse: collapse; font-size: 15px; }
+  th { text-align: left; font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--nevoa); padding: 12px 14px; border-bottom: 1px solid var(--fio); }
+  td { padding: 14px; border-bottom: 1px solid rgba(139, 188, 255, .12); vertical-align: top; }
+  td strong { display: block; }
+  td small { display: block; color: var(--nevoa); margin-top: 4px; font-size: 13px; }
+  .num-aula { display: block; font-size: 22px; font-weight: 700; color: var(--ciano); }
+  .tipo { font-family: var(--mono); font-size: 11px; color: var(--azul-claro); }
+  .tipo-avaliacao { color: #ffd38a; }
+  .alinhamento { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .alinhamento li { padding: 14px 16px; border: 1px solid var(--fio); border-radius: 12px; display: flex; flex-direction: column; gap: 4px; }
+  .situacao { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .situacao.alinhada { background: #21c4ce; color: #081423; }
+  .situacao.revisar { background: #ffd38a; color: #2b1a00; }
+  .codigos { font-family: var(--mono); font-size: 13px; color: var(--azul-claro); }
+  .comentario { color: #d4dfed; font-size: 15px; }
+  .lista-simples { margin: 0; padding-left: 20px; color: #d4dfed; font-size: 15px; }
+
+  .objetivos ul { margin: 6px 0; padding-left: 20px; color: #d4dfed; }
+  progress { width: 100%; height: 8px; accent-color: #21c4ce; }
+  .abas { display: flex; flex-wrap: wrap; gap: 8px; }
+  .abas button { font: inherit; font-size: 15px; color: var(--papel); background: rgba(12, 23, 41, .9); border: 1px solid var(--fio); border-radius: 12px; padding: 10px 14px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; min-height: 44px; }
+  .abas button small { font-family: var(--mono); font-size: 11px; color: var(--nevoa); }
+  .abas button[aria-pressed='true'] { background: #21c4ce; border-color: #21c4ce; color: #081423; font-weight: 650; }
+  .abas button[aria-pressed='true'] small { color: #081423; }
+  .painel-secao { padding: clamp(18px, 2.6vw, 30px); border-radius: 18px; border: 1px solid var(--fio); border-top: 1px solid rgba(130, 232, 242, .45); background: linear-gradient(145deg, rgba(18, 35, 59, .94), rgba(9, 19, 35, .96)); }
+  .painel-secao p { color: #d4dfed; }
+  .cartao-leitura { min-height: 200px; display: flex; flex-direction: column; gap: 12px; }
+  .cartao-leitura p { font-size: 19px; line-height: 1.7; }
+  .navegacao-cartoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
+  .contador { font-family: var(--mono); font-size: 13px; color: var(--nevoa); }
+  .grade-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
+  .flashcard { font: inherit; text-align: left; min-height: 130px; padding: 16px; border-radius: 14px; border: 1px solid var(--fio); background: #081324; color: var(--papel); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .flashcard small { font-family: var(--mono); font-size: 11px; color: var(--nevoa); }
+  .flashcard[aria-pressed='true'] { background: #0f2a4a; border-color: #21c4ce; }
+  .classificacao { list-style: none; margin: 12px 0 16px; padding: 0; display: grid; gap: 10px; }
+  .classificacao li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 6px 14px; align-items: center; }
+  .classificacao label { font-weight: 400; }
+  .marca-resultado { grid-column: 1 / -1; font-size: 14px; }
+  .ok { color: #8ef0b4; }
+  .nao { color: #ffb4a6; }
+  .placar { font-family: var(--mono); font-size: 14px; margin-top: 12px; }
+  .situacao-cenario { font-size: 18px; line-height: 1.6; }
+  .opcoes-cenario { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .opcoes-cenario button { text-align: left; font-family: var(--sans); font-size: 16px; }
+  .quiz { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 14px; }
+  .quiz fieldset { margin: 0; background: #081324; }
+  .quiz legend { font-size: 17px; }
+  .alternativa { flex-direction: row; align-items: center; gap: 10px; font-weight: 400; padding: 6px 0; }
+  .alternativa input { width: 18px; height: 18px; accent-color: #21c4ce; }
+  .aprofundamento { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .aprofundamento li { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-top: 1px solid var(--fio); }
+  .aprofundamento a { color: var(--ciano); align-self: flex-start; padding: 6px 0; }
+  @media (max-width: 600px) { .classificacao li { grid-template-columns: 1fr; } }
+</style>

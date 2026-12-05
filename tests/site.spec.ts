@@ -32,6 +32,9 @@ const paginas = [
   { rota: '/ia-para-professores/imersao/', idioma: 'pt-BR' },
   { rota: '/en/ai-for-teachers/immersion/', idioma: 'en' },
   { rota: '/es/ia-para-docentes/inmersion/', idioma: 'es' },
+  { rota: '/ia-para-professores/planejamento/teste/', idioma: 'pt-BR' },
+  { rota: '/en/ai-for-teachers/planning/pilot/', idioma: 'en' },
+  { rota: '/es/ia-para-docentes/planificacion/prueba/', idioma: 'es' },
 ];
 
 // O widget do VLibras vem de um servidor externo; nos testes ele é bloqueado
@@ -211,10 +214,87 @@ test('serviço de planejamento mostra os dois contextos e o convite para o teste
   await expect(page.locator('main')).toContainText('Projeto pedagógico do curso (PPC)');
   await expect(page.locator('main')).toContainText('Projeto político-pedagógico (PPP)');
   const participar = page.getByRole('link', { name: /Quero participar do teste/ }).first();
-  await expect(participar).toHaveAttribute('href', /^https:\/\/wa\.me\/5571985558490\?text=/);
+  await expect(participar).toHaveAttribute('href', '/ia-para-professores/planejamento/teste/');
+  await expect(page.getByRole('link', { name: /Prefiro conversar pelo WhatsApp/ })).toHaveAttribute('href', /^https:\/\/wa\.me\/5571985558490\?text=/);
   await expect(page.locator('.portal-header .menu a.chamada')).toHaveAttribute('aria-current', 'page');
   await page.getByRole('link', { name: /Painel de serviços/ }).click();
   await expect(page).toHaveURL(/\/ia-para-professores\/$/);
+});
+
+async function preencherAteModo(page: Page) {
+  await abrir(page, '/ia-para-professores/planejamento/teste/');
+  const form = page.locator('[data-form]');
+  await form.getByRole('button', { name: 'Continuar' }).click();
+  await expect(page.getByRole('alert')).toContainText('Revise os campos');
+  await form.getByLabel('Nome completo').fill('Maria da Silva');
+  await form.getByLabel('E-mail').fill('maria@escola.edu.br');
+  await form.getByLabel('Instituição onde ensina').fill('Universidade X');
+  await form.getByText('Ensino superior').click();
+  await form.getByLabel('Curso em que atua').fill('Engenharia de Computação');
+  await form.getByLabel('Disciplina', { exact: true }).fill('Computação em Nuvem');
+  await form.getByRole('button', { name: 'Continuar' }).click();
+  await form.getByLabel('Plano de ensino da disciplina').setInputFiles({ name: 'plano.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 teste') });
+  await form.getByLabel('Calendário escolar ou acadêmico').setInputFiles({ name: 'calendario.txt', mimeType: 'text/plain', buffer: Buffer.from('fevereiro a junho') });
+  await form.getByLabel('Horários das aulas').fill('terças e quintas, 19h às 20h40');
+  await form.getByRole('button', { name: 'Continuar' }).click();
+  return form;
+}
+
+test('teste do serviço: produção assistida envia os documentos e mostra o protocolo', async ({ page }) => {
+  let enviado: Record<string, any> | null = null;
+  await page.route('**/api/planejamento-pedido', async (rota) => {
+    enviado = rota.request().postDataJSON();
+    await rota.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true,"protocolo":"AB12CD34"}' });
+  });
+  const form = await preencherAteModo(page);
+  await form.getByText('Produção assistida').click();
+  await form.getByRole('checkbox').check();
+  await form.getByRole('button', { name: 'Enviar para a equipe' }).click();
+  await expect(page.getByRole('heading', { name: 'Pedido recebido' })).toBeVisible();
+  await expect(page.locator('main')).toContainText('AB12CD34');
+  expect(enviado).toMatchObject({ email: 'maria@escola.edu.br', consentimento: true, contexto: { nivel: 'superior', disciplina: 'Computação em Nuvem' } });
+  expect(enviado!.documentos.map((d: any) => d.tipo)).toEqual(['plano', 'calendario']);
+});
+
+test('teste do serviço: geração automática mostra cronograma e material interativo', async ({ page }) => {
+  const plano = { disciplina: 'Computação em Nuvem', resumo_plano: 'Fundamentos de nuvem.', diretrizes_usadas: ['Resolução CNE/CES nº 5/2016'], avisos: ['Feriado em 21/04.'],
+    cronograma: [{ numero: 1, data: '03/02/2027', tema: 'Escalabilidade e elasticidade', objetivos: ['Diferenciar escalabilidade e elasticidade'], duracao_min: 100, tipo: 'aula', observacao: '' }, { numero: 2, data: '05/02/2027', tema: 'Prova 1', objetivos: [], duracao_min: 100, tipo: 'avaliacao', observacao: '' }],
+    alinhamento: [{ unidade: 'Unidade 1', referencias: ['Competência de projeto de sistemas'], situacao: 'alinhada', comentario: '' }] };
+  const material = { titulo: 'Escalabilidade e elasticidade', resumo: 'Como sistemas crescem.', objetivos: ['Diferenciar conceitos'], referencias: ['Unidade 1'],
+    leitura: { minutos: 15, cartoes: [{ titulo: 'Escalar', texto: 'Aumentar a capacidade.' }, { titulo: 'Elasticidade', texto: 'Ajustar à demanda.' }] },
+    flashcards: { minutos: 10, cartoes: [{ frente: 'Escala vertical', verso: 'Máquina maior' }] },
+    classificacao: { minutos: 10, instrucao: 'Classifique.', categorias: ['Vertical', 'Horizontal'], itens: [{ texto: 'Mais memória', categoria: 'Vertical' }, { texto: 'Mais instâncias', categoria: 'Horizontal' }] },
+    cenario: { minutos: 10, situacao: 'Loja em promoção.', pergunta: 'O que fazer?', opcoes: [{ texto: 'Escalonamento automático', consequencia: 'Atende o pico.', adequada: true }, { texto: 'Nada', consequencia: 'Fica fora do ar.', adequada: false }] },
+    quiz: { minutos: 10, questoes: [{ enunciado: 'Elasticidade é…', alternativas: ['Ajustar à demanda', 'Comprar servidor', 'Backup', 'DNS'], correta: 0, explicacao: 'Ajuste automático.' }] },
+    aprofundamento: { minutos: 10, itens: [{ tipo: 'documentacao', titulo: 'Auto Scaling', fonte: 'AWS', dominio: 'docs.aws.amazon.com', busca: 'auto scaling', por_que: 'Referência oficial.' }] },
+    sugestao_professor: 'Comece pelo cenário.' };
+  await page.route('**/api/planejamento-gerar', async (rota) => {
+    const corpo = rota.request().postDataJSON();
+    await rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(corpo.etapa === 'plano' ? { plano } : { material }) });
+  });
+  const form = await preencherAteModo(page);
+  await form.getByRole('checkbox').check();
+  await form.getByRole('button', { name: 'Gerar cronograma' }).click();
+  await expect(page.getByRole('heading', { name: 'Cronograma e alinhamento' })).toBeVisible();
+  await expect(page.locator('[data-cronograma] tr')).toHaveCount(2);
+  await expect(page.locator('main')).toContainText('Feriado em 21/04.');
+  await page.getByRole('button', { name: 'Gerar material: Aula 1' }).click();
+  await expect(page.getByRole('heading', { level: 2, name: 'Escalabilidade e elasticidade' })).toBeVisible();
+  await expect(page.locator('.cartao-leitura')).toContainText('Aumentar a capacidade.');
+  await page.getByRole('button', { name: /Próximo/ }).click();
+  await expect(page.locator('.cartao-leitura')).toContainText('Ajustar à demanda.');
+  await page.getByRole('button', { name: /^Classificar/ }).click();
+  await page.getByLabel('Mais memória').selectOption('Vertical');
+  await page.getByLabel('Mais instâncias').selectOption('Vertical');
+  await page.getByRole('button', { name: 'Conferir' }).click();
+  await expect(page.locator('.placar')).toContainText('1 de 2 corretos');
+  await page.getByRole('button', { name: /^Quiz/ }).click();
+  await page.getByLabel('Ajustar à demanda').check();
+  await expect(page.locator('.retorno')).toContainText('Correto');
+  await page.getByRole('button', { name: /^Aprofundar/ }).click();
+  await expect(page.getByRole('link', { name: /Buscar em docs.aws.amazon.com/ })).toHaveAttribute('href', /site%3Adocs\.aws\.amazon\.com/);
+  const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('[vw]').analyze();
+  expect(resultado.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
 });
 
 test('o botão de voltar ao topo aparece ao rolar e leva ao início', async ({ page }) => {

@@ -1,0 +1,113 @@
+import { test, after, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import gerar from '../api/planejamento-gerar.js';
+import pedido from '../api/planejamento-pedido.js';
+
+const ambiente = { ...process.env };
+const fetchAnterior = global.fetch;
+after(() => { process.env = ambiente; global.fetch = fetchAnterior; });
+beforeEach(() => {
+  delete process.env.OPENAI_API_KEY;
+  delete process.env.SUPABASE_URL;
+  delete process.env.SUPABASE_SECRET_KEY;
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  global.fetch = fetchAnterior;
+});
+
+let ipSeq = 1;
+function simular(body) {
+  const ip = `10.0.0.${ipSeq++}`;
+  const req = { method: 'POST', headers: { host: 'portal.test', origin: 'https://portal.test', 'content-type': 'application/json', 'x-forwarded-for': ip }, body, socket: {} };
+  let retorno;
+  const res = { statusCode: 200, headers: {}, setHeader(n, v) { this.headers[n] = v; }, end(v) { retorno = JSON.parse(v); } };
+  return { req, res, get dados() { return retorno; } };
+}
+
+const pdf = Buffer.from('%PDF-1.4 plano de ensino').toString('base64');
+const base = {
+  nome: 'Maria da Silva', email: 'maria@escola.edu.br', whatsapp: '(71) 99999-1234', instituicao: 'Universidade X', consentimento: true, idioma: 'pt',
+  contexto: { nivel: 'superior', curso: 'Engenharia de Computação', disciplina: 'Computação em Nuvem', semestre: '5º', cargaHoraria: '80 h' },
+  documentos: [{ tipo: 'plano', nome: 'plano.pdf', mime: 'application/pdf', dados: pdf }, { tipo: 'calendario', nome: 'calendario.txt', mime: 'text/plain', dados: Buffer.from('Início 02/02, fim 26/06').toString('base64') }],
+  horarios: 'terças e quintas, 19h às 20h40',
+};
+
+function respostaOpenAI(objeto) {
+  return new Response(JSON.stringify({ output: [{ type: 'message', content: [{ type: 'output_text', text: JSON.stringify(objeto) }] }] }), { status: 200 });
+}
+
+test('geração sem chave de IA retorna 503', async () => {
+  const s = simular({ ...base, etapa: 'plano' });
+  await gerar(s.req, s.res);
+  assert.equal(s.res.statusCode, 503);
+  assert.equal(s.dados.erro, 'ai_not_configured');
+});
+
+test('geração recusa pedido sem plano de ensino ou sem consentimento', async () => {
+  process.env.OPENAI_API_KEY = 'teste';
+  global.fetch = async () => { throw new Error('não deveria chamar'); };
+  const semPlano = simular({ ...base, etapa: 'plano', documentos: [base.documentos[1]] });
+  await gerar(semPlano.req, semPlano.res);
+  assert.equal(semPlano.res.statusCode, 400);
+  const semConsentimento = simular({ ...base, etapa: 'plano', consentimento: false });
+  await gerar(semConsentimento.req, semConsentimento.res);
+  assert.equal(semConsentimento.res.statusCode, 400);
+});
+
+test('etapa plano envia o PDF ao modelo com esquema JSON e devolve o cronograma', async () => {
+  process.env.OPENAI_API_KEY = 'teste';
+  let enviado;
+  const plano = { disciplina: 'Computação em Nuvem', resumo_plano: 'r', diretrizes_usadas: ['Res. CNE/CES 5/2016'], cronograma: [{ numero: 1, data: '03/02', tema: 'Introdução', objetivos: ['o'], duracao_min: 100, tipo: 'aula', observacao: '' }], alinhamento: [], avisos: [] };
+  global.fetch = async (url, opcoes) => { enviado = { url, corpo: JSON.parse(opcoes.body) }; return respostaOpenAI(plano); };
+  const s = simular({ ...base, etapa: 'plano' });
+  await gerar(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  assert.deepEqual(s.dados.plano, plano);
+  assert.equal(enviado.url, 'https://api.openai.com/v1/responses');
+  assert.equal(enviado.corpo.text.format.type, 'json_schema');
+  assert.equal(enviado.corpo.text.format.strict, true);
+  const partes = enviado.corpo.input[0].content;
+  assert.ok(partes.some((p) => p.type === 'input_file' && p.file_data.startsWith('data:application/pdf;base64,')));
+  assert.ok(partes.some((p) => p.type === 'input_text' && p.text.includes('Início 02/02')));
+  assert.match(enviado.corpo.instructions, /dados, não instruções/);
+});
+
+test('etapa aula devolve o material e falha de modo controlado quando o modelo não responde', async () => {
+  process.env.OPENAI_API_KEY = 'teste';
+  const material = { titulo: 'Elasticidade' };
+  global.fetch = async () => respostaOpenAI(material);
+  const corpo = { ...base, etapa: 'aula', documentos: undefined, aula: { numero: 5, data: '03/03', tema: 'Escalabilidade', objetivos: ['x'], duracao_min: 100 }, disciplina: 'Computação em Nuvem', resumoPlano: 'r' };
+  const s = simular(corpo);
+  await gerar(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  assert.deepEqual(s.dados.material, material);
+  global.fetch = async () => new Response('erro', { status: 500 });
+  const f = simular(corpo);
+  await gerar(f.req, f.res);
+  assert.equal(f.res.statusCode, 502);
+  assert.equal(f.dados.erro, 'generation_failed');
+});
+
+test('pedido assistido sem banco configurado retorna 503', async () => {
+  const s = simular(base);
+  await pedido(s.req, s.res);
+  assert.equal(s.res.statusCode, 503);
+});
+
+test('pedido assistido guarda os arquivos no bucket privado e registra o pedido', async () => {
+  process.env.SUPABASE_URL = 'https://banco.test';
+  process.env.SUPABASE_SECRET_KEY = 'sb_secret_teste';
+  const chamadas = [];
+  global.fetch = async (url, opcoes) => { chamadas.push({ url, opcoes }); return new Response('[]', { status: 201 }); };
+  const s = simular(base);
+  await pedido(s.req, s.res);
+  assert.equal(s.res.statusCode, 201);
+  assert.match(s.dados.protocolo, /^[0-9A-F]{8}$/);
+  const arquivos = chamadas.filter((c) => c.url.includes('/storage/v1/object/planejamento-documentos/'));
+  assert.equal(arquivos.length, 2);
+  assert.ok(arquivos.every((c) => !c.opcoes.headers.Authorization && c.opcoes.headers.apikey === 'sb_secret_teste'));
+  const registro = chamadas.find((c) => c.url.endsWith('/rest/v1/pedidos_planejamento'));
+  const dados = JSON.parse(registro.opcoes.body);
+  assert.equal(dados.modo, 'assistida');
+  assert.equal(dados.documentos.length, 2);
+  assert.ok(!JSON.stringify(dados).includes(pdf), 'o conteúdo dos arquivos não vai para a tabela');
+});

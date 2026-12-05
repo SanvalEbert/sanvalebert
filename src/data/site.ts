@@ -24,6 +24,7 @@ export const paginas = {
   servicos: { rota: { pt: 'servicos/', en: 'en/services/', es: 'es/servicios/' }, pronta: false },
   professores: { rota: { pt: 'ia-para-professores/', en: 'en/ai-for-teachers/', es: 'es/ia-para-docentes/' }, pronta: true },
   planejamento: { rota: { pt: 'ia-para-professores/planejamento/', en: 'en/ai-for-teachers/planning/', es: 'es/ia-para-docentes/planificacion/' }, pronta: true },
+  planejamentoTeste: { rota: { pt: 'ia-para-professores/planejamento/teste/', en: 'en/ai-for-teachers/planning/pilot/', es: 'es/ia-para-docentes/planificacion/prueba/' }, pronta: true },
   imersao: { rota: { pt: 'ia-para-professores/imersao/', en: 'en/ai-for-teachers/immersion/', es: 'es/ia-para-docentes/inmersion/' }, pronta: true },
   privacidade: { rota: { pt: 'privacidade/', en: 'en/privacy/', es: 'es/privacidad/' }, pronta: true },
   cursos: { rota: { pt: 'cursos/', en: 'en/courses/', es: 'es/cursos/' }, pronta: false },
@@ -37,7 +38,7 @@ export type Pagina = keyof typeof paginas;
 export const menu: Pagina[] = ['sobre', 'pesquisa', 'estudantes', 'professores'];
 
 /** Páginas que pertencem ao painel de serviços para professores (destacam o item do menu). */
-export const grupoProfessores: Pagina[] = ['professores', 'planejamento', 'imersao'];
+export const grupoProfessores: Pagina[] = ['professores', 'planejamento', 'planejamentoTeste', 'imersao'];
 
 
 
