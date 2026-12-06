@@ -1,3 +1,4 @@
+import { provedorIA } from './_ia.js';
 // Função Vercel: a chave permanece exclusivamente no servidor.
 // O portal continua estático; apenas /api/chat executa no servidor.
 const janelaMs = 60_000;
@@ -54,7 +55,8 @@ function urlPermitida(valor) {
 export default async function handler(req, res) {
   if (req.method !== 'POST') return resposta(res, 405, { erro: 'method_not_allowed' });
   if (!origemPermitida(req)) return resposta(res, 403, { erro: 'forbidden_origin' });
-  if (!process.env.OPENAI_API_KEY) return resposta(res, 503, { erro: 'ai_not_configured' });
+  const ia = provedorIA(req);
+  if (!ia) return resposta(res, 503, { erro: 'ai_not_configured' });
   if (Number(req.headers['content-length'] || 0) > 12_000) {
     return resposta(res, 413, { erro: 'payload_too_large' });
   }
@@ -108,15 +110,15 @@ os links oficiais serão mostrados separadamente pela interface.`;
   const controlador = new AbortController();
   const tempo = setTimeout(() => controlador.abort(), 8_000);
   try {
-    const respostaOpenAI = await fetch('https://api.openai.com/v1/responses', {
+    const respostaOpenAI = await fetch(ia.url, {
       method: 'POST',
       signal: controlador.signal,
       headers: {
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
+        Authorization: `Bearer ${ia.chave}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: 'gpt-6-luna',
+        model: ia.modelo,
         instructions: instrucoes,
         input: `Idioma: ${idioma}\n\nContexto do portal:\n${contexto}\n\nHistórico:\n${historico || '(início)'}\n\nPergunta atual: ${pergunta}`,
         reasoning: { effort: 'none' },

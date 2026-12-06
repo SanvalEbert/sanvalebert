@@ -6,6 +6,7 @@ import {
   IDIOMAS, basesDoContexto, descreverContexto, documentosParaEntrada, gerarJson, ipDe, lerCorpo,
   limitador, limpar, origemPermitida, resposta, supabase, validarContexto, validarDocumentos, validarPessoa,
 } from './_planejamento.js';
+import { provedorIA } from './_ia.js';
 
 const permitida = limitador(10 * 60_000, 10);
 export const LIMITE_DIARIO = 12;
@@ -127,7 +128,8 @@ export default async function handler(req, res) {
   if (!String(req.headers['content-type'] || '').toLowerCase().includes('application/json')) {
     return resposta(res, 415, { erro: 'unsupported_media_type' });
   }
-  if (!process.env.OPENAI_API_KEY) return resposta(res, 503, { erro: 'ai_not_configured' });
+  const ia = provedorIA(req);
+  if (!ia) return resposta(res, 503, { erro: 'ai_not_configured' });
   if (!permitida(ipDe(req))) return resposta(res, 429, { erro: 'too_many_requests' });
 
   const corpo = lerCorpo(req);
@@ -154,7 +156,7 @@ export default async function handler(req, res) {
       { type: 'input_text', text: `${cabecalho}\nHorários das aulas informados pelo professor: ${horarios}\nObservações: ${limpar(corpo.observacoes, 1500) || 'nenhuma'}` },
       ...(await documentosParaEntrada(documentos)),
     ];
-    const plano = await gerarJson({ instrucoes: instrucoesPlano(idioma), partes, nome: 'plano', esquema: ESQUEMA_PLANO, maxTokens: 32_000, tempoMs: 280_000 });
+    const plano = await gerarJson({ ia, instrucoes: instrucoesPlano(idioma), partes, nome: 'plano', esquema: ESQUEMA_PLANO, maxTokens: 32_000, tempoMs: 280_000 });
     await registrar(banco, { ...registroBase, sucesso: Boolean(plano), resultado: plano, documentos: documentos.map(({ tipo, nome, mime, bytes }) => ({ tipo, nome, mime, bytes })) });
     if (!plano) return resposta(res, 502, { erro: 'generation_failed' });
     return resposta(res, 200, { plano });
@@ -168,7 +170,7 @@ export default async function handler(req, res) {
     type: 'input_text',
     text: `${cabecalho}\nDisciplina: ${disciplina}\nResumo do plano de ensino: ${resumo}\n\nAula ${aula.numero}${aula.data ? ` (${aula.data})` : ''}: ${aula.tema}\nObjetivos: ${aula.objetivos.join('; ') || 'não informados'}\nCompetências: ${aula.competencias.join('; ') || 'não informadas'}\nDuração do encontro: ${aula.duracao_min} minutos\nPlano da aula (momentos):\n${aula.momentos.map((m) => `- ${m.nome} (${m.minutos} min): ${m.descricao} Recurso sugerido: ${m.recurso}`).join('\n') || '- não informado'}`,
   }];
-  const material = await gerarJson({ instrucoes: instrucoesAula(idioma), partes, nome: 'material_aula', esquema: ESQUEMA_AULA, maxTokens: 10_000 });
+  const material = await gerarJson({ ia, instrucoes: instrucoesAula(idioma), partes, nome: 'material_aula', esquema: ESQUEMA_AULA, maxTokens: 10_000 });
   await registrar(banco, { ...registroBase, sucesso: Boolean(material), resultado: material ? { aula, material } : { aula } });
   if (!material) return resposta(res, 502, { erro: 'generation_failed' });
   return resposta(res, 200, { material });

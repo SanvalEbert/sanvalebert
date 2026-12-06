@@ -180,16 +180,17 @@ export async function documentosParaEntrada(documentos) {
 }
 
 /** Chama o modelo com saída em JSON validada por esquema. */
-export async function gerarJson({ instrucoes, partes, nome, esquema, maxTokens, esforco = 'low', tempoMs = 110_000 }) {
+export async function gerarJson({ ia, instrucoes, partes, nome, esquema, maxTokens, esforco = 'low', tempoMs = 110_000 }) {
   const controlador = new AbortController();
   const tempo = setTimeout(() => controlador.abort(), tempoMs);
+  if (!ia) return null;
   try {
-    const retorno = await fetch('https://api.openai.com/v1/responses', {
+    const retorno = await fetch(ia.url, {
       method: 'POST',
       signal: controlador.signal,
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}`, 'Content-Type': 'application/json' },
+      headers: { Authorization: `Bearer ${ia.chave}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        model: MODELO,
+        model: ia.modelo,
         instructions: instrucoes,
         input: [{ role: 'user', content: partes }],
         reasoning: { effort: esforco },
@@ -199,7 +200,7 @@ export async function gerarJson({ instrucoes, partes, nome, esquema, maxTokens, 
       }),
     });
     if (!retorno.ok) {
-      console.error('OpenAI recusou a geração:', retorno.status, (await retorno.text()).slice(0, 300));
+      console.error('O provedor de IA recusou a geração:', ia.origem, retorno.status, (await retorno.text()).slice(0, 300));
       return null;
     }
     const dados = await retorno.json();

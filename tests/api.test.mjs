@@ -31,6 +31,8 @@ const base = {
 
 test('sem chave retorna 503 e nunca chama o provedor', async () => {
   delete process.env.OPENAI_API_KEY;
+  delete process.env.AI_GATEWAY_API_KEY;
+  delete process.env.VERCEL_OIDC_TOKEN;
   const req = simular({ body: base });
   await handler(req.req, req.res);
   assert.equal(req.res.statusCode, 503);

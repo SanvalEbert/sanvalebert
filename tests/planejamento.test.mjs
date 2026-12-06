@@ -8,6 +8,8 @@ const fetchAnterior = global.fetch;
 after(() => { process.env = ambiente; global.fetch = fetchAnterior; });
 beforeEach(() => {
   delete process.env.OPENAI_API_KEY;
+  delete process.env.AI_GATEWAY_API_KEY;
+  delete process.env.VERCEL_OIDC_TOKEN;
   delete process.env.SUPABASE_URL;
   delete process.env.SUPABASE_SECRET_KEY;
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -110,4 +112,30 @@ test('pedido assistido guarda os arquivos no bucket privado e registra o pedido'
   assert.equal(dados.modo, 'assistida');
   assert.equal(dados.documentos.length, 2);
   assert.ok(!JSON.stringify(dados).includes(pdf), 'o conteúdo dos arquivos não vai para a tabela');
+});
+
+test('com AI_GATEWAY_API_KEY a geração passa pelo AI Gateway da Vercel com o modelo prefixado', async () => {
+  process.env.AI_GATEWAY_API_KEY = 'gateway-teste';
+  process.env.OPENAI_API_KEY = 'nao-usar';
+  let enviado;
+  global.fetch = async (url, opcoes) => { enviado = { url, opcoes, corpo: JSON.parse(opcoes.body) }; return respostaOpenAI({ disciplina: 'x' }); };
+  const s = simular({ ...base, etapa: 'plano' });
+  await gerar(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  assert.equal(enviado.url, 'https://ai-gateway.vercel.sh/v1/responses');
+  assert.equal(enviado.opcoes.headers.Authorization, 'Bearer gateway-teste');
+  assert.equal(enviado.corpo.model, 'openai/gpt-6-luna');
+});
+
+test('na Vercel, sem chave própria, a geração usa a identidade OIDC do projeto no AI Gateway', async () => {
+  process.env.OPENAI_API_KEY = 'chave-invalida';
+  let enviado;
+  global.fetch = async (url, opcoes) => { enviado = { url, opcoes, corpo: JSON.parse(opcoes.body) }; return respostaOpenAI({ disciplina: 'x' }); };
+  const s = simular({ ...base, etapa: 'plano' });
+  s.req.headers['x-vercel-oidc-token'] = 'oidc-do-projeto';
+  await gerar(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  assert.equal(enviado.url, 'https://ai-gateway.vercel.sh/v1/responses');
+  assert.equal(enviado.opcoes.headers.Authorization, 'Bearer oidc-do-projeto');
+  assert.equal(enviado.corpo.model, 'openai/gpt-6-luna');
 });
