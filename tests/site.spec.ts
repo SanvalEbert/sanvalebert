@@ -258,7 +258,7 @@ test('teste do serviço: produção assistida envia os documentos e mostra o pro
 
 test('teste do serviço: geração automática mostra cronograma e material interativo', async ({ page }) => {
   const plano = { disciplina: 'Computação em Nuvem', resumo_plano: 'Fundamentos de nuvem.', diretrizes_usadas: ['Resolução CNE/CES nº 5/2016'], avisos: ['Feriado em 21/04.'],
-    cronograma: [{ numero: 1, data: '03/02/2027', tema: 'Escalabilidade e elasticidade', objetivos: ['Diferenciar escalabilidade e elasticidade'], duracao_min: 100, tipo: 'aula', observacao: '' }, { numero: 2, data: '05/02/2027', tema: 'Prova 1', objetivos: [], duracao_min: 100, tipo: 'avaliacao', observacao: '' }],
+    cronograma: [{ numero: 1, data: '03/02/2027', unidade: 'U3', tema: 'Escalabilidade e elasticidade', objetivos: ['Diferenciar escalabilidade e elasticidade'], competencias: ['Projetar sistemas computacionais'], duracao_min: 100, tipo: 'aula', momentos: [{ nome: 'Abertura', minutos: 15, descricao: 'Problema de uma loja em promoção.', recurso: 'cenário de decisão' }, { nome: 'Prática', minutos: 85, descricao: 'Simular escalonamento.', recurso: 'simulador' }], avaliacao: 'Quiz final.', observacao: '' }, { numero: 2, data: '05/02/2027', unidade: 'U3', tema: 'Prova 1', objetivos: [], competencias: [], duracao_min: 100, tipo: 'avaliacao', momentos: [], avaliacao: '', observacao: '' }],
     alinhamento: [{ unidade: 'Unidade 1', referencias: ['Competência de projeto de sistemas'], situacao: 'alinhada', comentario: '' }] };
   const material = { titulo: 'Escalabilidade e elasticidade', resumo: 'Como sistemas crescem.', objetivos: ['Diferenciar conceitos'], referencias: ['Unidade 1'],
     leitura: { minutos: 15, cartoes: [{ titulo: 'Escalar', texto: 'Aumentar a capacidade.' }, { titulo: 'Elasticidade', texto: 'Ajustar à demanda.' }] },
@@ -275,10 +275,14 @@ test('teste do serviço: geração automática mostra cronograma e material inte
   const form = await preencherAteModo(page);
   await form.getByRole('checkbox').check();
   await form.getByRole('button', { name: 'Gerar cronograma' }).click();
-  await expect(page.getByRole('heading', { name: 'Cronograma e alinhamento' })).toBeVisible();
-  await expect(page.locator('[data-cronograma] tr')).toHaveCount(2);
+  await expect(page.getByRole('heading', { name: 'Plano de aulas e alinhamento' })).toBeVisible();
+  await expect(page.locator('[data-cronograma] > li')).toHaveCount(2);
+  await page.locator('[data-cronograma] summary').first().click();
+  await expect(page.locator('.plano-aula').first()).toContainText('Problema de uma loja em promoção.');
+  await expect(page.locator('.plano-aula').first()).toContainText('Projetar sistemas computacionais');
   await expect(page.locator('main')).toContainText('Feriado em 21/04.');
-  await page.getByRole('button', { name: 'Gerar material: Aula 1' }).click();
+  await page.getByRole('button', { name: 'Gerar recursos desta aula: Aula 1' }).click();
+  await expect(page.locator('[data-material]')).toContainText('Roteiro da aula');
   await expect(page.getByRole('heading', { level: 2, name: 'Escalabilidade e elasticidade' })).toBeVisible();
   await expect(page.locator('.cartao-leitura')).toContainText('Aumentar a capacidade.');
   await page.getByRole('button', { name: /Próximo/ }).click();

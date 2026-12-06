@@ -19,7 +19,12 @@ export const ESQUEMA_PLANO = objeto({
   disciplina: texto,
   resumo_plano: texto,
   diretrizes_usadas: textos,
-  cronograma: lista({ numero: { type: 'integer' }, data: texto, tema: texto, objetivos: textos, duracao_min: { type: 'integer' }, tipo: { type: 'string', enum: ['aula', 'avaliacao', 'revisao'] }, observacao: texto }),
+  cronograma: lista({
+    numero: { type: 'integer' }, data: texto, tipo: { type: 'string', enum: ['aula', 'avaliacao', 'revisao'] }, unidade: texto, tema: texto,
+    objetivos: textos, competencias: textos, duracao_min: { type: 'integer' },
+    momentos: lista({ nome: texto, minutos: { type: 'integer' }, descricao: texto, recurso: texto }),
+    avaliacao: texto, observacao: texto,
+  }),
   alinhamento: lista({ unidade: texto, referencias: textos, situacao: { type: 'string', enum: ['alinhada', 'revisar'] }, comentario: texto }),
   avisos: textos,
 });
@@ -45,7 +50,14 @@ Escreva de forma direta, sem juízo de valor e sem superlativos.`;
 function instrucoesPlano(idioma) {
   return `Você apoia professores no planejamento de uma disciplina.
 A partir do plano de ensino, do calendário e dos horários de aula, monte o cronograma aula a aula do período e confira o alinhamento do plano às diretrizes do contexto.
-Cronograma: uma linha por encontro, na ordem. Use as datas reais quando o calendário e os horários permitirem; desconte feriados e recessos. Se não for possível determinar a data, deixe "data" vazio e explique em "avisos". Marque avaliações e revisões previstas no plano com o tipo correspondente. Limite: 40 encontros.
+Leia todos os documentos antes de responder. O plano de ensino (também chamado de DCC, plano de curso ou planejamento anual) define ementa, objetivos, conteúdos, avaliações e bibliografia. O calendário define o período letivo, feriados e recessos. O PPC ou o PPP, quando enviado, define o perfil do egresso e as competências que a disciplina deve desenvolver.
+Cronograma: o plano de aula de cada encontro, na ordem. Use as datas reais quando o calendário e os horários permitirem; desconte feriados e recessos. Se não for possível determinar a data, deixe "data" vazio e explique em "avisos". Marque avaliações e revisões previstas no plano com o tipo correspondente. Limite: 40 encontros.
+Para cada encontro:
+- "unidade": a unidade do plano de ensino a que pertence.
+- "objetivos": 1 a 3 objetivos de aprendizagem, com verbos observáveis.
+- "competencias": competências do PPC (ou da DCN/BNCC) desenvolvidas, com as palavras do documento quando houver.
+- "momentos": 3 a 5 momentos da aula (por exemplo: abertura, exposição dialogada, prática, discussão, fechamento), com minutos que somem a duração do encontro, descrição do que o professor e os estudantes fazem (até 30 palavras) e o recurso digital sugerido para o momento (leitura em cartões, simulador, quiz, cenário de decisão, classificação, vídeo, laboratório, estudo de caso).
+- "avaliacao": como verificar a aprendizagem no encontro.
 Alinhamento: uma linha por unidade do plano, com as referências das diretrizes (códigos da BNCC ou competências da DCN) e "revisar" quando faltar algo; explique em "comentario".
 "diretrizes_usadas": as normas efetivamente consideradas.
 Responda em ${IDIOMAS[idioma]}.
@@ -54,7 +66,7 @@ ${REGRAS}`;
 
 function instrucoesAula(idioma) {
   return `Você produz o material de estudo de uma aula, no formato de livro digital interativo para o estudante.
-Dimensione o material pelo tempo do encontro: a soma dos "minutos" das seções deve caber na duração informada.
+Siga o plano da aula: cada recurso apoia um dos momentos previstos, na mesma ordem. Dimensione o material pelo tempo do encontro: a soma dos "minutos" das seções deve caber na duração informada.
 - leitura: 4 a 7 cartões curtos (até 90 palavras cada), texto original, sem copiar livros.
 - flashcards: 5 a 8 conceitos-chave.
 - classificacao: 2 a 4 categorias e 6 a 10 itens; cada item com a categoria correta, escrita igual a uma das categorias.
@@ -76,6 +88,10 @@ function validarAula(bruto) {
     tema: limpar(a.tema, 300),
     objetivos: (Array.isArray(a.objetivos) ? a.objetivos : []).map((o) => limpar(o, 300)).filter(Boolean).slice(0, 8),
     duracao_min: Math.min(Math.max(Number(a.duracao_min) || 50, 20), 300),
+    momentos: (Array.isArray(a.momentos) ? a.momentos : []).slice(0, 6).map((m) => ({
+      nome: limpar(m?.nome, 80), minutos: Math.min(Math.max(Number(m?.minutos) || 0, 0), 300), descricao: limpar(m?.descricao, 400), recurso: limpar(m?.recurso, 120),
+    })).filter((m) => m.nome),
+    competencias: (Array.isArray(a.competencias) ? a.competencias : []).map((c) => limpar(c, 300)).filter(Boolean).slice(0, 6),
   };
   return aula.tema ? aula : null;
 }
@@ -138,7 +154,7 @@ export default async function handler(req, res) {
       { type: 'input_text', text: `${cabecalho}\nHorários das aulas informados pelo professor: ${horarios}\nObservações: ${limpar(corpo.observacoes, 1500) || 'nenhuma'}` },
       ...(await documentosParaEntrada(documentos)),
     ];
-    const plano = await gerarJson({ instrucoes: instrucoesPlano(idioma), partes, nome: 'plano', esquema: ESQUEMA_PLANO, maxTokens: 12_000 });
+    const plano = await gerarJson({ instrucoes: instrucoesPlano(idioma), partes, nome: 'plano', esquema: ESQUEMA_PLANO, maxTokens: 32_000, tempoMs: 280_000 });
     await registrar(banco, { ...registroBase, sucesso: Boolean(plano), resultado: plano, documentos: documentos.map(({ tipo, nome, mime, bytes }) => ({ tipo, nome, mime, bytes })) });
     if (!plano) return resposta(res, 502, { erro: 'generation_failed' });
     return resposta(res, 200, { plano });
@@ -150,7 +166,7 @@ export default async function handler(req, res) {
   if (!aula) return resposta(res, 400, { erro: 'invalid_fields' });
   const partes = [{
     type: 'input_text',
-    text: `${cabecalho}\nDisciplina: ${disciplina}\nResumo do plano de ensino: ${resumo}\n\nAula ${aula.numero}${aula.data ? ` (${aula.data})` : ''}: ${aula.tema}\nObjetivos: ${aula.objetivos.join('; ') || 'não informados'}\nDuração do encontro: ${aula.duracao_min} minutos`,
+    text: `${cabecalho}\nDisciplina: ${disciplina}\nResumo do plano de ensino: ${resumo}\n\nAula ${aula.numero}${aula.data ? ` (${aula.data})` : ''}: ${aula.tema}\nObjetivos: ${aula.objetivos.join('; ') || 'não informados'}\nCompetências: ${aula.competencias.join('; ') || 'não informadas'}\nDuração do encontro: ${aula.duracao_min} minutos\nPlano da aula (momentos):\n${aula.momentos.map((m) => `- ${m.nome} (${m.minutos} min): ${m.descricao} Recurso sugerido: ${m.recurso}`).join('\n') || '- não informado'}`,
   }];
   const material = await gerarJson({ instrucoes: instrucoesAula(idioma), partes, nome: 'material_aula', esquema: ESQUEMA_AULA, maxTokens: 10_000 });
   await registrar(banco, { ...registroBase, sucesso: Boolean(material), resultado: material ? { aula, material } : { aula } });
