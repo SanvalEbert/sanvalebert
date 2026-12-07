@@ -301,7 +301,8 @@ test('painel Meus planos liga registros antigos pelo e-mail e lista planos e ped
   global.fetch = async (url, opcoes = {}) => {
     chamadas.push({ url: String(url), metodo: opcoes.method || 'GET' });
     if (opcoes.method === 'PATCH') return new Response(null, { status: 204 });
-    if (String(url).includes('geracoes_planejamento')) return new Response(JSON.stringify([{ chave: 'c1', criado_em: 't', contexto: { nivel: 'superior' }, disciplina: 'Nuvem' }]), { status: 200 });
+    if (String(url).includes('etapa=eq.aula')) return new Response(JSON.stringify([{ plano_chave: 'c1', aula: 1 }, { plano_chave: 'c1', aula: 1 }, { plano_chave: 'c1', aula: 3 }]), { status: 200 });
+    if (String(url).includes('geracoes_planejamento')) return new Response(JSON.stringify([{ chave: 'c1', criado_em: 't', contexto: { nivel: 'superior' }, disciplina: 'Nuvem', cronograma: [{ tipo: 'aula' }, { tipo: 'aula' }, { tipo: 'avaliacao' }, { tipo: 'aula' }] }]), { status: 200 });
     return new Response(JSON.stringify([{ id: '30dda896-aaaa-4bbb-8ccc-000000000000', criado_em: 't', status: 'novo', contexto: { disciplina: 'Redes' } }]), { status: 200 });
   };
   const req = { method: 'GET', url: '/api/planejamento-meus', headers: { host: 'portal.test', authorization: 'Bearer t', 'x-forwarded-for': '10.9.9.9' }, socket: {} };
@@ -310,6 +311,8 @@ test('painel Meus planos liga registros antigos pelo e-mail e lista planos e ped
   await meus(req, res);
   assert.equal(res.statusCode, 200);
   assert.deepEqual(dados.planos.map((p) => p.disciplina), ['Nuvem']);
+  assert.equal(dados.planos[0].aulas, 3);
+  assert.equal(dados.planos[0].livros, 2);
   assert.equal(dados.pedidos[0].protocolo, '30DDA896');
   const patches = chamadas.filter((c) => c.metodo === 'PATCH');
   assert.equal(patches.length, 2);

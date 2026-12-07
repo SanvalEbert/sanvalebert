@@ -229,7 +229,7 @@ async function simularConta(page: Page, logado = true) {
   }));
   await page.route('**/api/planejamento-meus', (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
     usuario: { email: 'maria@escola.edu.br' },
-    planos: [{ chave: '0f1e2d3c-4b5a-4968-8776-655443322110', criado_em: '2026-12-07T10:38:30Z', disciplina: 'Fundamentos de Computação na Nuvem' }],
+    planos: [{ chave: '0f1e2d3c-4b5a-4968-8776-655443322110', criado_em: '2026-12-07T10:38:30Z', disciplina: 'Fundamentos de Computação na Nuvem', aulas: 16, livros: 3 }],
     pedidos: [{ protocolo: '30DDA896', criado_em: '2026-12-05T16:40:00Z', status: 'novo', disciplina: 'Redes' }],
   }) }));
 }
@@ -297,12 +297,14 @@ test('teste do serviço: geração automática mostra cronograma e material inte
   await form.getByRole('button', { name: 'Gerar plano das aulas' }).click();
   await expect(page.getByRole('heading', { name: 'Plano de aulas e alinhamento' })).toBeVisible();
   await expect(page.locator('[data-form]')).toBeHidden();
-  await expect(page.locator('[data-cronograma] > li')).toHaveCount(2);
-  await page.locator('[data-cronograma] summary').first().click();
-  await expect(page.locator('.plano-aula').first()).toContainText('Problema de uma loja em promoção.');
-  await expect(page.locator('.plano-aula').first()).toContainText('Projetar sistemas computacionais');
+  await expect(page.locator('[data-cronograma] tr')).toHaveCount(2);
+  await expect(page.locator('[data-cronograma] tr').first()).toContainText('Problema de uma loja em promoção.');
+  await expect(page.locator('[data-cronograma] tr').first()).toContainText('Projetar sistemas computacionais');
+  await expect(page.locator('[data-progresso-livros]')).toHaveText('0 de 1 livros digitais gerados');
+  await expect(page.getByRole('button', { name: 'Gerar livro digital: Aula 1' })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Aula 2$/ })).toHaveCount(0);
   await expect(page.locator('main')).toContainText('Feriado em 21/04.');
-  await page.getByRole('button', { name: 'Gerar recursos desta aula: Aula 1' }).click();
+  await page.getByRole('button', { name: 'Gerar livro digital: Aula 1' }).click();
   await expect(page.locator('[data-material]')).toContainText('Roteiro da aula');
   await expect(page.getByRole('heading', { level: 2, name: 'Escalabilidade e elasticidade' })).toBeVisible();
   await expect(page.locator('.cartao-leitura')).toContainText('Aumentar a capacidade.');
@@ -337,8 +339,7 @@ test('teste do serviço: plano salvo abre pelo link privado com os recursos já 
   await expect(page.getByRole('heading', { name: 'Plano de aulas e alinhamento' })).toBeVisible();
   await expect(page.locator('[data-form]')).toBeHidden();
   await expect(page.locator('[data-link-plano]')).toContainText(`?plano=${chave}`);
-  await page.locator('[data-cronograma] summary').first().click();
-  await page.getByRole('button', { name: 'Ver recursos desta aula: Aula 1' }).click();
+  await page.getByRole('button', { name: 'Abrir livro digital: Aula 1' }).click();
   await expect(page.locator('.cartao-leitura')).toContainText('Infraestrutura como serviço.');
   expect(geracoes).toBe(0);
   await abrir(page, '/ia-para-professores/planejamento/teste/');
@@ -357,12 +358,25 @@ test('teste do serviço: sem login pede a conta Google; com login mostra o paine
   await abrir(page, '/ia-para-professores/planejamento/teste/');
   await expect(page.getByRole('heading', { name: 'Meus planos' })).toBeVisible();
   await expect(page.locator('[data-meus-planos] a')).toHaveAttribute('href', '?plano=0f1e2d3c-4b5a-4968-8776-655443322110');
+  await expect(page.locator('[data-meus-planos]')).toContainText('3 de 16 livros digitais gerados');
   await expect(page.locator('[data-meus-pedidos]')).toContainText('30DDA896');
   await expect(page.locator('[data-meus-pedidos]')).toContainText('recebido');
   await expect(page.locator('[data-form]')).toBeVisible();
   await page.getByRole('button', { name: 'Sair' }).click();
   await expect(page.locator('[data-form]')).toBeHidden();
   await expect(page.getByRole('heading', { name: 'Entre com a sua conta Google' })).toBeVisible();
+});
+
+test('cabeçalho mostra a conta conectada e leva ao painel', async ({ page }) => {
+  await abrir(page, '/');
+  await expect(page.locator('[data-conta-chip]')).toBeHidden();
+  await page.evaluate(() => localStorage.setItem('planejar:auth:v1', JSON.stringify({ refresh_token: 'r', user: { email: 'sanvalebert@gmail.com', user_metadata: { full_name: 'Sanval Ebert' } } })));
+  await abrir(page, '/');
+  const chip = page.locator('[data-conta-chip]');
+  await expect(chip).toBeVisible();
+  await expect(chip).toHaveAttribute('href', '/ia-para-professores/planejamento/teste/');
+  await expect(chip).toHaveAttribute('aria-label', 'Meu painel — conectado como Sanval Ebert');
+  await expect(page.locator('[data-conta-iniciais]')).toHaveText('SE');
 });
 
 test('o botão de voltar ao topo aparece ao rolar e leva ao início', async ({ page }) => {
