@@ -4,7 +4,7 @@
 // Os documentos não são guardados; o registro de uso guarda só o contexto e o resultado.
 import {
   IDIOMAS, basesDoContexto, descreverContexto, documentosParaEntrada, gerarJson, ipDe, lerCorpo,
-  limitador, limpar, origemPermitida, resposta, supabase, validarContexto, validarDocumentos, validarPessoa,
+  limitador, limpar, origemPermitida, resposta, supabase, UUID, validarContexto, validarDocumentos, validarPessoa,
 } from './_planejamento.js';
 import { provedorPlanejamento } from './_ia.js';
 
@@ -98,13 +98,33 @@ function validarAula(bruto) {
   return aula.tema ? aula : null;
 }
 
+/** Registra a geração e devolve a chave privada do registro (ou null). */
 async function registrar(banco, dados) {
-  if (!banco) return;
+  if (!banco) return null;
   try {
     const r = await banco.inserir('geracoes_planejamento', dados);
-    if (!r.ok) console.error('Supabase recusou o registro de uso:', r.status, (await r.text()).slice(0, 200));
+    if (!r.ok) {
+      console.error('Supabase recusou o registro de uso:', r.status, (await r.text()).slice(0, 200));
+      return null;
+    }
+    const linhas = await r.json();
+    return Array.isArray(linhas) && linhas[0]?.chave ? linhas[0].chave : null;
   } catch (erro) {
     console.error('Falha ao registrar o uso:', erro?.name || erro);
+    return null;
+  }
+}
+
+/** Plano salvo pela chave privada: dá à geração de recursos os dados do professor e da turma. */
+async function planoSalvo(banco, chave) {
+  if (!banco || !UUID.test(chave || '')) return null;
+  try {
+    const r = await banco.buscar('geracoes_planejamento', `select=nome,email,instituicao,contexto,resultado&chave=eq.${chave}&etapa=eq.plano&sucesso=is.true&limit=1`);
+    if (!r.ok) return null;
+    const [linha] = await r.json();
+    return linha || null;
+  } catch {
+    return null;
   }
 }
 
@@ -136,13 +156,15 @@ export default async function handler(req, res) {
   if (!corpo) return resposta(res, 400, { erro: 'invalid_body' });
   if (limpar(corpo.website, 120)) return resposta(res, 400, { erro: 'invalid_fields' });
 
-  const pessoa = validarPessoa(corpo);
-  const contexto = validarContexto(corpo.contexto);
+  const banco = supabase();
+  // Recursos de uma aula de plano já salvo: o professor e a turma vêm do registro do plano.
+  const salvo = corpo.etapa === 'aula' && corpo.planoChave ? await planoSalvo(banco, limpar(corpo.planoChave, 40)) : null;
+  const pessoa = salvo ? { nome: salvo.nome, email: salvo.email, instituicao: salvo.instituicao } : validarPessoa(corpo);
+  const contexto = salvo ? validarContexto(salvo.contexto) : validarContexto(corpo.contexto);
   const idioma = ['pt', 'en', 'es'].includes(corpo.idioma) ? corpo.idioma : 'pt';
   const etapa = corpo.etapa === 'aula' ? 'aula' : corpo.etapa === 'plano' ? 'plano' : '';
   if (!pessoa || !contexto || !etapa) return resposta(res, 400, { erro: 'invalid_fields' });
 
-  const banco = supabase();
   if (await usoDoDia(banco, pessoa.email) >= LIMITE_DIARIO) return resposta(res, 429, { erro: 'daily_limit' });
 
   const cabecalho = `Contexto: ${descreverContexto(contexto)}\nDiretrizes do contexto:\n- ${basesDoContexto(contexto).join('\n- ')}`;
@@ -157,21 +179,21 @@ export default async function handler(req, res) {
       ...(await documentosParaEntrada(documentos)),
     ];
     const plano = await gerarJson({ ia: provedorPlanejamento(req, 'plano'), instrucoes: instrucoesPlano(idioma), partes, nome: 'plano', esquema: ESQUEMA_PLANO, maxTokens: 24_000, tempoMs: 285_000 });
-    await registrar(banco, { ...registroBase, sucesso: Boolean(plano), resultado: plano, documentos: documentos.map(({ tipo, nome, mime, bytes }) => ({ tipo, nome, mime, bytes })) });
+    const chave = await registrar(banco, { ...registroBase, sucesso: Boolean(plano), resultado: plano, documentos: documentos.map(({ tipo, nome, mime, bytes }) => ({ tipo, nome, mime, bytes })) });
     if (!plano) return resposta(res, 502, { erro: 'generation_failed' });
-    return resposta(res, 200, { plano });
+    return resposta(res, 200, { plano, chave });
   }
 
   const aula = validarAula(corpo.aula);
-  const disciplina = limpar(corpo.disciplina, 200);
-  const resumo = limpar(corpo.resumoPlano, 3000);
+  const disciplina = salvo ? limpar(salvo.resultado?.disciplina, 200) : limpar(corpo.disciplina, 200);
+  const resumo = salvo ? limpar(salvo.resultado?.resumo_plano, 3000) : limpar(corpo.resumoPlano, 3000);
   if (!aula) return resposta(res, 400, { erro: 'invalid_fields' });
   const partes = [{
     type: 'input_text',
     text: `${cabecalho}\nDisciplina: ${disciplina}\nResumo do plano de ensino: ${resumo}\n\nAula ${aula.numero}${aula.data ? ` (${aula.data})` : ''}: ${aula.tema}\nObjetivos: ${aula.objetivos.join('; ') || 'não informados'}\nCompetências: ${aula.competencias.join('; ') || 'não informadas'}\nDuração do encontro: ${aula.duracao_min} minutos\nPlano da aula (momentos):\n${aula.momentos.map((m) => `- ${m.nome} (${m.minutos} min): ${m.descricao} Recurso sugerido: ${m.recurso}`).join('\n') || '- não informado'}`,
   }];
   const material = await gerarJson({ ia: provedorPlanejamento(req, 'aula'), instrucoes: instrucoesAula(idioma), partes, nome: 'material_aula', esquema: ESQUEMA_AULA, maxTokens: 12_000, tempoMs: 200_000 });
-  await registrar(banco, { ...registroBase, sucesso: Boolean(material), resultado: material ? { aula, material } : { aula } });
+  await registrar(banco, { ...registroBase, sucesso: Boolean(material), resultado: material ? { aula, material } : { aula }, plano_chave: salvo ? limpar(corpo.planoChave, 40) : null });
   if (!material) return resposta(res, 502, { erro: 'generation_failed' });
   return resposta(res, 200, { material });
 }

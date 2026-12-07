@@ -272,7 +272,7 @@ test('teste do serviço: geração automática mostra cronograma e material inte
     sugestao_professor: 'Comece pelo cenário.' };
   await page.route('**/api/planejamento-gerar', async (rota) => {
     const corpo = rota.request().postDataJSON();
-    await rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(corpo.etapa === 'plano' ? { plano } : { material }) });
+    await rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(corpo.etapa === 'plano' ? { plano, chave: '0f1e2d3c-4b5a-4968-8776-655443322110' } : { material }) });
   });
   const form = await preencherAteModo(page);
   await form.getByRole('checkbox').check();
@@ -302,6 +302,28 @@ test('teste do serviço: geração automática mostra cronograma e material inte
   await expect(page.getByRole('link', { name: /Buscar em docs.aws.amazon.com/ })).toHaveAttribute('href', /site%3Adocs\.aws\.amazon\.com/);
   const resultado = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('[vw]').analyze();
   expect(resultado.violations.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
+});
+
+test('teste do serviço: plano salvo abre pelo link privado com os recursos já gerados, sem nova análise', async ({ page }) => {
+  const chave = '0f1e2d3c-4b5a-4968-8776-655443322110';
+  let geracoes = 0;
+  await page.route('**/api/planejamento-gerar', (rota) => { geracoes++; return rota.fulfill({ status: 500, body: '{}' }); });
+  await page.route('**/api/planejamento-historico?chave=*', (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    chave, contexto: { nivel: 'superior', curso: 'Engenharia de Computação', disciplina: 'Nuvem' },
+    plano: { disciplina: 'Fundamentos de Computação na Nuvem', resumo_plano: 'Resumo.', diretrizes_usadas: [], avisos: [], alinhamento: [],
+      cronograma: [{ numero: 1, data: '03/03/2027', unidade: 'U1', tema: 'Modelos de serviço', objetivos: [], competencias: [], duracao_min: 200, tipo: 'aula', momentos: [], avaliacao: '', observacao: '' }] },
+    materiais: { 1: { titulo: 'Modelos de serviço na nuvem', resumo: 'r', objetivos: [], referencias: [], leitura: { minutos: 10, cartoes: [{ titulo: 'IaaS', texto: 'Infraestrutura como serviço.' }] }, sugestao_professor: '' } },
+  }) }));
+  await abrir(page, `/ia-para-professores/planejamento/teste/?plano=${chave}`);
+  await expect(page.getByRole('heading', { name: 'Plano de aulas e alinhamento' })).toBeVisible();
+  await expect(page.locator('[data-form]')).toBeHidden();
+  await expect(page.locator('[data-link-plano]')).toContainText(`?plano=${chave}`);
+  await page.locator('[data-cronograma] summary').first().click();
+  await page.getByRole('button', { name: 'Ver recursos desta aula: Aula 1' }).click();
+  await expect(page.locator('.cartao-leitura')).toContainText('Infraestrutura como serviço.');
+  expect(geracoes).toBe(0);
+  await abrir(page, '/ia-para-professores/planejamento/teste/');
+  await expect(page.locator('[data-salvos]')).toContainText('Fundamentos de Computação na Nuvem');
 });
 
 test('o botão de voltar ao topo aparece ao rolar e leva ao início', async ({ page }) => {

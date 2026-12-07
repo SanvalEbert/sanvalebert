@@ -51,7 +51,7 @@ const t = tr(idioma, {
     conferir: 'Conferir', acertos: '{a} de {b} corretos', escolha: 'Escolha…', certo: 'Correto', errado: 'Revise',
     adequada: 'Escolha adequada', inadequada: 'Escolha com problemas', explicacao: 'Explicação',
     buscar: 'Buscar em {d}', tiposAprof: { leitura: 'Leitura', video: 'Vídeo', podcast: 'Podcast', documentacao: 'Documentação' },
-    sugestao: 'Sugestão para o professor', voltarMapa: 'Voltar ao cronograma', revisao: 'Rascunho gerado por IA para a sua revisão antes de usar com a turma.',
+    linkPrivado: 'Link privado deste plano', linkTexto: 'O plano e os recursos gerados ficam guardados. Use este link para voltar a eles sem gerar de novo. Quem tiver o link vê o plano; não o compartilhe se não quiser.', copiar: 'Copiar link', copiado: 'Link copiado', verRecursos: 'Ver recursos desta aula', salvos: 'Planos salvos neste navegador', abrindo: 'Abrindo o plano salvo…', naoEncontrado: 'Não foi possível abrir este plano salvo.', sugestao: 'Sugestão para o professor', voltarMapa: 'Voltar ao cronograma', revisao: 'Rascunho gerado por IA para a sua revisão antes de usar com a turma.',
   },
   en: {
     titulo: 'Course planning and materials pilot · AI for Teachers · Sanval Ebert',
@@ -93,7 +93,7 @@ const t = tr(idioma, {
     conferir: 'Check', acertos: '{a} of {b} correct', escolha: 'Choose…', certo: 'Correct', errado: 'Review',
     adequada: 'Suitable choice', inadequada: 'Problematic choice', explicacao: 'Explanation',
     buscar: 'Search {d}', tiposAprof: { leitura: 'Reading', video: 'Video', podcast: 'Podcast', documentacao: 'Documentation' },
-    sugestao: 'Suggestion for the teacher', voltarMapa: 'Back to the schedule', revisao: 'AI-generated draft for you to review before using it with the class.',
+    linkPrivado: 'Private link to this plan', linkTexto: 'The plan and generated resources are saved. Use this link to come back without generating again. Anyone with the link can see the plan; do not share it if you do not want to.', copiar: 'Copy link', copiado: 'Link copied', verRecursos: 'See resources for this class', salvos: 'Plans saved in this browser', abrindo: 'Opening the saved plan…', naoEncontrado: 'This saved plan could not be opened.', sugestao: 'Suggestion for the teacher', voltarMapa: 'Back to the schedule', revisao: 'AI-generated draft for you to review before using it with the class.',
   },
   es: {
     titulo: 'Prueba del servicio de planificación y materiales · IA para Docentes · Sanval Ebert',
@@ -135,7 +135,7 @@ const t = tr(idioma, {
     conferir: 'Verificar', acertos: '{a} de {b} correctos', escolha: 'Elija…', certo: 'Correcto', errado: 'Revise',
     adequada: 'Elección adecuada', inadequada: 'Elección con problemas', explicacao: 'Explicación',
     buscar: 'Buscar en {d}', tiposAprof: { leitura: 'Lectura', video: 'Video', podcast: 'Pódcast', documentacao: 'Documentación' },
-    sugestao: 'Sugerencia para el docente', voltarMapa: 'Volver al cronograma', revisao: 'Borrador generado por IA para su revisión antes de usarlo con el grupo.',
+    linkPrivado: 'Enlace privado de este plan', linkTexto: 'El plan y los recursos generados quedan guardados. Use este enlace para volver sin generar de nuevo. Quien tenga el enlace ve el plan; no lo comparta si no quiere.', copiar: 'Copiar enlace', copiado: 'Enlace copiado', verRecursos: 'Ver recursos de esta clase', salvos: 'Planes guardados en este navegador', abrindo: 'Abriendo el plan guardado…', naoEncontrado: 'No fue posible abrir este plan guardado.', sugestao: 'Sugerencia para el docente', voltarMapa: 'Volver al cronograma', revisao: 'Borrador generado por IA para su revisión antes de usarlo con el grupo.',
   },
 });
 const config = JSON.stringify({ t, idioma });
@@ -154,6 +154,7 @@ const config = JSON.stringify({ t, idioma });
 
   <section class="conteudo secao" data-fluxo data-config={config}>
     <p class="aviso-erro" role="alert" data-erro hidden></p>
+    <div class="caixa salvos" data-salvos hidden><h2>{t.salvos}</h2><ul data-salvos-lista></ul></div>
     <form class="fluxo" data-form novalidate>
 
       <div class="passo" data-passo="1">
@@ -238,6 +239,11 @@ const config = JSON.stringify({ t, idioma });
       <h2>{t.mapaTitulo}</h2>
       <p class="abertura">{t.mapaTexto}</p>
       <p class="revisao">{t.revisao}</p>
+      <div class="caixa" data-link-caixa hidden>
+        <h3>{t.linkPrivado}</h3>
+        <p>{t.linkTexto}</p>
+        <p class="link-plano"><a data-link-plano href="#"></a> <button type="button" class="secundario pequeno" data-copiar>{t.copiar}</button></p>
+      </div>
       <p class="mapa-resumo" data-mapa-resumo></p>
       <div class="caixa" data-mapa-avisos-caixa hidden><h3>{t.avisos}</h3><ul data-mapa-avisos></ul></div>
       <h3>{t.cronograma}</h3>
@@ -266,6 +272,24 @@ const config = JSON.stringify({ t, idioma });
   let pessoa: Dic = {};
   let contexto: Dic = {};
   let plano: Dic | null = null;
+  let planoChave: string | null = null;
+  let materiais: Record<string, Dic> = {};
+  const CHAVE_LOCAL = 'planejar:planos';
+  const lerSalvos = (): Dic[] => { try { return JSON.parse(localStorage.getItem(CHAVE_LOCAL) || '[]'); } catch { return []; } };
+  function salvarLocal() {
+    if (!planoChave || !plano) return;
+    try {
+      const lista = [{ chave: planoChave, disciplina: plano.disciplina, criado: new Date().toISOString() }, ...lerSalvos().filter((x) => x.chave !== planoChave)].slice(0, 20);
+      localStorage.setItem(CHAVE_LOCAL, JSON.stringify(lista));
+    } catch { /* navegador sem armazenamento */ }
+  }
+  const linkDoPlano = (chave: string) => `${location.origin}${location.pathname}?plano=${chave}`;
+  function mostrarSalvos() {
+    const lista = lerSalvos();
+    const caixa = raiz.querySelector<HTMLElement>('[data-salvos]')!;
+    caixa.hidden = !lista.length;
+    raiz.querySelector('[data-salvos-lista]')!.replaceChildren(...lista.map((x) => el('li', {}, el('a', { href: linkDoPlano(x.chave), text: x.disciplina || x.chave }), ' ', el('small', { text: new Date(x.criado).toLocaleString(idioma) }))));
+  }
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Dic = {}, ...filhos: (Node | string | null | undefined)[]) => {
     const n = document.createElement(tag);
@@ -403,7 +427,11 @@ const config = JSON.stringify({ t, idioma });
     botoes.forEach((b) => { b.disabled = false; });
     if (!ok || !dados.plano) return mostrarErro(mensagemErro(dados.erro));
     plano = dados.plano;
+    planoChave = dados.chave || null;
+    materiais = {};
+    if (planoChave) { salvarLocal(); history.replaceState(null, '', `?plano=${planoChave}`); }
     form.hidden = true;
+    raiz.querySelector<HTMLElement>('[data-salvos]')!.hidden = true;
     mostrarMapa();
   });
 
@@ -414,6 +442,12 @@ const config = JSON.stringify({ t, idioma });
   function mostrarMapa() {
     const mapa = raiz.querySelector<HTMLElement>('[data-mapa]')!;
     const p = plano!;
+    const caixaLink = mapa.querySelector<HTMLElement>('[data-link-caixa]')!;
+    caixaLink.hidden = !planoChave;
+    if (planoChave) {
+      const a = mapa.querySelector<HTMLAnchorElement>('[data-link-plano]')!;
+      a.href = linkDoPlano(planoChave); a.textContent = linkDoPlano(planoChave);
+    }
     mapa.querySelector('[data-mapa-resumo]')!.textContent = `${p.disciplina}. ${p.resumo_plano}`;
     const avisos = mapa.querySelector('[data-mapa-avisos]')!;
     avisos.replaceChildren(...(p.avisos || []).map((a: string) => el('li', { text: a })));
@@ -429,7 +463,7 @@ const config = JSON.stringify({ t, idioma });
           el('p', { text: m.descricao }), m.recurso ? el('p', { class: 'recurso', text: `${t.recursoT}: ${m.recurso}` }) : null)))) : null,
         a.avaliacao ? el('div', {}, el('h4', { text: t.avaliacaoT }), el('p', { text: a.avaliacao })) : null,
         a.observacao ? el('p', { class: 'obs', text: a.observacao }) : null,
-        a.tipo === 'avaliacao' ? null : el('button', { type: 'button', class: 'botao', text: t.gerarMaterial, 'aria-label': `${t.gerarMaterial}: ${t.colAula} ${a.numero}`, onclick: () => gerarAula(a) }),
+        a.tipo === 'avaliacao' ? null : el('button', { type: 'button', class: 'botao', text: materiais[a.numero] ? t.verRecursos : t.gerarMaterial, 'aria-label': `${materiais[a.numero] ? t.verRecursos : t.gerarMaterial}: ${t.colAula} ${a.numero}`, onclick: () => gerarAula(a) }),
       )))));
     mapa.querySelector('[data-alinhamento]')!.replaceChildren(...(p.alinhamento || []).map((u: Dic) => el('li', {},
       el('p', {}, el('strong', { text: u.unidade }), ' ', el('span', { class: `situacao ${u.situacao}`, text: t.situacao[u.situacao] || u.situacao })),
@@ -443,17 +477,46 @@ const config = JSON.stringify({ t, idioma });
 
   async function gerarAula(aula: Dic) {
     mostrarErro('');
+    if (materiais[aula.numero]) { raiz.querySelector<HTMLElement>('[data-mapa]')!.hidden = true; return mostrarMaterial(aula, materiais[aula.numero]); }
     const mapa = raiz.querySelector<HTMLElement>('[data-mapa]')!;
     mapa.querySelectorAll<HTMLButtonElement>('[data-cronograma] button').forEach((b) => { b.disabled = true; });
     ocupado(t.gerandoAula);
     carregando.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    const { ok, dados } = await chamar('/api/planejamento-gerar', { ...pessoa, consentimento: true, idioma, contexto, etapa: 'aula', aula, disciplina: plano!.disciplina, resumoPlano: plano!.resumo_plano });
+    const { ok, dados } = await chamar('/api/planejamento-gerar', { ...pessoa, consentimento: true, idioma, contexto, etapa: 'aula', aula, disciplina: plano!.disciplina, resumoPlano: plano!.resumo_plano, planoChave });
     ocupado('');
     mapa.querySelectorAll<HTMLButtonElement>('[data-cronograma] button').forEach((b) => { b.disabled = false; });
     if (!ok || !dados.material) return mostrarErro(mensagemErro(dados.erro));
+    materiais[aula.numero] = dados.material;
     mapa.hidden = true;
     mostrarMaterial(aula, dados.material);
   }
+
+  raiz.querySelector('[data-copiar]')!.addEventListener('click', async (e) => {
+    if (!planoChave) return;
+    try { await navigator.clipboard.writeText(linkDoPlano(planoChave)); (e.currentTarget as HTMLElement).textContent = t.copiado; } catch { /* sem área de transferência */ }
+  });
+
+  // Plano salvo: ?plano=<chave> abre o plano e os recursos já gerados, sem nova análise.
+  async function abrirSalvo(chave: string) {
+    form.hidden = true;
+    ocupado(t.abrindo);
+    try {
+      const r = await fetch(`/api/planejamento-historico?chave=${encodeURIComponent(chave)}`);
+      const d = await r.json();
+      ocupado('');
+      if (!r.ok || !d.plano) throw new Error(d.erro);
+      plano = d.plano; planoChave = d.chave; contexto = d.contexto || {}; materiais = d.materiais || {};
+      salvarLocal();
+      mostrarMapa();
+    } catch {
+      ocupado('');
+      form.hidden = false;
+      mostrarErro(t.naoEncontrado);
+      mostrarSalvos();
+    }
+  }
+  const chaveInicial = new URLSearchParams(location.search).get('plano');
+  if (chaveInicial) abrirSalvo(chaveInicial); else mostrarSalvos();
 
   // ---------- Material interativo ----------
   function mostrarMaterial(aula: Dic, m: Dic) {
@@ -615,6 +678,11 @@ const config = JSON.stringify({ t, idioma });
   .mapa-resumo { color: #d4dfed; }
   .caixa { padding: 18px 22px; border-radius: 16px; background: rgba(36, 82, 223, .16); border: 1px solid rgba(130, 232, 242, .3); }
   .caixa[hidden] { display: none; }
+  .salvos { margin-bottom: 24px; max-width: 900px; }
+  .salvos h2 { font-size: 20px; }
+  .salvos ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+  .salvos small { color: var(--nevoa); font-family: var(--mono); font-size: 12px; }
+  .salvos a, .link-plano a { color: var(--ciano); overflow-wrap: anywhere; }
   .caixa ul { margin: 8px 0 0; padding-left: 20px; color: #d4dfed; }
   .aulas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .aulas details { border: 1px solid var(--fio); border-radius: 14px; background: rgba(12, 23, 41, .7); }

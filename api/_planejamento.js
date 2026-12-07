@@ -131,6 +131,12 @@ export function supabase() {
         signal: AbortSignal.timeout(8000),
       });
     },
+    buscar(tabela, consulta) {
+      return fetch(`${base}/rest/v1/${tabela}?${consulta}`, {
+        headers: cabecalhos({ Accept: 'application/json' }),
+        signal: AbortSignal.timeout(8000),
+      });
+    },
     contar(tabela, filtro) {
       return fetch(`${base}/rest/v1/${tabela}?select=id&${filtro}`, {
         method: 'HEAD',
@@ -298,5 +304,7 @@ export function descreverContexto(contexto) {
     ? `Educação básica. Etapa/série: ${contexto.etapa}. Componente: ${contexto.componente}. Rede: ${contexto.rede || 'não informada'}. Livro adotado: ${contexto.livro || 'não informado'}.`
     : `Ensino superior. Curso: ${contexto.curso}. Disciplina: ${contexto.disciplina}. Semestre: ${contexto.semestre || 'não informado'}. Carga horária: ${contexto.cargaHoraria || 'não informada'}.`;
 }
+
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const IDIOMAS = { pt: 'português do Brasil', en: 'English', es: 'español' };

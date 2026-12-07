@@ -2,6 +2,7 @@ import { test, after, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import gerar from '../api/planejamento-gerar.js';
 import pedido from '../api/planejamento-pedido.js';
+import historico from '../api/planejamento-historico.js';
 
 const ambiente = { ...process.env };
 const fetchAnterior = global.fetch;
@@ -177,4 +178,52 @@ test('com ANTHROPIC_API_KEY os recursos da aula usam o Claude Sonnet e resposta 
   await gerar(s.req, s.res);
   assert.equal(modelo, 'claude-sonnet-5-5');
   assert.equal(s.res.statusCode, 502);
+});
+
+function simularGet(url) {
+  const req = { method: 'GET', url, headers: { host: 'portal.test', 'x-forwarded-for': `10.1.0.${ipSeq++}` }, socket: {} };
+  let retorno;
+  const res = { statusCode: 200, headers: {}, setHeader(n, v) { this.headers[n] = v; }, end(v) { retorno = JSON.parse(v); } };
+  return { req, res, get dados() { return retorno; } };
+}
+
+test('histórico devolve o plano salvo e os recursos por aula, sem dados pessoais, e recusa chave inválida', async () => {
+  process.env.SUPABASE_URL = 'https://banco.test';
+  process.env.SUPABASE_SECRET_KEY = 'sb_secret_teste';
+  const chave = '0f1e2d3c-4b5a-4968-8776-655443322110';
+  const urls = [];
+  global.fetch = async (url) => {
+    urls.push(url);
+    if (url.includes('etapa=eq.plano')) return new Response(JSON.stringify([{ criado_em: 'x', idioma: 'pt', contexto: { nivel: 'superior' }, resultado: { disciplina: 'Nuvem' } }]), { status: 200 });
+    return new Response(JSON.stringify([{ resultado: { aula: { numero: 2 }, material: { titulo: 'Aula 2' } } }]), { status: 200 });
+  };
+  const ruim = simularGet('/api/planejamento-historico?chave=abc');
+  await historico(ruim.req, ruim.res);
+  assert.equal(ruim.res.statusCode, 400);
+  const s = simularGet(`/api/planejamento-historico?chave=${chave}`);
+  await historico(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  assert.equal(s.dados.plano.disciplina, 'Nuvem');
+  assert.deepEqual(s.dados.materiais, { 2: { titulo: 'Aula 2' } });
+  assert.ok(!JSON.stringify(s.dados).includes('email'));
+  assert.ok(urls[0].includes(`chave=eq.${chave}`) && !urls[0].includes('email'));
+});
+
+test('recursos de plano salvo usam o professor e a turma do registro e ligam o material ao plano', async () => {
+  process.env.SUPABASE_URL = 'https://banco.test';
+  process.env.SUPABASE_SECRET_KEY = 'sb_secret_teste';
+  process.env.ANTHROPIC_API_KEY = 'sk-ant-teste';
+  const chave = '0f1e2d3c-4b5a-4968-8776-655443322110';
+  let registro;
+  global.fetch = async (url, opcoes = {}) => {
+    if (url.includes('api.anthropic.com')) return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"titulo":"ok"}' }] }), { status: 200 });
+    if (opcoes.method === 'HEAD') return new Response(null, { status: 200, headers: { 'content-range': '0-0/0' } });
+    if (opcoes.method === 'POST') { registro = JSON.parse(opcoes.body); return new Response('[{"chave":"x"}]', { status: 201 }); }
+    return new Response(JSON.stringify([{ nome: 'Maria', email: 'maria@escola.edu.br', instituicao: 'X', contexto: { nivel: 'superior', curso: 'Eng', disciplina: 'Nuvem' }, resultado: { disciplina: 'Nuvem', resumo_plano: 'r' } }]), { status: 200 });
+  };
+  const s = simular({ etapa: 'aula', planoChave: chave, aula: { numero: 3, tema: 'Escala', objetivos: [], duracao_min: 100 } });
+  await gerar(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  assert.equal(registro.plano_chave, chave);
+  assert.equal(registro.email, 'maria@escola.edu.br');
 });
