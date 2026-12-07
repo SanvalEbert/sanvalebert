@@ -191,7 +191,7 @@ export function partesParaClaude(partes) {
   });
 }
 
-/** Chamada ao Claude com saída estruturada por uso obrigatório de ferramenta com o esquema JSON. */
+/** Chamada ao Claude com saída estruturada (output_config.format com o esquema JSON). */
 async function gerarJsonClaude({ ia, instrucoes, partes, nome, esquema, maxTokens, sinal }) {
   const retorno = await fetch(ia.url, {
     method: 'POST',
@@ -202,8 +202,7 @@ async function gerarJsonClaude({ ia, instrucoes, partes, nome, esquema, maxToken
       max_tokens: maxTokens,
       system: instrucoes,
       messages: [{ role: 'user', content: partesParaClaude(partes) }],
-      tools: [{ name: nome, description: 'Registra a resposta completa no formato exigido.', input_schema: esquema }],
-      tool_choice: { type: 'tool', name: nome },
+      output_config: { format: { type: 'json_schema', schema: esquema } },
     }),
   });
   if (!retorno.ok) {
@@ -212,8 +211,14 @@ async function gerarJsonClaude({ ia, instrucoes, partes, nome, esquema, maxToken
   }
   const dados = await retorno.json();
   if (dados.stop_reason === 'max_tokens') console.error('Resposta do Claude cortada pelo limite de tokens:', ia.modelo, maxTokens);
-  const bloco = (dados.content || []).find((c) => c.type === 'tool_use' && c.name === nome);
-  return dados.stop_reason === 'max_tokens' || !bloco ? null : bloco.input;
+  if (dados.stop_reason === 'max_tokens') return null;
+  const texto = (dados.content || []).filter((c) => c.type === 'text').map((c) => c.text).join('');
+  try {
+    return JSON.parse(texto);
+  } catch {
+    console.error('Resposta do Claude fora do formato JSON:', ia.modelo, texto.slice(0, 200));
+    return null;
+  }
 }
 
 export async function gerarJson({ ia, instrucoes, partes, nome, esquema, maxTokens, esforco = 'low', tempoMs = 110_000 }) {

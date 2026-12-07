@@ -143,14 +143,14 @@ test('na Vercel, sem chave própria, a geração usa a identidade OIDC do projet
   assert.equal(enviado.corpo.model, 'openai/gpt-6-luna');
 });
 
-test('com ANTHROPIC_API_KEY o plano usa o Claude Opus, com PDF como documento e saída por ferramenta', async () => {
+test('com ANTHROPIC_API_KEY o plano usa o Claude Opus, com PDF como documento e saída estruturada', async () => {
   process.env.ANTHROPIC_API_KEY = 'sk-ant-teste';
   process.env.OPENAI_API_KEY = 'nao-usar';
   const plano = { disciplina: 'Fundamentos de Computação na Nuvem' };
   let enviado;
   global.fetch = async (url, opcoes) => {
     enviado = { url, opcoes, corpo: JSON.parse(opcoes.body) };
-    return new Response(JSON.stringify({ stop_reason: 'tool_use', content: [{ type: 'tool_use', name: 'plano', input: plano }] }), { status: 200 });
+    return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: JSON.stringify(plano) }] }), { status: 200 });
   };
   const s = simular({ ...base, etapa: 'plano' });
   await gerar(s.req, s.res);
@@ -159,7 +159,8 @@ test('com ANTHROPIC_API_KEY o plano usa o Claude Opus, com PDF como documento e 
   assert.equal(enviado.url, 'https://api.anthropic.com/v1/messages');
   assert.equal(enviado.opcoes.headers['x-api-key'], 'sk-ant-teste');
   assert.equal(enviado.corpo.model, 'claude-opus-5-5');
-  assert.deepEqual(enviado.corpo.tool_choice, { type: 'tool', name: 'plano' });
+  assert.equal(enviado.corpo.output_config.format.type, 'json_schema');
+  assert.equal(enviado.corpo.tools, undefined);
   const conteudo = enviado.corpo.messages[0].content;
   assert.ok(conteudo.some((c) => c.type === 'document' && c.source.media_type === 'application/pdf' && c.source.data === pdf));
   assert.ok(conteudo.some((c) => c.type === 'text' && c.text.includes('Início 02/02')));
@@ -170,7 +171,7 @@ test('com ANTHROPIC_API_KEY os recursos da aula usam o Claude Sonnet e resposta 
   let modelo;
   global.fetch = async (url, opcoes) => {
     modelo = JSON.parse(opcoes.body).model;
-    return new Response(JSON.stringify({ stop_reason: 'max_tokens', content: [{ type: 'tool_use', name: 'material_aula', input: {} }] }), { status: 200 });
+    return new Response(JSON.stringify({ stop_reason: 'max_tokens', content: [{ type: 'text', text: '{"titulo":' }] }), { status: 200 });
   };
   const s = simular({ ...base, etapa: 'aula', documentos: undefined, aula: { numero: 1, tema: 'Nuvem', objetivos: [], duracao_min: 100 }, disciplina: 'x', resumoPlano: 'r' });
   await gerar(s.req, s.res);
