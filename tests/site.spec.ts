@@ -252,6 +252,7 @@ test('teste do serviço: produção assistida envia os documentos e mostra o pro
   await form.getByRole('checkbox').check();
   await form.getByRole('button', { name: 'Enviar para a equipe' }).click();
   await expect(page.getByRole('heading', { name: 'Pedido recebido' })).toBeVisible();
+  await expect(page.locator('[data-form]')).toBeHidden();
   await expect(page.locator('main')).toContainText('AB12CD34');
   expect(enviado).toMatchObject({ email: 'maria@escola.edu.br', consentimento: true, contexto: { nivel: 'superior', disciplina: 'Computação em Nuvem' } });
   expect(enviado!.documentos.map((d: any) => d.tipo)).toEqual(['plano', 'calendario']);
@@ -275,8 +276,9 @@ test('teste do serviço: geração automática mostra cronograma e material inte
   });
   const form = await preencherAteModo(page);
   await form.getByRole('checkbox').check();
-  await form.getByRole('button', { name: 'Gerar cronograma' }).click();
+  await form.getByRole('button', { name: 'Gerar plano das aulas' }).click();
   await expect(page.getByRole('heading', { name: 'Plano de aulas e alinhamento' })).toBeVisible();
+  await expect(page.locator('[data-form]')).toBeHidden();
   await expect(page.locator('[data-cronograma] > li')).toHaveCount(2);
   await page.locator('[data-cronograma] summary').first().click();
   await expect(page.locator('.plano-aula').first()).toContainText('Problema de uma loja em promoção.');
