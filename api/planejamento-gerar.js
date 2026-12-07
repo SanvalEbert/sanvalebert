@@ -51,12 +51,12 @@ Escreva de forma direta, sem juízo de valor e sem superlativos.`;
 function instrucoesPlano(idioma) {
   return `Você apoia professores no planejamento de uma disciplina.
 A partir do plano de ensino, do calendário e dos horários de aula, monte o cronograma aula a aula do período e confira o alinhamento do plano às diretrizes do contexto.
-Leia todos os documentos antes de responder. O plano de ensino (também chamado de DCC, plano de curso ou planejamento anual) define ementa, objetivos, conteúdos, avaliações e bibliografia. O calendário define o período letivo, feriados e recessos. O PPC ou o PPP, quando enviado, define o perfil do egresso e as competências que a disciplina deve desenvolver.
+Leia todos os documentos antes de responder. O plano de ensino (também chamado de DCC, plano de curso ou planejamento anual) define ementa, objetivos, conteúdos, avaliações e bibliografia. O calendário define o período letivo, feriados e recessos. O PPP, quando enviado na educação básica, traz a proposta pedagógica da escola.
 Cronograma: o plano de aula de cada encontro, na ordem. Use as datas reais quando o calendário e os horários permitirem; desconte feriados e recessos. Se não for possível determinar a data, deixe "data" vazio e explique em "avisos". Marque avaliações e revisões previstas no plano com o tipo correspondente. Limite: 40 encontros.
 Para cada encontro:
 - "unidade": a unidade do plano de ensino a que pertence.
 - "objetivos": 1 a 3 objetivos de aprendizagem, com verbos observáveis.
-- "competencias": competências do PPC (ou da DCN/BNCC) desenvolvidas, com as palavras do documento quando houver.
+- "competencias": competências desenvolvidas, segundo a DCN do curso no ensino superior ou a BNCC na educação básica, com as palavras do plano de ensino quando ele as citar.
 - "momentos": 3 a 5 momentos da aula (por exemplo: abertura, exposição dialogada, prática, discussão, fechamento), com minutos que somem a duração do encontro, descrição do que o professor e os estudantes fazem (até 30 palavras) e o recurso digital sugerido para o momento (leitura em cartões, simulador, quiz, cenário de decisão, classificação, vídeo, laboratório, estudo de caso).
 - "avaliacao": como verificar a aprendizagem no encontro.
 Alinhamento: uma linha por unidade do plano, com as referências das diretrizes (códigos da BNCC ou competências da DCN) e "revisar" quando faltar algo; explique em "comentario".

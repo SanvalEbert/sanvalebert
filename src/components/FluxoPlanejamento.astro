@@ -26,7 +26,7 @@ const t = tr(idioma, {
     componente: 'Componente curricular', rede: 'Rede de ensino (ex.: estadual da Bahia)', livro: 'Livro adotado (opcional)',
     curso: 'Curso em que atua', disciplina: 'Disciplina', semestre: 'Semestre (opcional)', carga: 'Carga horária (opcional)',
     documentos: 'Documentos', docsTexto: 'PDF, Word (.docx), texto ou foto. Até 3,5 MB no total.',
-    plano: 'Plano de ensino da disciplina', calendario: 'Calendário escolar ou acadêmico', projeto: 'Projeto pedagógico (PPP ou PPC) — opcional', outros: 'Outros documentos: planos de aula, avaliações, regimento — opcional',
+    plano: 'Plano de ensino da disciplina', calendario: 'Calendário escolar ou acadêmico', projeto: 'Projeto político-pedagógico da escola (PPP) — opcional', outros: 'Outros documentos: planos de aula, avaliações, regimento — opcional',
     horarios: 'Horários das aulas', horariosAjuda: 'Ex.: terças e quintas, das 19h às 20h40, de 2 de fevereiro a 26 de junho.',
     observacoes: 'Observações (opcional)', observacoesAjuda: 'Perfil da turma, preferências, o que você quer priorizar.',
     tamanho: '{t} de 3,5 MB usados',
@@ -68,7 +68,7 @@ const t = tr(idioma, {
     componente: 'Subject', rede: 'School network (e.g. Bahia state network)', livro: 'Textbook (optional)',
     curso: 'Programme you teach in', disciplina: 'Course', semestre: 'Semester (optional)', carga: 'Workload (optional)',
     documentos: 'Documents', docsTexto: 'PDF, Word (.docx), text or photo. Up to 3.5 MB in total.',
-    plano: 'Course plan', calendario: 'School or academic calendar', projeto: 'Pedagogical project (PPP or PPC) — optional', outros: 'Other documents: lesson plans, assessments, school rules — optional',
+    plano: 'Course plan', calendario: 'School or academic calendar', projeto: 'School pedagogical project (PPP) — optional', outros: 'Other documents: lesson plans, assessments, school rules — optional',
     horarios: 'Class times', horariosAjuda: 'E.g. Tuesdays and Thursdays, 7:00–8:40 pm, from 2 February to 26 June.',
     observacoes: 'Notes (optional)', observacoesAjuda: 'Class profile, preferences, what you want to prioritise.',
     tamanho: '{t} of 3.5 MB used',
@@ -110,7 +110,7 @@ const t = tr(idioma, {
     componente: 'Asignatura', rede: 'Red de enseñanza (ej.: estatal de Bahía)', livro: 'Libro adoptado (opcional)',
     curso: 'Carrera en la que enseña', disciplina: 'Asignatura', semestre: 'Semestre (opcional)', carga: 'Carga horaria (opcional)',
     documentos: 'Documentos', docsTexto: 'PDF, Word (.docx), texto o foto. Hasta 3,5 MB en total.',
-    plano: 'Plan de enseñanza de la asignatura', calendario: 'Calendario escolar o académico', projeto: 'Proyecto pedagógico (PPP o PPC) — opcional', outros: 'Otros documentos: planes de clase, evaluaciones, reglamento — opcional',
+    plano: 'Plan de enseñanza de la asignatura', calendario: 'Calendario escolar o académico', projeto: 'Proyecto político-pedagógico de la escuela (PPP) — opcional', outros: 'Otros documentos: planes de clase, evaluaciones, reglamento — opcional',
     horarios: 'Horario de clases', horariosAjuda: 'Ej.: martes y jueves, de 19 h a 20:40 h, del 2 de febrero al 26 de junio.',
     observacoes: 'Observaciones (opcional)', observacoesAjuda: 'Perfil del grupo, preferencias, qué quiere priorizar.',
     tamanho: '{t} de 3,5 MB usados',
@@ -198,7 +198,7 @@ const config = JSON.stringify({ t, idioma });
             <label>{t.plano}<input type="file" name="plano" required accept=".pdf,.docx,.txt,image/*" /></label>
             <label>{t.calendario}<input type="file" name="calendario" required accept=".pdf,.docx,.txt,image/*" /></label>
             <label>{t.horarios}<textarea name="horarios" required minlength="3" maxlength="600" rows="2" aria-describedby="ajuda-horarios"></textarea><small id="ajuda-horarios" class="ajuda">{t.horariosAjuda}</small></label>
-            <label>{t.projeto}<input type="file" name="projeto" accept=".pdf,.docx,.txt,image/*" /></label>
+            <label data-so-basica>{t.projeto}<input type="file" name="projeto" accept=".pdf,.docx,.txt,image/*" /></label>
             <label>{t.outros}<input type="file" name="outros" multiple accept=".pdf,.docx,.txt,image/*" /></label>
             <label>{t.observacoes}<textarea name="observacoes" maxlength="1500" rows="3" aria-describedby="ajuda-obs"></textarea><small id="ajuda-obs" class="ajuda">{t.observacoesAjuda}</small></label>
           </div>
@@ -289,6 +289,12 @@ const config = JSON.stringify({ t, idioma });
       grupo.hidden = !ativo;
       grupo.querySelectorAll<HTMLInputElement>('input, select').forEach((c) => { c.disabled = !ativo; });
     }
+    // O PPP só entra na educação básica; no ensino superior o fluxo usa o plano de ensino e o calendário.
+    form.querySelectorAll<HTMLElement>('[data-so-basica]').forEach((l) => {
+      l.hidden = r.value !== 'basica';
+      const c = l.querySelector('input');
+      if (c) { c.disabled = r.value !== 'basica'; if (c.disabled) c.value = ''; }
+    });
   }));
 
   function irPara(n: number) {
@@ -316,7 +322,7 @@ const config = JSON.stringify({ t, idioma });
 
   const arquivosEscolhidos = () => {
     const lista: { tipo: string; arquivo: File }[] = [];
-    for (const [nome, tipo] of [['plano', 'plano'], ['calendario', 'calendario'], ['projeto', contexto.nivel === 'superior' ? 'ppc' : 'ppp'], ['outros', 'outro']]) {
+    for (const [nome, tipo] of [['plano', 'plano'], ['calendario', 'calendario'], ...(contexto.nivel === 'basica' ? [['projeto', 'ppp']] : []), ['outros', 'outro']]) {
       for (const a of Array.from(campo(nome).files || [])) lista.push({ tipo, arquivo: a });
     }
     return lista;
@@ -566,7 +572,7 @@ const config = JSON.stringify({ t, idioma });
   legend { font-size: 21px; font-weight: 650; padding: 0 8px; }
   .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; margin-top: 12px; }
   .campos.uma { grid-template-columns: 1fr; }
-  .campos[hidden] { display: none; }
+  .campos[hidden], label[hidden] { display: none; }
   label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
   input:not([type='radio']):not([type='checkbox']), select, textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--papel); background: #081324; border: 1px solid rgba(139, 188, 255, .4); border-radius: 10px; padding: 12px; min-height: 46px; }
   input[type='file'] { padding: 10px; }

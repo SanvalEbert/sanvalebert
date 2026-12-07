@@ -237,7 +237,6 @@ export function basesDoContexto(contexto) {
     'Curricularização da extensão: Resolução CNE/CES nº 7/2018 (mínimo de 10% da carga horária do curso).',
     'SINAES e ENADE (Lei 10.861/2004).',
     'DCNs transversais: relações étnico-raciais (Res. CNE/CP 1/2004), direitos humanos (Res. CNE/CP 1/2012) e educação ambiental (Res. CNE/CP 2/2012).',
-    'Projeto pedagógico do curso (PPC), quando enviado: perfil do egresso e competências.',
   ];
 }
 

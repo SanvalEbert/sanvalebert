@@ -211,7 +211,7 @@ test('serviço de planejamento mostra os dois contextos e o convite para o teste
   await abrir(page, '/ia-para-professores/planejamento/');
   await expect(page.getByRole('heading', { level: 3, name: 'Educação básica' })).toBeVisible();
   await expect(page.getByRole('heading', { level: 3, name: 'Ensino superior' })).toBeVisible();
-  await expect(page.locator('main')).toContainText('Projeto pedagógico do curso (PPC)');
+  await expect(page.locator('main')).not.toContainText('PPC');
   await expect(page.locator('main')).toContainText('Projeto político-pedagógico (PPP)');
   const participar = page.getByRole('link', { name: /Quero participar do teste/ }).first();
   await expect(participar).toHaveAttribute('href', '/ia-para-professores/planejamento/teste/');
@@ -236,6 +236,7 @@ async function preencherAteModo(page: Page) {
   await form.getByLabel('Plano de ensino da disciplina').setInputFiles({ name: 'plano.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4 teste') });
   await form.getByLabel('Calendário escolar ou acadêmico').setInputFiles({ name: 'calendario.txt', mimeType: 'text/plain', buffer: Buffer.from('fevereiro a junho') });
   await form.getByLabel('Horários das aulas').fill('terças e quintas, 19h às 20h40');
+  await expect(form.getByText('Projeto político-pedagógico da escola (PPP)')).toBeHidden();
   await form.getByRole('button', { name: 'Continuar' }).click();
   return form;
 }
