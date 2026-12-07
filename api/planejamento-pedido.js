@@ -4,14 +4,14 @@
 import { randomUUID } from 'node:crypto';
 import {
   ipDe, lerCorpo, limitador, limpar, origemPermitida, resposta, supabase,
-  validarContexto, validarDocumentos, validarPessoa,
+  validarContexto, validarDocumentos, validarPessoa, pessoaDaConta,
 } from './_planejamento.js';
 
 const BUCKET = 'planejamento-documentos';
 const permitida = limitador(10 * 60_000, 6);
 
-export function validarPedido(corpo) {
-  const pessoa = validarPessoa(corpo);
+export function validarPedido(corpo, usuario) {
+  const pessoa = usuario ? pessoaDaConta(corpo, usuario) : validarPessoa(corpo);
   const contexto = validarContexto(corpo.contexto);
   const documentos = validarDocumentos(corpo.documentos);
   const horarios = limpar(corpo.horarios, 600);
@@ -36,11 +36,13 @@ export default async function handler(req, res) {
   if (!corpo) return resposta(res, 400, { erro: 'invalid_body' });
   if (limpar(corpo.website, 120)) return resposta(res, 201, { ok: true }); // campo invisível contra robôs
 
-  const pedido = validarPedido(corpo);
-  if (!pedido) return resposta(res, 400, { erro: 'invalid_fields' });
-
   const banco = supabase();
   if (!banco) return resposta(res, 503, { erro: 'requests_not_configured' });
+  const usuario = await banco.usuario(req);
+  if (!usuario) return resposta(res, 401, { erro: 'login_required' });
+
+  const pedido = validarPedido(corpo, usuario);
+  if (!pedido) return resposta(res, 400, { erro: 'invalid_fields' });
 
   const id = randomUUID();
   try {
@@ -67,6 +69,7 @@ export default async function handler(req, res) {
       observacoes: pedido.observacoes || null,
       documentos: guardados,
       user_agent: limpar(req.headers['user-agent'], 500) || null,
+      user_id: usuario.id,
     });
     if (!gravado.ok) {
       console.error('Supabase recusou o pedido:', gravado.status, (await gravado.text()).slice(0, 300));

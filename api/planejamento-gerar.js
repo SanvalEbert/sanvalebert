@@ -4,7 +4,7 @@
 // Os documentos não são guardados; o registro de uso guarda só o contexto e o resultado.
 import {
   IDIOMAS, basesDoContexto, descreverContexto, documentosParaEntrada, gerarJson, ipDe, lerCorpo,
-  limitador, limpar, origemPermitida, resposta, supabase, UUID, validarContexto, validarDocumentos, validarPessoa,
+  limitador, limpar, origemPermitida, pessoaDaConta, resposta, supabase, UUID, validarContexto, validarDocumentos,
 } from './_planejamento.js';
 import { provedorPlanejamento } from './_ia.js';
 
@@ -119,7 +119,7 @@ async function registrar(banco, dados) {
 async function planoSalvo(banco, chave) {
   if (!banco || !UUID.test(chave || '')) return null;
   try {
-    const r = await banco.buscar('geracoes_planejamento', `select=nome,email,instituicao,contexto,resultado&chave=eq.${chave}&etapa=eq.plano&sucesso=is.true&limit=1`);
+    const r = await banco.buscar('geracoes_planejamento', `select=nome,email,instituicao,contexto,resultado,user_id&chave=eq.${chave}&etapa=eq.plano&sucesso=is.true&limit=1`);
     if (!r.ok) return null;
     const [linha] = await r.json();
     return linha || null;
@@ -157,9 +157,14 @@ export default async function handler(req, res) {
   if (limpar(corpo.website, 120)) return resposta(res, 400, { erro: 'invalid_fields' });
 
   const banco = supabase();
-  // Recursos de uma aula de plano já salvo: o professor e a turma vêm do registro do plano.
+  if (!banco) return resposta(res, 503, { erro: 'requests_not_configured' });
+  // Toda geração exige login com Google; o plano fica ligado à conta.
+  const usuario = await banco.usuario(req);
+  if (!usuario) return resposta(res, 401, { erro: 'login_required' });
+  // Recursos de uma aula de plano já salvo: a turma vem do registro do plano, que precisa ser da mesma conta.
   const salvo = corpo.etapa === 'aula' && corpo.planoChave ? await planoSalvo(banco, limpar(corpo.planoChave, 40)) : null;
-  const pessoa = salvo ? { nome: salvo.nome, email: salvo.email, instituicao: salvo.instituicao } : validarPessoa(corpo);
+  if (salvo && (salvo.user_id ? salvo.user_id !== usuario.id : salvo.email !== usuario.email)) return resposta(res, 403, { erro: 'not_owner' });
+  const pessoa = salvo ? { nome: salvo.nome, email: usuario.email, instituicao: salvo.instituicao } : pessoaDaConta(corpo, usuario);
   const contexto = salvo ? validarContexto(salvo.contexto) : validarContexto(corpo.contexto);
   const idioma = ['pt', 'en', 'es'].includes(corpo.idioma) ? corpo.idioma : 'pt';
   const etapa = corpo.etapa === 'aula' ? 'aula' : corpo.etapa === 'plano' ? 'plano' : '';
@@ -168,7 +173,7 @@ export default async function handler(req, res) {
   if (await usoDoDia(banco, pessoa.email) >= LIMITE_DIARIO) return resposta(res, 429, { erro: 'daily_limit' });
 
   const cabecalho = `Contexto: ${descreverContexto(contexto)}\nDiretrizes do contexto:\n- ${basesDoContexto(contexto).join('\n- ')}`;
-  const registroBase = { nome: pessoa.nome, email: pessoa.email, instituicao: pessoa.instituicao, idioma, contexto, etapa };
+  const registroBase = { nome: pessoa.nome, email: pessoa.email, instituicao: pessoa.instituicao, idioma, contexto, etapa, user_id: usuario.id };
 
   if (etapa === 'plano') {
     const documentos = validarDocumentos(corpo.documentos);

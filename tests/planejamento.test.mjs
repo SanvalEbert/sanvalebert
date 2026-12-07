@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import gerar from '../api/planejamento-gerar.js';
 import pedido from '../api/planejamento-pedido.js';
 import historico from '../api/planejamento-historico.js';
+import meus from '../api/planejamento-meus.js';
 
 const ambiente = { ...process.env };
 const fetchAnterior = global.fetch;
@@ -14,16 +15,39 @@ beforeEach(() => {
   delete process.env.ANTHROPIC_API_KEY;
   delete process.env.CLAUDE_MODELO_PLANO;
   delete process.env.CLAUDE_MODELO_RECURSOS;
-  delete process.env.SUPABASE_URL;
-  delete process.env.SUPABASE_SECRET_KEY;
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  process.env.SUPABASE_URL = 'https://banco.test';
+  process.env.SUPABASE_SECRET_KEY = 'sb_secret_teste';
+  global.__bancoProprio = false;
+  global.__semLogin = false;
   global.fetch = fetchAnterior;
+});
+
+// Intercepta o login (auth/v1/user) e, salvo quando o teste pede, as chamadas ao banco;
+// o resto vai para o fetch que cada teste define.
+const USUARIO = { id: '7b1c2d3e-4f50-4a61-8b72-9c83d4e5f601', email: 'maria@escola.edu.br', user_metadata: { full_name: 'Maria da Silva' } };
+let fetchDoTeste = fetchAnterior;
+Object.defineProperty(globalThis, 'fetch', {
+  configurable: true,
+  get() {
+    return async (url, opcoes = {}) => {
+      const u = String(url);
+      if (u.includes('/auth/v1/user')) return global.__semLogin ? new Response('{}', { status: 401 }) : new Response(JSON.stringify(USUARIO), { status: 200 });
+      if (u.startsWith('https://banco.test') && !global.__bancoProprio) {
+        if (opcoes.method === 'HEAD') return new Response(null, { status: 200, headers: { 'content-range': '0-0/0' } });
+        if (opcoes.method === 'POST') return new Response('[{"chave":"0f1e2d3c-4b5a-4968-8776-655443322110"}]', { status: 201 });
+        return new Response('[]', { status: 200 });
+      }
+      return fetchDoTeste(url, opcoes);
+    };
+  },
+  set(f) { fetchDoTeste = f; },
 });
 
 let ipSeq = 1;
 function simular(body) {
   const ip = `10.0.0.${ipSeq++}`;
-  const req = { method: 'POST', headers: { host: 'portal.test', origin: 'https://portal.test', 'content-type': 'application/json', 'x-forwarded-for': ip }, body, socket: {} };
+  const req = { method: 'POST', headers: { host: 'portal.test', origin: 'https://portal.test', 'content-type': 'application/json', 'x-forwarded-for': ip, authorization: 'Bearer token-teste' }, body, socket: {} };
   let retorno;
   const res = { statusCode: 200, headers: {}, setHeader(n, v) { this.headers[n] = v; }, end(v) { retorno = JSON.parse(v); } };
   return { req, res, get dados() { return retorno; } };
@@ -94,14 +118,14 @@ test('etapa aula devolve o material e falha de modo controlado quando o modelo n
 });
 
 test('pedido assistido sem banco configurado retorna 503', async () => {
+  delete process.env.SUPABASE_URL;
   const s = simular(base);
   await pedido(s.req, s.res);
   assert.equal(s.res.statusCode, 503);
 });
 
 test('pedido assistido guarda os arquivos no bucket privado e registra o pedido', async () => {
-  process.env.SUPABASE_URL = 'https://banco.test';
-  process.env.SUPABASE_SECRET_KEY = 'sb_secret_teste';
+  global.__bancoProprio = true;
   const chamadas = [];
   global.fetch = async (url, opcoes) => { chamadas.push({ url, opcoes }); return new Response('[]', { status: 201 }); };
   const s = simular(base);
@@ -116,6 +140,7 @@ test('pedido assistido guarda os arquivos no bucket privado e registra o pedido'
   assert.equal(dados.modo, 'assistida');
   assert.equal(dados.documentos.length, 2);
   assert.ok(!JSON.stringify(dados).includes(pdf), 'o conteúdo dos arquivos não vai para a tabela');
+  assert.equal(dados.user_id, USUARIO.id);
 });
 
 test('com AI_GATEWAY_API_KEY a geração passa pelo AI Gateway da Vercel com o modelo prefixado', async () => {
@@ -188,8 +213,7 @@ function simularGet(url) {
 }
 
 test('histórico devolve o plano salvo e os recursos por aula, sem dados pessoais, e recusa chave inválida', async () => {
-  process.env.SUPABASE_URL = 'https://banco.test';
-  process.env.SUPABASE_SECRET_KEY = 'sb_secret_teste';
+  global.__bancoProprio = true;
   const chave = '0f1e2d3c-4b5a-4968-8776-655443322110';
   const urls = [];
   global.fetch = async (url) => {
@@ -210,8 +234,7 @@ test('histórico devolve o plano salvo e os recursos por aula, sem dados pessoai
 });
 
 test('recursos de plano salvo usam o professor e a turma do registro e ligam o material ao plano', async () => {
-  process.env.SUPABASE_URL = 'https://banco.test';
-  process.env.SUPABASE_SECRET_KEY = 'sb_secret_teste';
+  global.__bancoProprio = true;
   process.env.ANTHROPIC_API_KEY = 'sk-ant-teste';
   const chave = '0f1e2d3c-4b5a-4968-8776-655443322110';
   let registro;
@@ -226,4 +249,69 @@ test('recursos de plano salvo usam o professor e a turma do registro e ligam o m
   assert.equal(s.res.statusCode, 200);
   assert.equal(registro.plano_chave, chave);
   assert.equal(registro.email, 'maria@escola.edu.br');
+  assert.equal(registro.user_id, USUARIO.id);
+});
+
+test('geração e pedido exigem login com Google', async () => {
+  process.env.ANTHROPIC_API_KEY = 'sk-ant-teste';
+  global.__semLogin = true;
+  global.fetch = async () => { throw new Error('não deveria chamar a IA'); };
+  const g = simular({ ...base, etapa: 'plano' });
+  await gerar(g.req, g.res);
+  assert.equal(g.res.statusCode, 401);
+  assert.equal(g.dados.erro, 'login_required');
+  const p = simular(base);
+  await pedido(p.req, p.res);
+  assert.equal(p.res.statusCode, 401);
+});
+
+test('com login, o e-mail vem da conta Google e o registro guarda o usuário', async () => {
+  process.env.ANTHROPIC_API_KEY = 'sk-ant-teste';
+  global.__bancoProprio = true;
+  let registro;
+  global.fetch = async (url, opcoes = {}) => {
+    if (String(url).includes('api.anthropic.com')) return new Response(JSON.stringify({ stop_reason: 'end_turn', content: [{ type: 'text', text: '{"disciplina":"x"}' }] }), { status: 200 });
+    if (opcoes.method === 'HEAD') return new Response(null, { status: 200, headers: { 'content-range': '0-0/0' } });
+    if (opcoes.method === 'POST') { registro = JSON.parse(opcoes.body); return new Response('[{"chave":"0f1e2d3c-4b5a-4968-8776-655443322110"}]', { status: 201 }); }
+    return new Response('[]', { status: 200 });
+  };
+  const s = simular({ ...base, email: 'outra@pessoa.com', etapa: 'plano' });
+  await gerar(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  assert.equal(s.dados.chave, '0f1e2d3c-4b5a-4968-8776-655443322110');
+  assert.equal(registro.email, 'maria@escola.edu.br');
+  assert.equal(registro.user_id, USUARIO.id);
+});
+
+test('recursos de plano de outra conta são recusados', async () => {
+  process.env.ANTHROPIC_API_KEY = 'sk-ant-teste';
+  global.__bancoProprio = true;
+  global.fetch = async (url, opcoes = {}) => {
+    if (String(url).includes('api.anthropic.com')) throw new Error('não deveria chamar a IA');
+    return new Response(JSON.stringify([{ nome: 'Outro', email: 'outro@x.com', instituicao: 'X', user_id: '00000000-0000-4000-8000-000000000000', contexto: { nivel: 'superior', curso: 'Eng', disciplina: 'Nuvem' }, resultado: {} }]), { status: 200 });
+  };
+  const s = simular({ etapa: 'aula', planoChave: '0f1e2d3c-4b5a-4968-8776-655443322110', aula: { numero: 1, tema: 'x', duracao_min: 50 } });
+  await gerar(s.req, s.res);
+  assert.equal(s.res.statusCode, 403);
+});
+
+test('painel Meus planos liga registros antigos pelo e-mail e lista planos e pedidos da conta', async () => {
+  global.__bancoProprio = true;
+  const chamadas = [];
+  global.fetch = async (url, opcoes = {}) => {
+    chamadas.push({ url: String(url), metodo: opcoes.method || 'GET' });
+    if (opcoes.method === 'PATCH') return new Response(null, { status: 204 });
+    if (String(url).includes('geracoes_planejamento')) return new Response(JSON.stringify([{ chave: 'c1', criado_em: 't', contexto: { nivel: 'superior' }, disciplina: 'Nuvem' }]), { status: 200 });
+    return new Response(JSON.stringify([{ id: '30dda896-aaaa-4bbb-8ccc-000000000000', criado_em: 't', status: 'novo', contexto: { disciplina: 'Redes' } }]), { status: 200 });
+  };
+  const req = { method: 'GET', url: '/api/planejamento-meus', headers: { host: 'portal.test', authorization: 'Bearer t', 'x-forwarded-for': '10.9.9.9' }, socket: {} };
+  let dados;
+  const res = { statusCode: 200, setHeader() {}, end(v) { dados = JSON.parse(v); } };
+  await meus(req, res);
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(dados.planos.map((p) => p.disciplina), ['Nuvem']);
+  assert.equal(dados.pedidos[0].protocolo, '30DDA896');
+  const patches = chamadas.filter((c) => c.metodo === 'PATCH');
+  assert.equal(patches.length, 2);
+  assert.ok(patches.every((c) => c.url.includes('email=eq.maria%40escola.edu.br') && c.url.includes('user_id=is.null')));
 });

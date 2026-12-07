@@ -98,6 +98,11 @@ export function validarDocumentos(lista) {
   return documentos;
 }
 
+/** Dados do professor: com login, nome e e-mail vêm da conta Google. */
+export function pessoaDaConta(corpo, usuario) {
+  return validarPessoa({ ...corpo, nome: limpar(corpo.nome, 160) || usuario.nome || usuario.email, email: usuario.email });
+}
+
 export function validarPessoa(corpo) {
   const nome = limpar(corpo.nome, 160);
   const email = limpar(corpo.email, 180).toLowerCase();
@@ -136,6 +141,29 @@ export function supabase() {
         headers: cabecalhos({ Accept: 'application/json' }),
         signal: AbortSignal.timeout(8000),
       });
+    },
+    atualizar(tabela, filtro, dados) {
+      return fetch(`${base}/rest/v1/${tabela}?${filtro}`, {
+        method: 'PATCH',
+        headers: cabecalhos({ 'Content-Type': 'application/json', Prefer: 'return=minimal' }),
+        body: JSON.stringify(dados),
+        signal: AbortSignal.timeout(8000),
+      });
+    },
+    /** Usuário autenticado (login Google do Supabase) a partir do token enviado pelo navegador. */
+    async usuario(req) {
+      const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim();
+      if (!token || token.length > 4000) return null;
+      try {
+        const r = await fetch(`${base}/auth/v1/user`, { headers: { apikey: chave, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(6000) });
+        if (!r.ok) return null;
+        const u = await r.json();
+        if (!u?.id || !u?.email) return null;
+        const meta = u.user_metadata || {};
+        return { id: u.id, email: String(u.email).toLowerCase(), nome: limpar(meta.full_name || meta.name || '', 160) };
+      } catch {
+        return null;
+      }
     },
     contar(tabela, filtro) {
       return fetch(`${base}/rest/v1/${tabela}?select=id&${filtro}`, {

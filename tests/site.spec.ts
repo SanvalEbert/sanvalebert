@@ -221,13 +221,28 @@ test('serviço de planejamento mostra os dois contextos e o convite para o teste
   await expect(page).toHaveURL(/\/ia-para-professores\/$/);
 });
 
+async function simularConta(page: Page, logado = true) {
+  const sessao = logado ? '{access_token:"token-teste",user:{email:"maria@escola.edu.br",user_metadata:{full_name:"Maria da Silva"}}}' : 'null';
+  await page.route('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm', (rota) => rota.fulfill({
+    status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' },
+    body: `export function createClient(){let s=${sessao};return {auth:{getSession:async()=>({data:{session:s},error:null}),signInWithOAuth:async()=>{window.__oauth=true;return {error:null}},signOut:async()=>{s=null;return {error:null}}}}}`,
+  }));
+  await page.route('**/api/planejamento-meus', (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+    usuario: { email: 'maria@escola.edu.br' },
+    planos: [{ chave: '0f1e2d3c-4b5a-4968-8776-655443322110', criado_em: '2026-12-07T10:38:30Z', disciplina: 'Fundamentos de Computação na Nuvem' }],
+    pedidos: [{ protocolo: '30DDA896', criado_em: '2026-12-05T16:40:00Z', status: 'novo', disciplina: 'Redes' }],
+  }) }));
+}
+
 async function preencherAteModo(page: Page) {
+  await simularConta(page);
   await abrir(page, '/ia-para-professores/planejamento/teste/');
+  await expect(page.locator('[data-conta-email]')).toHaveText('maria@escola.edu.br');
   const form = page.locator('[data-form]');
   await form.getByRole('button', { name: 'Continuar' }).click();
   await expect(page.getByRole('alert')).toContainText('Revise os campos');
-  await form.getByLabel('Nome completo').fill('Maria da Silva');
-  await form.getByLabel('E-mail').fill('maria@escola.edu.br');
+  await expect(form.getByLabel('Nome completo')).toHaveValue('Maria da Silva');
+  await expect(form.getByLabel('E-mail')).toHaveValue('maria@escola.edu.br');
   await form.getByLabel('Instituição onde ensina').fill('Universidade X');
   await form.getByText('Ensino superior').click();
   await form.getByLabel('Curso em que atua').fill('Engenharia de Computação');
@@ -243,8 +258,10 @@ async function preencherAteModo(page: Page) {
 
 test('teste do serviço: produção assistida envia os documentos e mostra o protocolo', async ({ page }) => {
   let enviado: Record<string, any> | null = null;
+  let autorizacao = '';
   await page.route('**/api/planejamento-pedido', async (rota) => {
     enviado = rota.request().postDataJSON();
+    autorizacao = rota.request().headers()['authorization'] || '';
     await rota.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true,"protocolo":"AB12CD34"}' });
   });
   const form = await preencherAteModo(page);
@@ -256,6 +273,7 @@ test('teste do serviço: produção assistida envia os documentos e mostra o pro
   await expect(page.locator('main')).toContainText('AB12CD34');
   expect(enviado).toMatchObject({ email: 'maria@escola.edu.br', consentimento: true, contexto: { nivel: 'superior', disciplina: 'Computação em Nuvem' } });
   expect(enviado!.documentos.map((d: any) => d.tipo)).toEqual(['plano', 'calendario']);
+  expect(autorizacao).toBe('Bearer token-teste');
 });
 
 test('teste do serviço: geração automática mostra cronograma e material interativo', async ({ page }) => {
@@ -307,6 +325,7 @@ test('teste do serviço: geração automática mostra cronograma e material inte
 test('teste do serviço: plano salvo abre pelo link privado com os recursos já gerados, sem nova análise', async ({ page }) => {
   const chave = '0f1e2d3c-4b5a-4968-8776-655443322110';
   let geracoes = 0;
+  await simularConta(page, false);
   await page.route('**/api/planejamento-gerar', (rota) => { geracoes++; return rota.fulfill({ status: 500, body: '{}' }); });
   await page.route('**/api/planejamento-historico?chave=*', (rota) => rota.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
     chave, contexto: { nivel: 'superior', curso: 'Engenharia de Computação', disciplina: 'Nuvem' },
@@ -324,6 +343,26 @@ test('teste do serviço: plano salvo abre pelo link privado com os recursos já 
   expect(geracoes).toBe(0);
   await abrir(page, '/ia-para-professores/planejamento/teste/');
   await expect(page.locator('[data-salvos]')).toContainText('Fundamentos de Computação na Nuvem');
+});
+
+test('teste do serviço: sem login pede a conta Google; com login mostra o painel Meus planos', async ({ page }) => {
+  await simularConta(page, false);
+  await abrir(page, '/ia-para-professores/planejamento/teste/');
+  await expect(page.getByRole('heading', { name: 'Entre com a sua conta Google' })).toBeVisible();
+  await expect(page.locator('[data-form]')).toBeHidden();
+  await page.getByRole('button', { name: 'Entrar com Google' }).click();
+  expect(await page.evaluate(() => (window as any).__oauth)).toBe(true);
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  await simularConta(page, true);
+  await abrir(page, '/ia-para-professores/planejamento/teste/');
+  await expect(page.getByRole('heading', { name: 'Meus planos' })).toBeVisible();
+  await expect(page.locator('[data-meus-planos] a')).toHaveAttribute('href', '?plano=0f1e2d3c-4b5a-4968-8776-655443322110');
+  await expect(page.locator('[data-meus-pedidos]')).toContainText('30DDA896');
+  await expect(page.locator('[data-meus-pedidos]')).toContainText('recebido');
+  await expect(page.locator('[data-form]')).toBeVisible();
+  await page.getByRole('button', { name: 'Sair' }).click();
+  await expect(page.locator('[data-form]')).toBeHidden();
+  await expect(page.getByRole('heading', { name: 'Entre com a sua conta Google' })).toBeVisible();
 });
 
 test('o botão de voltar ao topo aparece ao rolar e leva ao início', async ({ page }) => {

@@ -40,7 +40,8 @@ const t = tr(idioma, {
     enviando: 'Enviando os documentos…', gerandoPlano: 'Lendo os documentos e montando o plano de cada aula. Isso leva de dois a quatro minutos; mantenha esta página aberta.', gerandoAula: 'Gerando o material da aula. Isso leva até um minuto.',
     sucessoAssistida: 'Pedido recebido', sucessoAssistidaTexto: 'Seu pedido foi registrado com o protocolo {p}. A equipe vai analisar os documentos e entrar em contato pelo e-mail informado.',
     novoPedido: 'Fazer outro pedido',
-    erros: { invalid_fields: 'Algum campo não foi aceito. Revise os dados e os documentos.', too_many_requests: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos.', daily_limit: 'O limite de gerações deste teste para o seu e-mail foi atingido hoje. Tente amanhã ou escolha a produção assistida.', ai_not_configured: 'A geração automática está indisponível no momento. Escolha a produção assistida.', generation_failed: 'Não foi possível gerar agora. Tente de novo em instantes.', storage_unavailable: 'Não foi possível guardar os documentos agora. Tente de novo em instantes.', requests_not_configured: 'O envio de pedidos está indisponível no momento.', rede: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.' },
+    entrarTitulo: 'Entre com a sua conta Google', entrarTexto: 'Com a conta, os planos e os recursos gerados ficam no seu painel de trabalho, e você volta a eles quando quiser, sem gerar de novo.', entrarBotao: 'Entrar com Google', conectado: 'Conectado como', sair: 'Sair', meusPlanos: 'Meus planos', nenhumPlano: 'Você ainda não gerou planos.', meusPedidos: 'Pedidos de produção assistida', statusPedido: { novo: 'recebido', em_producao: 'em produção', entregue: 'entregue', cancelado: 'cancelado' }, novoPlano: 'Gerar um plano novo', erroLogin: 'Não foi possível entrar com o Google agora. Tente de novo.',
+    erros: { login_required: 'Entre com a sua conta Google para continuar.', not_owner: 'Este plano pertence a outra conta. Entre com a conta que gerou o plano.', invalid_fields: 'Algum campo não foi aceito. Revise os dados e os documentos.', too_many_requests: 'Muitas tentativas em pouco tempo. Aguarde alguns minutos.', daily_limit: 'O limite de gerações deste teste para o seu e-mail foi atingido hoje. Tente amanhã ou escolha a produção assistida.', ai_not_configured: 'A geração automática está indisponível no momento. Escolha a produção assistida.', generation_failed: 'Não foi possível gerar agora. Tente de novo em instantes.', storage_unavailable: 'Não foi possível guardar os documentos agora. Tente de novo em instantes.', requests_not_configured: 'O envio de pedidos está indisponível no momento.', rede: 'Não foi possível falar com o servidor. Confira sua conexão e tente de novo.' },
     mapaTitulo: 'Plano de aulas e alinhamento', mapaTexto: 'Cada aula traz objetivos, competências, momentos com tempo e recurso sugerido e a forma de avaliar. Abra uma aula para conferir o plano e gerar os recursos dela.',
     diretrizes: 'Diretrizes consideradas', avisos: 'Pontos de atenção', cronograma: 'Plano das aulas', alinhamento: 'Alinhamento do plano',
     colAula: 'Aula', colData: 'Data', colTema: 'Tema', colDuracao: 'Duração', colAcao: 'Material', gerarMaterial: 'Gerar recursos desta aula', momentosT: 'Momentos da aula', competenciasT: 'Competências', avaliacaoT: 'Como avaliar', recursoT: 'Recurso', roteiro: 'Roteiro da aula', semData: 'a definir',
@@ -82,7 +83,8 @@ const t = tr(idioma, {
     enviando: 'Uploading the documents…', gerandoPlano: 'Reading the documents and building the plan for each class. This takes two to four minutes; keep this page open.', gerandoAula: 'Generating the class material. This takes up to a minute.',
     sucessoAssistida: 'Request received', sucessoAssistidaTexto: 'Your request was registered under reference {p}. The team will review the documents and contact you by email.',
     novoPedido: 'Make another request',
-    erros: { invalid_fields: 'A field was not accepted. Check your details and documents.', too_many_requests: 'Too many attempts in a short time. Please wait a few minutes.', daily_limit: 'The pilot’s daily generation limit for your email has been reached. Try tomorrow or choose assisted production.', ai_not_configured: 'Automatic generation is unavailable right now. Choose assisted production.', generation_failed: 'Generation failed. Please try again shortly.', storage_unavailable: 'The documents could not be stored right now. Please try again shortly.', requests_not_configured: 'Requests are unavailable right now.', rede: 'Could not reach the server. Check your connection and try again.' },
+    entrarTitulo: 'Sign in with your Google account', entrarTexto: 'With an account, your plans and generated resources stay in your workspace, and you can come back to them at any time without generating again.', entrarBotao: 'Sign in with Google', conectado: 'Signed in as', sair: 'Sign out', meusPlanos: 'My plans', nenhumPlano: 'You have not generated any plans yet.', meusPedidos: 'Assisted production requests', statusPedido: { novo: 'received', em_producao: 'in production', entregue: 'delivered', cancelado: 'cancelled' }, novoPlano: 'Generate a new plan', erroLogin: 'Google sign-in failed. Please try again.',
+    erros: { login_required: 'Sign in with your Google account to continue.', not_owner: 'This plan belongs to another account. Sign in with the account that generated it.', invalid_fields: 'A field was not accepted. Check your details and documents.', too_many_requests: 'Too many attempts in a short time. Please wait a few minutes.', daily_limit: 'The pilot’s daily generation limit for your email has been reached. Try tomorrow or choose assisted production.', ai_not_configured: 'Automatic generation is unavailable right now. Choose assisted production.', generation_failed: 'Generation failed. Please try again shortly.', storage_unavailable: 'The documents could not be stored right now. Please try again shortly.', requests_not_configured: 'Requests are unavailable right now.', rede: 'Could not reach the server. Check your connection and try again.' },
     mapaTitulo: 'Lesson plans and alignment', mapaTexto: 'Each class shows objectives, competences, timed moments with a suggested resource and how to assess. Open a class to check its plan and generate its resources.',
     diretrizes: 'Guidelines considered', avisos: 'Points to check', cronograma: 'Class plans', alinhamento: 'Plan alignment',
     colAula: 'Class', colData: 'Date', colTema: 'Topic', colDuracao: 'Length', colAcao: 'Material', gerarMaterial: 'Generate resources for this class', momentosT: 'Class moments', competenciasT: 'Competences', avaliacaoT: 'How to assess', recursoT: 'Resource', roteiro: 'Class outline', semData: 'to be set',
@@ -124,7 +126,8 @@ const t = tr(idioma, {
     enviando: 'Enviando los documentos…', gerandoPlano: 'Leyendo los documentos y armando el plan de cada clase. Tarda de dos a cuatro minutos; mantenga esta página abierta.', gerandoAula: 'Generando el material de la clase. Tarda hasta un minuto.',
     sucessoAssistida: 'Solicitud recibida', sucessoAssistidaTexto: 'Su solicitud quedó registrada con el protocolo {p}. El equipo analizará los documentos y se comunicará por el correo informado.',
     novoPedido: 'Hacer otra solicitud',
-    erros: { invalid_fields: 'Algún campo no fue aceptado. Revise los datos y los documentos.', too_many_requests: 'Demasiados intentos en poco tiempo. Espere unos minutos.', daily_limit: 'Se alcanzó hoy el límite de generaciones de esta prueba para su correo. Intente mañana o elija la producción asistida.', ai_not_configured: 'La generación automática no está disponible ahora. Elija la producción asistida.', generation_failed: 'No fue posible generar ahora. Intente de nuevo en unos instantes.', storage_unavailable: 'No fue posible guardar los documentos ahora. Intente de nuevo en unos instantes.', requests_not_configured: 'El envío de solicitudes no está disponible ahora.', rede: 'No fue posible comunicarse con el servidor. Revise su conexión e intente de nuevo.' },
+    entrarTitulo: 'Ingrese con su cuenta de Google', entrarTexto: 'Con la cuenta, los planes y los recursos generados quedan en su panel de trabajo, y usted vuelve a ellos cuando quiera, sin generar de nuevo.', entrarBotao: 'Ingresar con Google', conectado: 'Conectado como', sair: 'Salir', meusPlanos: 'Mis planes', nenhumPlano: 'Todavía no ha generado planes.', meusPedidos: 'Solicitudes de producción asistida', statusPedido: { novo: 'recibida', em_producao: 'en producción', entregue: 'entregada', cancelado: 'cancelada' }, novoPlano: 'Generar un plan nuevo', erroLogin: 'No fue posible ingresar con Google ahora. Intente de nuevo.',
+    erros: { login_required: 'Ingrese con su cuenta de Google para continuar.', not_owner: 'Este plan pertenece a otra cuenta. Ingrese con la cuenta que lo generó.', invalid_fields: 'Algún campo no fue aceptado. Revise los datos y los documentos.', too_many_requests: 'Demasiados intentos en poco tiempo. Espere unos minutos.', daily_limit: 'Se alcanzó hoy el límite de generaciones de esta prueba para su correo. Intente mañana o elija la producción asistida.', ai_not_configured: 'La generación automática no está disponible ahora. Elija la producción asistida.', generation_failed: 'No fue posible generar ahora. Intente de nuevo en unos instantes.', storage_unavailable: 'No fue posible guardar los documentos ahora. Intente de nuevo en unos instantes.', requests_not_configured: 'El envío de solicitudes no está disponible ahora.', rede: 'No fue posible comunicarse con el servidor. Revise su conexión e intente de nuevo.' },
     mapaTitulo: 'Plan de clases y alineación', mapaTexto: 'Cada clase trae objetivos, competencias, momentos con tiempo y recurso sugerido y la forma de evaluar. Abra una clase para revisar el plan y generar sus recursos.',
     diretrizes: 'Directrices consideradas', avisos: 'Puntos de atención', cronograma: 'Plan de las clases', alinhamento: 'Alineación del plan',
     colAula: 'Clase', colData: 'Fecha', colTema: 'Tema', colDuracao: 'Duración', colAcao: 'Material', gerarMaterial: 'Generar recursos de esta clase', momentosT: 'Momentos de la clase', competenciasT: 'Competencias', avaliacaoT: 'Cómo evaluar', recursoT: 'Recurso', roteiro: 'Guion de la clase', semData: 'por definir',
@@ -154,8 +157,22 @@ const config = JSON.stringify({ t, idioma });
 
   <section class="conteudo secao" data-fluxo data-config={config}>
     <p class="aviso-erro" role="alert" data-erro hidden></p>
+    <div class="caixa conta" data-conta>
+      <div data-sem-login>
+        <h2>{t.entrarTitulo}</h2>
+        <p>{t.entrarTexto}</p>
+        <button type="button" class="botao" data-entrar>{t.entrarBotao}</button>
+      </div>
+      <div data-com-login hidden>
+        <p class="conta-linha"><span>{t.conectado} <strong data-conta-email></strong></span> <button type="button" class="secundario pequeno" data-sair>{t.sair}</button></p>
+        <h2>{t.meusPlanos}</h2>
+        <ul class="meus" data-meus-planos></ul>
+        <div data-meus-pedidos-caixa hidden><h3>{t.meusPedidos}</h3><ul class="meus" data-meus-pedidos></ul></div>
+        <p><a href="?" data-novo-plano>{t.novoPlano}</a></p>
+      </div>
+    </div>
     <div class="caixa salvos" data-salvos hidden><h2>{t.salvos}</h2><ul data-salvos-lista></ul></div>
-    <form class="fluxo" data-form novalidate>
+    <form class="fluxo" data-form novalidate hidden>
 
       <div class="passo" data-passo="1">
         <p class="passo-rotulo">{t.etapaDe.replace('{n}', '1')}</p>
@@ -388,9 +405,13 @@ const config = JSON.stringify({ t, idioma });
   };
   form.querySelectorAll('input[name="modo"]').forEach((r) => r.addEventListener('change', atualizarBotao));
 
+  async function tokenAtual() {
+    try { return (await sb?.auth.getSession())?.data?.session?.access_token || ''; } catch { return ''; }
+  }
   async function chamar(rota: string, corpo: Dic) {
     try {
-      const r = await fetch(rota, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) });
+      const token = await tokenAtual();
+      const r = await fetch(rota, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: JSON.stringify(corpo) });
       let dados: Dic = {};
       try { dados = await r.json(); } catch { dados = { erro: r.status === 413 ? 'invalid_fields' : 'generation_failed' }; }
       return { ok: r.ok, dados };
@@ -436,7 +457,7 @@ const config = JSON.stringify({ t, idioma });
   });
 
   raiz.querySelector('[data-reiniciar]')!.addEventListener('click', () => {
-    form.reset(); form.hidden = false; raiz.querySelector<HTMLElement>('[data-resultado-assistida]')!.hidden = true; irPara(1);
+    form.reset(); preencherConta(); form.hidden = !usuario; raiz.querySelector<HTMLElement>('[data-resultado-assistida]')!.hidden = true; irPara(1); carregarMeus();
   });
 
   function mostrarMapa() {
@@ -510,13 +531,75 @@ const config = JSON.stringify({ t, idioma });
       mostrarMapa();
     } catch {
       ocupado('');
-      form.hidden = false;
+      form.hidden = !usuario;
       mostrarErro(t.naoEncontrado);
-      mostrarSalvos();
+      if (!usuario) mostrarSalvos();
     }
   }
   const chaveInicial = new URLSearchParams(location.search).get('plano');
-  if (chaveInicial) abrirSalvo(chaveInicial); else mostrarSalvos();
+  if (chaveInicial) abrirSalvo(chaveInicial);
+
+  // ---------- Conta Google e painel "Meus planos" ----------
+  const PROJETO = 'https://ikdrsyybixwcfdzwkhpa.supabase.co';
+  const CHAVE_PUBLICA = 'sb_publishable_PRqgG6AdMLvjoH1umgdPVw_PTEzSpVO'; // chave pública, não é segredo
+  const SDK = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/+esm';
+  let sb: any = null;
+  let usuario: Dic | null = null;
+  const semLogin = raiz.querySelector<HTMLElement>('[data-sem-login]')!;
+  const comLogin = raiz.querySelector<HTMLElement>('[data-com-login]')!;
+  function preencherConta() {
+    if (!usuario) return;
+    const email = campo('email');
+    email.value = usuario.email; email.readOnly = true;
+    const nome = campo('nome');
+    if (!nome.value) nome.value = usuario.user_metadata?.full_name || usuario.user_metadata?.name || '';
+  }
+  async function aplicarSessao(sessao: Dic | null) {
+    usuario = sessao?.user || null;
+    semLogin.hidden = Boolean(usuario);
+    comLogin.hidden = !usuario;
+    raiz.querySelector('[data-conta-email]')!.textContent = usuario?.email || '';
+    const resultadoAberto = ['[data-mapa]', '[data-material]', '[data-resultado-assistida]'].some((q) => !raiz.querySelector<HTMLElement>(q)!.hidden);
+    form.hidden = !usuario || Boolean(chaveInicial) || resultadoAberto;
+    if (usuario) { preencherConta(); raiz.querySelector<HTMLElement>('[data-salvos]')!.hidden = true; carregarMeus(); }
+    else if (!chaveInicial) mostrarSalvos();
+  }
+  async function carregarMeus() {
+    const token = await tokenAtual();
+    if (!token) return;
+    try {
+      const r = await fetch('/api/planejamento-meus', { headers: { Authorization: `Bearer ${token}` } });
+      const d = await r.json();
+      if (!r.ok) return;
+      const quando = (x: string) => new Date(x).toLocaleDateString(idioma);
+      raiz.querySelector('[data-meus-planos]')!.replaceChildren(...(d.planos.length
+        ? d.planos.map((x: Dic) => el('li', {}, el('a', { href: `?plano=${x.chave}`, text: x.disciplina || x.chave }), ' ', el('small', { text: quando(x.criado_em) })))
+        : [el('li', { text: t.nenhumPlano })]));
+      raiz.querySelector<HTMLElement>('[data-meus-pedidos-caixa]')!.hidden = !d.pedidos.length;
+      raiz.querySelector('[data-meus-pedidos]')!.replaceChildren(...d.pedidos.map((x: Dic) => el('li', {}, el('strong', { text: x.protocolo }), ` · ${x.disciplina} · `, el('span', { text: t.statusPedido[x.status] || x.status }), ' ', el('small', { text: quando(x.criado_em) }))));
+    } catch { /* painel indisponível; o fluxo continua */ }
+  }
+  raiz.querySelector('[data-entrar]')!.addEventListener('click', async () => {
+    try {
+      const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: `${location.origin}${location.pathname}${location.search}`, scopes: 'email profile' } });
+      if (error) throw error;
+    } catch { mostrarErro(t.erroLogin); }
+  });
+  raiz.querySelector('[data-sair]')!.addEventListener('click', async () => {
+    try { await sb.auth.signOut(); } catch { /* sessão já encerrada */ }
+    aplicarSessao(null);
+  });
+  (async () => {
+    try {
+      const mod: Dic = await import(/* @vite-ignore */ SDK);
+      sb = mod.createClient(PROJETO, CHAVE_PUBLICA, { auth: { flowType: 'pkce', autoRefreshToken: true, persistSession: true, detectSessionInUrl: true, storageKey: 'planejar:auth:v1' } });
+      const { data } = await sb.auth.getSession();
+      await aplicarSessao(data?.session || null);
+    } catch {
+      mostrarErro(t.erroLogin);
+      aplicarSessao(null);
+    }
+  })();
 
   // ---------- Material interativo ----------
   function mostrarMaterial(aula: Dic, m: Dic) {
@@ -678,7 +761,15 @@ const config = JSON.stringify({ t, idioma });
   .mapa-resumo { color: #d4dfed; }
   .caixa { padding: 18px 22px; border-radius: 16px; background: rgba(36, 82, 223, .16); border: 1px solid rgba(130, 232, 242, .3); }
   .caixa[hidden] { display: none; }
-  .salvos { margin-bottom: 24px; max-width: 900px; }
+  .salvos, .conta { margin-bottom: 24px; max-width: 900px; display: flex; flex-direction: column; gap: 10px; }
+  .conta h2 { font-size: 22px; }
+  .conta p { color: #d4dfed; }
+  .conta .botao { align-self: flex-start; }
+  .conta-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  .meus { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  .meus small { color: var(--nevoa); font-family: var(--mono); font-size: 12px; }
+  .meus a, .conta a { color: var(--ciano); }
+  [data-sem-login][hidden], [data-com-login][hidden], [data-meus-pedidos-caixa][hidden] { display: none; }
   .salvos h2 { font-size: 20px; }
   .salvos ul { list-style: none; padding: 0; display: grid; gap: 8px; }
   .salvos small { color: var(--nevoa); font-family: var(--mono); font-size: 12px; }
