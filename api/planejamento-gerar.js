@@ -6,7 +6,7 @@ import {
   IDIOMAS, basesDoContexto, descreverContexto, documentosParaEntrada, gerarJson, ipDe, lerCorpo,
   limitador, limpar, origemPermitida, resposta, supabase, validarContexto, validarDocumentos, validarPessoa,
 } from './_planejamento.js';
-import { provedorIA } from './_ia.js';
+import { provedorPlanejamento } from './_ia.js';
 
 const permitida = limitador(10 * 60_000, 10);
 export const LIMITE_DIARIO = 12;
@@ -53,6 +53,7 @@ function instrucoesPlano(idioma) {
 A partir do plano de ensino, do calendário e dos horários de aula, monte o cronograma aula a aula do período e confira o alinhamento do plano às diretrizes do contexto.
 Leia todos os documentos antes de responder. O plano de ensino (também chamado de DCC, plano de curso ou planejamento anual) define ementa, objetivos, conteúdos, avaliações e bibliografia. O calendário define o período letivo, feriados e recessos. O PPP, quando enviado na educação básica, traz a proposta pedagógica da escola.
 Cronograma: o plano de aula de cada encontro, na ordem. Use as datas reais quando o calendário e os horários permitirem; desconte feriados e recessos. Se não for possível determinar a data, deixe "data" vazio e explique em "avisos". Marque avaliações e revisões previstas no plano com o tipo correspondente. Limite: 40 encontros.
+Seja conciso: cada encontro em poucas linhas, para o plano do semestre caber na resposta.
 Para cada encontro:
 - "unidade": a unidade do plano de ensino a que pertence.
 - "objetivos": 1 a 3 objetivos de aprendizagem, com verbos observáveis.
@@ -128,8 +129,7 @@ export default async function handler(req, res) {
   if (!String(req.headers['content-type'] || '').toLowerCase().includes('application/json')) {
     return resposta(res, 415, { erro: 'unsupported_media_type' });
   }
-  const ia = provedorIA(req);
-  if (!ia) return resposta(res, 503, { erro: 'ai_not_configured' });
+  if (!provedorPlanejamento(req, 'plano')) return resposta(res, 503, { erro: 'ai_not_configured' });
   if (!permitida(ipDe(req))) return resposta(res, 429, { erro: 'too_many_requests' });
 
   const corpo = lerCorpo(req);
@@ -156,7 +156,7 @@ export default async function handler(req, res) {
       { type: 'input_text', text: `${cabecalho}\nHorários das aulas informados pelo professor: ${horarios}\nObservações: ${limpar(corpo.observacoes, 1500) || 'nenhuma'}` },
       ...(await documentosParaEntrada(documentos)),
     ];
-    const plano = await gerarJson({ ia, instrucoes: instrucoesPlano(idioma), partes, nome: 'plano', esquema: ESQUEMA_PLANO, maxTokens: 32_000, tempoMs: 280_000 });
+    const plano = await gerarJson({ ia: provedorPlanejamento(req, 'plano'), instrucoes: instrucoesPlano(idioma), partes, nome: 'plano', esquema: ESQUEMA_PLANO, maxTokens: 24_000, tempoMs: 285_000 });
     await registrar(banco, { ...registroBase, sucesso: Boolean(plano), resultado: plano, documentos: documentos.map(({ tipo, nome, mime, bytes }) => ({ tipo, nome, mime, bytes })) });
     if (!plano) return resposta(res, 502, { erro: 'generation_failed' });
     return resposta(res, 200, { plano });
@@ -170,7 +170,7 @@ export default async function handler(req, res) {
     type: 'input_text',
     text: `${cabecalho}\nDisciplina: ${disciplina}\nResumo do plano de ensino: ${resumo}\n\nAula ${aula.numero}${aula.data ? ` (${aula.data})` : ''}: ${aula.tema}\nObjetivos: ${aula.objetivos.join('; ') || 'não informados'}\nCompetências: ${aula.competencias.join('; ') || 'não informadas'}\nDuração do encontro: ${aula.duracao_min} minutos\nPlano da aula (momentos):\n${aula.momentos.map((m) => `- ${m.nome} (${m.minutos} min): ${m.descricao} Recurso sugerido: ${m.recurso}`).join('\n') || '- não informado'}`,
   }];
-  const material = await gerarJson({ ia, instrucoes: instrucoesAula(idioma), partes, nome: 'material_aula', esquema: ESQUEMA_AULA, maxTokens: 10_000 });
+  const material = await gerarJson({ ia: provedorPlanejamento(req, 'aula'), instrucoes: instrucoesAula(idioma), partes, nome: 'material_aula', esquema: ESQUEMA_AULA, maxTokens: 12_000, tempoMs: 200_000 });
   await registrar(banco, { ...registroBase, sucesso: Boolean(material), resultado: material ? { aula, material } : { aula } });
   if (!material) return resposta(res, 502, { erro: 'generation_failed' });
   return resposta(res, 200, { material });

@@ -10,6 +10,9 @@ beforeEach(() => {
   delete process.env.OPENAI_API_KEY;
   delete process.env.AI_GATEWAY_API_KEY;
   delete process.env.VERCEL_OIDC_TOKEN;
+  delete process.env.ANTHROPIC_API_KEY;
+  delete process.env.CLAUDE_MODELO_PLANO;
+  delete process.env.CLAUDE_MODELO_RECURSOS;
   delete process.env.SUPABASE_URL;
   delete process.env.SUPABASE_SECRET_KEY;
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
@@ -138,4 +141,39 @@ test('na Vercel, sem chave própria, a geração usa a identidade OIDC do projet
   assert.equal(enviado.url, 'https://ai-gateway.vercel.sh/v1/responses');
   assert.equal(enviado.opcoes.headers.Authorization, 'Bearer oidc-do-projeto');
   assert.equal(enviado.corpo.model, 'openai/gpt-6-luna');
+});
+
+test('com ANTHROPIC_API_KEY o plano usa o Claude Opus, com PDF como documento e saída por ferramenta', async () => {
+  process.env.ANTHROPIC_API_KEY = 'sk-ant-teste';
+  process.env.OPENAI_API_KEY = 'nao-usar';
+  const plano = { disciplina: 'Fundamentos de Computação na Nuvem' };
+  let enviado;
+  global.fetch = async (url, opcoes) => {
+    enviado = { url, opcoes, corpo: JSON.parse(opcoes.body) };
+    return new Response(JSON.stringify({ stop_reason: 'tool_use', content: [{ type: 'tool_use', name: 'plano', input: plano }] }), { status: 200 });
+  };
+  const s = simular({ ...base, etapa: 'plano' });
+  await gerar(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  assert.deepEqual(s.dados.plano, plano);
+  assert.equal(enviado.url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(enviado.opcoes.headers['x-api-key'], 'sk-ant-teste');
+  assert.equal(enviado.corpo.model, 'claude-opus-5-5');
+  assert.deepEqual(enviado.corpo.tool_choice, { type: 'tool', name: 'plano' });
+  const conteudo = enviado.corpo.messages[0].content;
+  assert.ok(conteudo.some((c) => c.type === 'document' && c.source.media_type === 'application/pdf' && c.source.data === pdf));
+  assert.ok(conteudo.some((c) => c.type === 'text' && c.text.includes('Início 02/02')));
+});
+
+test('com ANTHROPIC_API_KEY os recursos da aula usam o Claude Sonnet e resposta cortada vira falha controlada', async () => {
+  process.env.ANTHROPIC_API_KEY = 'sk-ant-teste';
+  let modelo;
+  global.fetch = async (url, opcoes) => {
+    modelo = JSON.parse(opcoes.body).model;
+    return new Response(JSON.stringify({ stop_reason: 'max_tokens', content: [{ type: 'tool_use', name: 'material_aula', input: {} }] }), { status: 200 });
+  };
+  const s = simular({ ...base, etapa: 'aula', documentos: undefined, aula: { numero: 1, tema: 'Nuvem', objetivos: [], duracao_min: 100 }, disciplina: 'x', resumoPlano: 'r' });
+  await gerar(s.req, s.res);
+  assert.equal(modelo, 'claude-sonnet-5-5');
+  assert.equal(s.res.statusCode, 502);
 });

@@ -180,7 +180,55 @@ export async function documentosParaEntrada(documentos) {
 }
 
 /** Chama o modelo com saída em JSON validada por esquema. */
+/** Converte as partes no formato de entrada da API de mensagens da Anthropic. */
+export function partesParaClaude(partes) {
+  return partes.map((p) => {
+    if (p.type === 'input_text') return { type: 'text', text: p.text };
+    const url = p.type === 'input_file' ? p.file_data : p.image_url;
+    const [, mime, dados] = String(url).match(/^data:([^;]+);base64,(.*)$/) || [];
+    if (p.type === 'input_file') return { type: 'document', source: { type: 'base64', media_type: mime || 'application/pdf', data: dados || '' } };
+    return { type: 'image', source: { type: 'base64', media_type: mime || 'image/png', data: dados || '' } };
+  });
+}
+
+/** Chamada ao Claude com saída estruturada por uso obrigatório de ferramenta com o esquema JSON. */
+async function gerarJsonClaude({ ia, instrucoes, partes, nome, esquema, maxTokens, sinal }) {
+  const retorno = await fetch(ia.url, {
+    method: 'POST',
+    signal: sinal,
+    headers: { 'x-api-key': ia.chave, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: ia.modelo,
+      max_tokens: maxTokens,
+      system: instrucoes,
+      messages: [{ role: 'user', content: partesParaClaude(partes) }],
+      tools: [{ name: nome, description: 'Registra a resposta completa no formato exigido.', input_schema: esquema }],
+      tool_choice: { type: 'tool', name: nome },
+    }),
+  });
+  if (!retorno.ok) {
+    console.error('O provedor de IA recusou a geração:', ia.origem, ia.modelo, retorno.status, (await retorno.text()).slice(0, 300));
+    return null;
+  }
+  const dados = await retorno.json();
+  if (dados.stop_reason === 'max_tokens') console.error('Resposta do Claude cortada pelo limite de tokens:', ia.modelo, maxTokens);
+  const bloco = (dados.content || []).find((c) => c.type === 'tool_use' && c.name === nome);
+  return dados.stop_reason === 'max_tokens' || !bloco ? null : bloco.input;
+}
+
 export async function gerarJson({ ia, instrucoes, partes, nome, esquema, maxTokens, esforco = 'low', tempoMs = 110_000 }) {
+  if (ia?.origem === 'anthropic') {
+    const controle = new AbortController();
+    const prazo = setTimeout(() => controle.abort(), tempoMs);
+    try {
+      return await gerarJsonClaude({ ia, instrucoes, partes, nome, esquema, maxTokens, sinal: controle.signal });
+    } catch (erro) {
+      console.error('Falha na geração:', ia.modelo, erro?.name || erro);
+      return null;
+    } finally {
+      clearTimeout(prazo);
+    }
+  }
   const controlador = new AbortController();
   const tempo = setTimeout(() => controlador.abort(), tempoMs);
   if (!ia) return null;
