@@ -1,6 +1,6 @@
 ---
 // Página da imersão "Inteligência Artificial na Prática Docente" (menu: IA para Professores).
-// Apresenta o projeto no visual do portal e recebe a inscrição na própria página (api/inscricoes.js).
+// Ordem: abertura, o que acontece em cada aula, inscrição (api/inscricoes.js), quem conduz e dúvidas.
 import Base from '../layouts/Base.astro';
 import { endereco, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
@@ -9,248 +9,172 @@ import FormInscricao from './FormInscricao.astro';
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 
+const datas = ['2027-02-23', '2027-02-24', '2027-02-25'];
 const t = tr(idioma, {
   pt: {
-    urgencia: { rotulo: 'Inscrições abertas', titulo: 'Fevereiro é logo ali.', texto: 'Garanta sua vaga agora e comece 2027 com a IA trabalhando a seu favor desde o primeiro dia de aula.', botao: 'Garantir minha vaga', dias: 'Faltam {n} dias para o primeiro encontro', umDia: 'Falta 1 dia para o primeiro encontro', hoje: 'O primeiro encontro é hoje, às 20h' },
-    titulo: 'IA para Professores · Imersão Inteligência Artificial na Prática Docente · Sanval Ebert',
-    descricao: 'Imersão online e gratuita para professores: três mentorias ao vivo em 23, 24 e 25 de fevereiro de 2027, das 20h às 21h (horário de Brasília), para compreender, experimentar e aplicar IA na prática docente.',
-    rotulo: 'Imersão online e gratuita para professores',
-    chamada: ['Nunca foi tão interessante', 'ensinar com Inteligência Artificial.'],
-    resumo: 'Em três noites, você vai compreender, experimentar e aplicar a IA na sua prática docente. E começar 2027 como protagonista dessa transformação.',
-    quando: '23, 24 e 25 de fevereiro de 2027',
-    horario: 'Das 20h às 21h (horário de Brasília) · ao vivo e online',
-    inscrever: 'Garantir minha vaga gratuita',
-    programacao: 'Ver a programação',
-    agenda: 'Adicionar à agenda',
-    numeros: [['3', 'mentorias ao vivo'], ['100%', 'online e gratuita'], ['1', 'proposta pedagógica autoral']],
+    titulo: 'Imersão Inteligência Artificial na Prática Docente · Sanval Ebert',
+    descricao: 'Três aulas online e gratuitas para professores, em 23, 24 e 25 de fevereiro de 2027, das 20h às 21h (horário de Brasília).',
+    voltar: 'Painel de serviços',
+    tipo: 'Imersão online e gratuita para professores',
+    chamada: ['Inteligência Artificial', 'na prática docente'],
+    resumo: 'Três aulas ao vivo para usar a IA no planejamento, nas atividades e na avaliação. A IA não substitui o professor: devolve tempo e abre espaço para criar.',
+    quando: '23, 24 e 25 de fevereiro de 2027', horario: 'Das 20h às 21h, horário de Brasília',
+    inscrever: 'Fazer minha inscrição', verAulas: 'Ver as três aulas',
+    contagem: { dias: 'Faltam {n} dias para a primeira aula', umDia: 'Falta 1 dia para a primeira aula', hoje: 'A primeira aula é hoje, às 20h' },
     fotoAlt: 'Sanval Ebert explica um conteúdo em sala de aula',
-    porqueRotulo: 'Por que agora',
-    citacao: 'Ensinar com o suporte da Inteligência Artificial tem transformado a atividade docente em algo ainda mais prazeroso. Os resultados acontecem de forma dinâmica e inteligente, e o professor ganha espaço para criar e inovar, porque muitas tarefas mecânicas podem ser automatizadas.',
-    convite: 'Quero provocar professores de todo o Brasil a viver essa experiência.',
-    protagonismoRotulo: 'Em 2027, mais protagonismo',
-    protagonismoTitulo: 'A IA cuida do mecânico. Você fica com o que só um professor sabe fazer.',
-    protagonismoTexto: 'A imersão conecta a IA aos desafios reais da sala de aula, com experimentação, critério e autoria.',
-    frentes: [
-      ['Planejar', 'Aulas e sequências didáticas com objetivos claros, em menos tempo.'],
-      ['Produzir', 'Materiais, atividades e experiências alinhados à aprendizagem.'],
-      ['Avaliar', 'Questões, rubricas e critérios de avaliação consistentes.'],
-      ['Dar devolutivas', 'Correções e feedback ágeis, sem perder o olhar do professor.'],
-      ['Criar agentes', 'Assistentes de IA que apoiam você e seus estudantes.'],
-      ['Agir com ética', 'Autoria, privacidade e pensamento crítico no centro das escolhas.'],
+    programaTitulo: 'O que acontece em cada aula',
+    programaTexto: 'Cada aula parte de uma tarefa do professor. A IA produz uma primeira versão, e você revisa.',
+    aula: 'Aula', mes: 'fevereiro, 20h', tarefa: 'A tarefa', ia: 'O que a IA faz', revisa: 'O que você revisa', termina: 'Você termina com',
+    aulas: [
+      { semana: 'Terça', titulo: 'IA na educação: fundamentos e possibilidades', tarefa: 'Criar uma atividade para um conteúdo que você já ensina.', ia: 'Sugere formatos e um primeiro rascunho da atividade.', revisa: 'Conceitos, fontes, adequação à turma e privacidade.', sai: 'o esboço de uma atividade' },
+      { semana: 'Quarta', titulo: 'Oficina: planejar, criar e avaliar com IA', tarefa: 'Planejar uma aula, com material e avaliação.', ia: 'Monta a sequência da aula, as questões e a rubrica.', revisa: 'Objetivos, nível das questões e critérios de correção.', sai: 'um plano com atividade e critérios' },
+      { semana: 'Quinta', titulo: 'Da ideia à aplicação: agentes e autoria docente', tarefa: 'Preparar um assistente de IA para apoiar a sua disciplina.', ia: 'Responde a partir das orientações e dos materiais que você define.', revisa: 'As respostas, os limites de uso e a autoria.', sai: 'uma proposta para usar nas suas aulas' },
     ],
-    jornadaRotulo: 'Programação',
-    jornadaTitulo: 'Três noites. Uma nova forma de ensinar.',
-    encontros: [
-      { etapa: 'Compreender', dia: 'Terça, 23/02', data: '2027-02-23', titulo: 'IA na educação: fundamentos e possibilidades', texto: 'Usos concretos, limites e cuidados éticos. Você esboça uma atividade pedagógica com IA.' },
-      { etapa: 'Experimentar', dia: 'Quarta, 24/02', data: '2027-02-24', titulo: 'Oficina: planejar, criar e avaliar com IA', texto: 'Materiais, atividades e critérios de avaliação pensados para a sua realidade.' },
-      { etapa: 'Aplicar', dia: 'Quinta, 25/02', data: '2027-02-25', titulo: 'Da ideia à aplicação: agentes e autoria docente', texto: 'Você experimenta agentes de IA e finaliza uma proposta para usar nas suas aulas.' },
+    agenda: 'Adicionar as três aulas à agenda',
+    finalTitulo: 'Faça sua inscrição', finalTexto: 'A imersão é aberta a professores de todo o Brasil.',
+    passos: ['Preencha o formulário.', 'Entre no grupo de WhatsApp pelo convite que aparece na tela.', 'Receba no grupo o link das aulas.'],
+    conduzTitulo: 'Quem conduz: Sanval Ebert',
+    conduzTexto: ['Professor da Universidade SENAI CIMATEC e doutor em Difusão do Conhecimento. Coordena os cursos de Engenharia de Computação e de Ciência de Dados e Inteligência Artificial.', 'Contemplado no Prêmio Innpulse Bahia 2026, na categoria Educação.'],
+    conduzElo: 'Ver a trajetória', conduzFotoAlt: 'Sanval Ebert fala ao microfone no palco de um evento do SENAI CIMATEC',
+    duvidasTitulo: 'Dúvidas',
+    duvidas: [
+      ['Preciso ter experiência com IA?', 'Não. No formulário você informa sua experiência, e “Nenhuma” é uma das opções.'],
+      ['Onde recebo o link das aulas?', 'No grupo de WhatsApp da imersão. O convite aparece na tela assim que você confirma a inscrição.'],
+      ['Meu telefone fica visível no grupo?', 'Sim. No WhatsApp, os participantes de um grupo podem ver o número uns dos outros.'],
+      ['Tem algum custo?', 'Não. As três aulas são gratuitas.'],
     ],
-    resultado: 'Ao final, você terá uma proposta de atividade ou recurso pedagógico com IA, pronta para a sua sala de aula.',
-    conduzRotulo: 'Quem conduz',
-    conduzTexto: 'Professor, pesquisador e doutor em Difusão do Conhecimento, coordeno os cursos de Engenharia de Computação e de Ciência de Dados e Inteligência Artificial na Universidade SENAI CIMATEC. Durante a transformação digital da pandemia, trabalhei com professores de diferentes regiões do Brasil, e é ao lado deles que gosto de construir.',
-    conduzElo: 'Conheça minha trajetória',
-    conduzFotoAlt: 'Sanval Ebert fala ao microfone no palco de um evento do SENAI CIMATEC',
-    finalTitulo: ['Vamos viver essa', 'experiência juntos?'],
-    finalTexto: 'A inscrição é gratuita e aberta a professores de todo o Brasil. Inscreva-se aqui mesmo: logo depois do cadastro, você recebe o link do grupo da imersão.',
-    incluso: ['Participação gratuita', 'Três mentorias de 1h, ao vivo, às 20h', 'Atividades práticas e produção pedagógica', 'Link do grupo logo após a inscrição'],
   },
   en: {
-    urgencia: { rotulo: 'Registration open', titulo: 'February is just around the corner.', texto: 'Save your spot now and start 2027 with AI working for you from the very first class.', botao: 'Save my spot', dias: '{n} days until the first session', umDia: '1 day until the first session', hoje: 'The first session is today at 8 pm (Brasília)' },
-    titulo: 'AI for Teachers · Artificial Intelligence in Teaching Practice immersion · Sanval Ebert',
-    descricao: 'A free online immersion for teachers: three live mentoring sessions on 23, 24 and 25 February 2027, 8 to 9 pm Brasília time, to understand, try out and apply AI in teaching. Sessions are in Portuguese.',
-    rotulo: 'Free online immersion for teachers · in Portuguese',
-    chamada: ['Teaching with Artificial Intelligence', 'has never been this exciting.'],
-    resumo: 'Over three evenings, you will understand, try out and apply AI in your teaching, and start 2027 leading this transformation.',
-    quando: '23, 24 and 25 February 2027',
-    horario: '8 to 9 pm, Brasília time (UTC−3) · live and online',
-    inscrever: 'Save my free spot',
-    programacao: 'See the programme',
-    agenda: 'Add to calendar',
-    numeros: [['3', 'live mentoring sessions'], ['100%', 'online and free'], ['1', 'teaching plan of your own']],
+    titulo: 'Artificial Intelligence in Teaching Practice immersion · Sanval Ebert',
+    descricao: 'Three free online classes for teachers, in Portuguese, on 23, 24 and 25 February 2027, 8 to 9 pm Brasília time.',
+    voltar: 'Services panel',
+    tipo: 'Free online immersion for teachers, in Portuguese',
+    chamada: ['Artificial Intelligence', 'in teaching practice'],
+    resumo: 'Three live classes on using AI for planning, activities and assessment. AI does not replace teachers: it gives time back and makes room to create.',
+    quando: '23, 24 and 25 February 2027', horario: '8 to 9 pm, Brasília time (UTC−3)',
+    inscrever: 'Register now', verAulas: 'See the three classes',
+    contagem: { dias: '{n} days until the first class', umDia: '1 day until the first class', hoje: 'The first class is today at 8 pm (Brasília)' },
     fotoAlt: 'Sanval Ebert explaining a topic in a classroom',
-    porqueRotulo: 'Why now',
-    citacao: 'Teaching with the support of Artificial Intelligence has made the work of teachers even more enjoyable. Results come quickly and intelligently, and teachers gain room to create and innovate, because many mechanical tasks can be automated.',
-    convite: 'I want to challenge teachers across Brazil to experience this for themselves.',
-    protagonismoRotulo: 'In 2027, a bigger role for teachers',
-    protagonismoTitulo: 'AI takes care of the mechanical work. You keep what only a teacher can do.',
-    protagonismoTexto: 'The immersion connects AI to real classroom challenges, with experimentation, judgement and authorship.',
-    frentes: [
-      ['Plan', 'Lessons and learning sequences with clear goals, in less time.'],
-      ['Create', 'Materials, activities and experiences aligned with learning.'],
-      ['Assess', 'Questions, rubrics and consistent assessment criteria.'],
-      ['Give feedback', 'Fast corrections and feedback without losing the teacher’s eye.'],
-      ['Build agents', 'AI assistants that support you and your students.'],
-      ['Act ethically', 'Authorship, privacy and critical thinking at the centre of every choice.'],
+    programaTitulo: 'What happens in each class',
+    programaTexto: 'Each class starts from a teacher’s task. AI produces a first version, and you review it.',
+    aula: 'Class', mes: 'February, 8 pm', tarefa: 'The task', ia: 'What AI does', revisa: 'What you review', termina: 'You finish with',
+    aulas: [
+      { semana: 'Tuesday', titulo: 'AI in education: foundations and possibilities', tarefa: 'Create an activity for a topic you already teach.', ia: 'Suggests formats and a first draft of the activity.', revisa: 'Concepts, sources, fit for your class and privacy.', sai: 'an activity outline' },
+      { semana: 'Wednesday', titulo: 'Workshop: plan, create and assess with AI', tarefa: 'Plan a lesson, with material and assessment.', ia: 'Builds the lesson sequence, the questions and the rubric.', revisa: 'Goals, question level and marking criteria.', sai: 'a plan with an activity and criteria' },
+      { semana: 'Thursday', titulo: 'From idea to practice: agents and teacher authorship', tarefa: 'Prepare an AI assistant to support your subject.', ia: 'Answers from the guidance and materials you define.', revisa: 'The answers, the limits of use and authorship.', sai: 'a proposal to use in your classes' },
     ],
-    jornadaRotulo: 'Programme',
-    jornadaTitulo: 'Three evenings. A new way to teach.',
-    encontros: [
-      { etapa: 'Understand', dia: 'Tuesday, 23 Feb', data: '2027-02-23', titulo: 'AI in education: foundations and possibilities', texto: 'Concrete uses, limits and ethical care. You sketch a teaching activity with AI.' },
-      { etapa: 'Try out', dia: 'Wednesday, 24 Feb', data: '2027-02-24', titulo: 'Workshop: plan, create and assess with AI', texto: 'Materials, activities and assessment criteria designed for your reality.' },
-      { etapa: 'Apply', dia: 'Thursday, 25 Feb', data: '2027-02-25', titulo: 'From idea to practice: agents and teacher authorship', texto: 'You try out AI agents and finish a plan to use in your classes.' },
+    agenda: 'Add the three classes to your calendar',
+    finalTitulo: 'Register', finalTexto: 'The immersion is open to teachers across Brazil.',
+    passos: ['Fill in the form.', 'Join the WhatsApp group through the invitation shown on screen.', 'Get the class links in the group.'],
+    conduzTitulo: 'Who leads it: Sanval Ebert',
+    conduzTexto: ['Professor at SENAI CIMATEC University, with a PhD in Knowledge Diffusion. Coordinates the Computer Engineering and the Data Science and Artificial Intelligence degree programmes.', 'Recognised in the Innpulse Bahia 2026 Award, Education category.'],
+    conduzElo: 'See the career path', conduzFotoAlt: 'Sanval Ebert speaking into a microphone on stage at a SENAI CIMATEC event',
+    duvidasTitulo: 'Questions',
+    duvidas: [
+      ['Do I need experience with AI?', 'No. The form asks about your experience, and “None” is one of the options.'],
+      ['Where do I get the class links?', 'In the immersion’s WhatsApp group. The invitation appears on screen as soon as you confirm your registration.'],
+      ['Is my phone number visible in the group?', 'Yes. On WhatsApp, members of a group can see each other’s numbers.'],
+      ['Is there a cost?', 'No. The three classes are free.'],
     ],
-    resultado: 'By the end, you will have an AI-supported activity or teaching resource ready for your classroom.',
-    conduzRotulo: 'Who leads it',
-    conduzTexto: 'I am a professor, researcher and PhD in Knowledge Diffusion, and I coordinate the Computer Engineering and Data Science and Artificial Intelligence degree programmes at SENAI CIMATEC University. During the digital shift of the pandemic, I worked with teachers from different regions of Brazil, and building with them is what I enjoy most.',
-    conduzElo: 'See my path',
-    conduzFotoAlt: 'Sanval Ebert speaking into a microphone on stage at a SENAI CIMATEC event',
-    finalTitulo: ['Ready to take this', 'journey together?'],
-    finalTexto: 'Free registration, open to teachers across Brazil. Sign up right here: as soon as you register, you get the link to the immersion group.',
-    incluso: ['Free participation', 'Three live 1-hour sessions at 8 pm (Brasília)', 'Hands-on activities and lesson design', 'Group link right after you register'],
   },
   es: {
-    urgencia: { rotulo: 'Inscripciones abiertas', titulo: 'Febrero está a la vuelta de la esquina.', texto: 'Asegure su lugar ahora y empiece 2027 con la IA trabajando a su favor desde el primer día de clases.', botao: 'Asegurar mi lugar', dias: 'Faltan {n} días para el primer encuentro', umDia: 'Falta 1 día para el primer encuentro', hoje: 'El primer encuentro es hoy, a las 20 h (Brasilia)' },
-    titulo: 'IA para Docentes · Inmersión Inteligencia Artificial en la Práctica Docente · Sanval Ebert',
-    descricao: 'Inmersión en línea y gratuita para docentes: tres mentorías en vivo el 23, 24 y 25 de febrero de 2027, de 20 a 21 h (hora de Brasilia), para comprender, experimentar y aplicar la IA en la práctica docente. Los encuentros son en portugués.',
-    rotulo: 'Inmersión en línea y gratuita para docentes · en portugués',
-    chamada: ['Nunca fue tan interesante', 'enseñar con Inteligencia Artificial.'],
-    resumo: 'En tres noches, usted va a comprender, experimentar y aplicar la IA en su práctica docente. Y a empezar 2027 como protagonista de esta transformación.',
-    quando: '23, 24 y 25 de febrero de 2027',
-    horario: 'De 20 a 21 h, hora de Brasilia (UTC−3) · en vivo y en línea',
-    inscrever: 'Asegurar mi lugar gratis',
-    programacao: 'Ver el programa',
-    agenda: 'Añadir a la agenda',
-    numeros: [['3', 'mentorías en vivo'], ['100%', 'en línea y gratuita'], ['1', 'propuesta pedagógica suya']],
+    titulo: 'Inmersión Inteligencia Artificial en la Práctica Docente · Sanval Ebert',
+    descricao: 'Tres clases en línea y gratuitas para docentes, en portugués, el 23, 24 y 25 de febrero de 2027, de 20 a 21 h (hora de Brasilia).',
+    voltar: 'Panel de servicios',
+    tipo: 'Inmersión en línea y gratuita para docentes, en portugués',
+    chamada: ['Inteligencia Artificial', 'en la práctica docente'],
+    resumo: 'Tres clases en vivo para usar la IA en la planificación, las actividades y la evaluación. La IA no sustituye al docente: devuelve tiempo y abre espacio para crear.',
+    quando: '23, 24 y 25 de febrero de 2027', horario: 'De 20 a 21 h, hora de Brasilia (UTC−3)',
+    inscrever: 'Inscribirme', verAulas: 'Ver las tres clases',
+    contagem: { dias: 'Faltan {n} días para la primera clase', umDia: 'Falta 1 día para la primera clase', hoje: 'La primera clase es hoy, a las 20 h (Brasilia)' },
     fotoAlt: 'Sanval Ebert explica un contenido en el aula',
-    porqueRotulo: 'Por qué ahora',
-    citacao: 'Enseñar con el apoyo de la Inteligencia Artificial ha transformado la actividad docente en algo aún más placentero. Los resultados llegan de forma dinámica e inteligente, y el docente gana espacio para crear e innovar, porque muchas tareas mecánicas se pueden automatizar.',
-    convite: 'Quiero invitar a docentes de todo Brasil a vivir esta experiencia.',
-    protagonismoRotulo: 'En 2027, más protagonismo',
-    protagonismoTitulo: 'La IA se ocupa de lo mecánico. Usted se queda con lo que solo un docente sabe hacer.',
-    protagonismoTexto: 'La inmersión conecta la IA con los desafíos reales del aula, con experimentación, criterio y autoría.',
-    frentes: [
-      ['Planificar', 'Clases y secuencias didácticas con objetivos claros, en menos tiempo.'],
-      ['Producir', 'Materiales, actividades y experiencias alineados con el aprendizaje.'],
-      ['Evaluar', 'Preguntas, rúbricas y criterios de evaluación consistentes.'],
-      ['Retroalimentar', 'Correcciones y retroalimentación ágiles, sin perder la mirada docente.'],
-      ['Crear agentes', 'Asistentes de IA que lo apoyan a usted y a sus estudiantes.'],
-      ['Actuar con ética', 'Autoría, privacidad y pensamiento crítico en el centro de las decisiones.'],
+    programaTitulo: 'Qué ocurre en cada clase',
+    programaTexto: 'Cada clase parte de una tarea del docente. La IA produce una primera versión y usted la revisa.',
+    aula: 'Clase', mes: 'febrero, 20 h', tarefa: 'La tarea', ia: 'Qué hace la IA', revisa: 'Qué revisa usted', termina: 'Usted termina con',
+    aulas: [
+      { semana: 'Martes', titulo: 'IA en la educación: fundamentos y posibilidades', tarefa: 'Crear una actividad para un contenido que usted ya enseña.', ia: 'Sugiere formatos y un primer borrador de la actividad.', revisa: 'Conceptos, fuentes, adecuación al grupo y privacidad.', sai: 'el esbozo de una actividad' },
+      { semana: 'Miércoles', titulo: 'Taller: planificar, crear y evaluar con IA', tarefa: 'Planificar una clase, con material y evaluación.', ia: 'Arma la secuencia de la clase, las preguntas y la rúbrica.', revisa: 'Objetivos, nivel de las preguntas y criterios de corrección.', sai: 'un plan con actividad y criterios' },
+      { semana: 'Jueves', titulo: 'De la idea a la aplicación: agentes y autoría docente', tarefa: 'Preparar un asistente de IA para apoyar su asignatura.', ia: 'Responde a partir de las orientaciones y los materiales que usted define.', revisa: 'Las respuestas, los límites de uso y la autoría.', sai: 'una propuesta para usar en sus clases' },
     ],
-    jornadaRotulo: 'Programa',
-    jornadaTitulo: 'Tres noches. Una nueva forma de enseñar.',
-    encontros: [
-      { etapa: 'Comprender', dia: 'Martes, 23/02', data: '2027-02-23', titulo: 'IA en la educación: fundamentos y posibilidades', texto: 'Usos concretos, límites y cuidados éticos. Usted esboza una actividad pedagógica con IA.' },
-      { etapa: 'Experimentar', dia: 'Miércoles, 24/02', data: '2027-02-24', titulo: 'Taller: planificar, crear y evaluar con IA', texto: 'Materiales, actividades y criterios de evaluación pensados para su realidad.' },
-      { etapa: 'Aplicar', dia: 'Jueves, 25/02', data: '2027-02-25', titulo: 'De la idea a la aplicación: agentes y autoría docente', texto: 'Usted experimenta agentes de IA y termina una propuesta para usar en sus clases.' },
+    agenda: 'Añadir las tres clases a la agenda',
+    finalTitulo: 'Inscríbase', finalTexto: 'La inmersión está abierta a docentes de todo Brasil.',
+    passos: ['Complete el formulario.', 'Entre al grupo de WhatsApp con la invitación que aparece en pantalla.', 'Reciba en el grupo el enlace de las clases.'],
+    conduzTitulo: 'Quién la conduce: Sanval Ebert',
+    conduzTexto: ['Profesor de la Universidad SENAI CIMATEC y doctor en Difusión del Conocimiento. Coordina las carreras de Ingeniería de Computación y de Ciencia de Datos e Inteligencia Artificial.', 'Reconocido en el Premio Innpulse Bahia 2026, en la categoría Educación.'],
+    conduzElo: 'Ver la trayectoria', conduzFotoAlt: 'Sanval Ebert habla al micrófono en el escenario de un evento del SENAI CIMATEC',
+    duvidasTitulo: 'Preguntas',
+    duvidas: [
+      ['¿Necesito experiencia con IA?', 'No. En el formulario usted informa su experiencia, y «Ninguna» es una de las opciones.'],
+      ['¿Dónde recibo el enlace de las clases?', 'En el grupo de WhatsApp de la inmersión. La invitación aparece en pantalla al confirmar la inscripción.'],
+      ['¿Mi teléfono queda visible en el grupo?', 'Sí. En WhatsApp, los participantes de un grupo pueden ver los números de los demás.'],
+      ['¿Tiene algún costo?', 'No. Las tres clases son gratuitas.'],
     ],
-    resultado: 'Al final, usted tendrá una propuesta de actividad o recurso pedagógico con IA, lista para su aula.',
-    conduzRotulo: 'Quién la conduce',
-    conduzTexto: 'Profesor, investigador y doctor en Difusión del Conocimiento, coordino las carreras de Ingeniería de Computación y de Ciencia de Datos e Inteligencia Artificial en la Universidad SENAI CIMATEC. Durante la transformación digital de la pandemia trabajé con docentes de distintas regiones de Brasil, y con ellos es con quienes más disfruto construir.',
-    conduzElo: 'Conozca mi trayectoria',
-    conduzFotoAlt: 'Sanval Ebert habla al micrófono en el escenario de un evento del SENAI CIMATEC',
-    finalTitulo: ['¿Vivimos juntos esta', 'experiencia?'],
-    finalTexto: 'Inscripción gratuita, abierta a docentes de todo Brasil. Inscríbase aquí mismo: apenas se registre, recibirá el enlace al grupo de la inmersión.',
-    incluso: ['Participación gratuita', 'Tres mentorías de 1 h, en vivo, a las 20 h (Brasilia)', 'Actividades prácticas y producción pedagógica', 'Enlace al grupo apenas se inscriba'],
   },
 });
 const agenda = endereco('agenda/imersao-ia-fevereiro-2027.ics');
 ---
 
 <Base idioma={idioma} pagina="imersao" titulo={t.titulo} descricao={t.descricao}>
-  <section class="conteudo secao abre">
-    <div class="coluna texto">
-      <a class="voltar" href={link('professores', idioma)}><span aria-hidden="true">←</span> {tr(idioma, { pt: 'Painel de serviços', en: 'Services panel', es: 'Panel de servicios' })}</a>
-      <p class="rotulo destaque">{t.rotulo}</p>
-      <h1 class="titulo-pagina">{t.chamada[0]} <em>{t.chamada[1]}</em></h1>
-      <p class="abertura">{t.resumo}</p>
+  <section class="conteudo abre">
+    <div class="texto">
+      <a class="voltar" href={link('professores', idioma)}><span aria-hidden="true">←</span> {t.voltar}</a>
+      <p class="tipo">{t.tipo}</p>
+      <h1>{t.chamada[0]} <em>{t.chamada[1]}</em></h1>
+      <p class="resumo">{t.resumo}</p>
       <p class="quando"><strong>{t.quando}</strong><span>{t.horario}</span></p>
-      <p class="contagem" data-contagem data-dias={t.urgencia.dias} data-um-dia={t.urgencia.umDia} data-hoje={t.urgencia.hoje} hidden><span class="ponto" aria-hidden="true"></span><span data-contagem-texto></span></p>
-      <div class="linha">
-        <a class="botao" href="#inscricao">{t.inscrever} <span aria-hidden="true">↓</span></a>
-        <a class="italico" href="#programacao">{t.programacao}</a>
-        <a class="italico" href={agenda} download>{t.agenda}</a>
-      </div>
-      <dl class="numeros">
-        {t.numeros.map(([valor, texto]) => <div><dt>{valor}</dt><dd>{texto}</dd></div>)}
-      </dl>
+      <div class="acoes"><a class="botao" href="#inscricao">{t.inscrever}</a><a class="italico" href="#programacao">{t.verAulas}</a></div>
+      <p class="contagem" data-contagem data-dias={t.contagem.dias} data-um-dia={t.contagem.umDia} data-hoje={t.contagem.hoje} hidden><span data-contagem-texto></span></p>
     </div>
-    <figure class="foto-abertura">
-      <img src={endereco('images/sala-de-aula.jpg')} width="760" height="950" alt={t.fotoAlt} fetchpriority="high" />
-    </figure>
+    <figure><img src={endereco('images/sala-de-aula.jpg')} width="760" height="950" alt={t.fotoAlt} fetchpriority="high" /></figure>
   </section>
 
-  <section class="conteudo secao manifesto" aria-labelledby="porque">
-    <p id="porque" class="rotulo destaque">{t.porqueRotulo}</p>
-    <blockquote>
-      <p>“{t.citacao}”</p>
-      <footer><cite>Sanval Ebert</cite></footer>
-    </blockquote>
-    <p class="convite">{t.convite}</p>
-  </section>
-
-  <section class="conteudo secao" aria-labelledby="protagonismo">
-    <div class="cabeca-secao">
-      <p class="rotulo destaque">{t.protagonismoRotulo}</p>
-      <h2 id="protagonismo">{t.protagonismoTitulo}</h2>
-      <p class="apoio-texto">{t.protagonismoTexto}</p>
-    </div>
-    <ol class="frentes">
-      {t.frentes.map(([nome, texto], n) => (
-        <li><span class="frente-numero" aria-hidden="true">{String(n + 1).padStart(2, '0')}</span><h3>{nome}</h3><p>{texto}</p></li>
-      ))}
-    </ol>
-  </section>
-
-  <section id="programacao" class="conteudo secao" aria-labelledby="jornada">
-    <div class="cabeca-secao">
-      <p class="rotulo destaque">{t.jornadaRotulo}</p>
-      <h2 id="jornada">{t.jornadaTitulo}</h2>
-      <p class="apoio-texto">{t.quando} · {t.horario}</p>
-    </div>
-    <ol class="encontros">
-      {t.encontros.map((e, n) => (
+  <section id="programacao" class="conteudo programa" aria-labelledby="prog">
+    <div class="cabeca"><h2 id="prog">{t.programaTitulo}</h2><p>{t.programaTexto}</p></div>
+    <ol class="aulas">
+      {t.aulas.map((a, n) => (
         <li>
-          <p class="encontro-topo"><span class="encontro-numero">{String(n + 1).padStart(2, '0')}</span><span class="encontro-etapa">{e.etapa}</span></p>
-          <p class="encontro-dia"><time datetime={`${e.data}T20:00-03:00`}>{e.dia}</time> · 20h–21h</p>
-          <h3>{e.titulo}</h3>
-          <p>{e.texto}</p>
+          <p class="data"><time datetime={`${datas[n]}T20:00-03:00`}><strong>{datas[n].slice(-2)}</strong><span>{a.semana}<br />{t.mes}</span></time></p>
+          <div class="corpo">
+            <h3><span>{t.aula} {n + 1}</span>{a.titulo}</h3>
+            <dl>
+              <div><dt>{t.tarefa}</dt><dd>{a.tarefa}</dd></div>
+              <div><dt>{t.ia}</dt><dd>{a.ia}</dd></div>
+              <div class="voce"><dt>{t.revisa}</dt><dd>{a.revisa}</dd></div>
+            </dl>
+            <p class="sai">{t.termina} <strong>{a.sai}</strong>.</p>
+          </div>
         </li>
       ))}
     </ol>
-    <p class="resultado">{t.resultado}</p>
+    <a class="italico" href={agenda} download>{t.agenda}</a>
   </section>
 
-  <section class="conteudo faixa-urgencia" aria-labelledby="urgencia">
-    <div class="faixa">
-      <div>
-        <p class="faixa-rotulo">{t.urgencia.rotulo}</p>
-        <h2 id="urgencia">{t.urgencia.titulo}</h2>
-        <p>{t.urgencia.texto}</p>
-      </div>
-      <div class="faixa-acao">
-        <a class="botao-faixa" href="#inscricao">{t.urgencia.botao} <span aria-hidden="true">↓</span></a>
-        <p class="faixa-contagem" data-contagem data-dias={t.urgencia.dias} data-um-dia={t.urgencia.umDia} data-hoje={t.urgencia.hoje} hidden><span data-contagem-texto></span></p>
-      </div>
-    </div>
-  </section>
-
-  <section class="conteudo secao conduz" aria-labelledby="quem-conduz">
-    <figure class="foto-conduz">
-      <img src={endereco('images/palco-cimatec-microfone.jpg')} width="760" height="950" alt={t.conduzFotoAlt} loading="lazy" decoding="async" />
-    </figure>
-    <div class="coluna">
-      <p class="rotulo destaque">{t.conduzRotulo}</p>
-      <h2 id="quem-conduz">Sanval Ebert</h2>
-      <p class="abertura">{t.conduzTexto}</p>
-      <a class="italico" href={link('inicio', idioma) + '#sobre'}>{t.conduzElo} →</a>
-    </div>
-  </section>
-
-  <section id="inscricao" class="conteudo secao inscrever" aria-labelledby="final">
-    <div class="coluna">
-      <p class="rotulo destaque">{t.quando}</p>
-      <h2 id="final">{t.finalTitulo[0]} <em>{t.finalTitulo[1]}</em></h2>
-      <p class="abertura">{t.finalTexto}</p>
-      <ul class="incluso">
-        {t.incluso.map((item) => <li>{item}</li>)}
-      </ul>
+  <section id="inscricao" class="conteudo inscrever" aria-labelledby="final">
+    <div class="lado">
+      <h2 id="final">{t.finalTitulo}</h2>
+      <p>{t.finalTexto}</p>
+      <ol class="passos">{t.passos.map((p) => <li>{p}</li>)}</ol>
     </div>
     <FormInscricao idioma={idioma} />
+  </section>
+
+  <section class="conteudo conduz" aria-labelledby="quem">
+    <figure><img src={endereco('images/palco-cimatec-microfone.jpg')} width="760" height="950" alt={t.conduzFotoAlt} loading="lazy" /></figure>
+    <div>
+      <h2 id="quem">{t.conduzTitulo}</h2>
+      {t.conduzTexto.map((p) => <p>{p}</p>)}
+      <a class="italico" href={link('inicio', idioma) + '#sobre'}>{t.conduzElo}</a>
+    </div>
+  </section>
+
+  <section class="conteudo duvidas" aria-labelledby="duv">
+    <h2 id="duv">{t.duvidasTitulo}</h2>
+    <dl>{t.duvidas.map(([q, r]) => <div><dt>{q}</dt><dd>{r}</dd></div>)}</dl>
   </section>
 </Base>
 
 <script>
-  // Contagem regressiva até o primeiro encontro (23/02/2027, 20h de Brasília). Some depois que ele começa.
+  // Contagem regressiva até o primeira aula (23/02/2027, 20h de Brasília). Some depois que ele começa.
   const inicio = new Date('2027-02-23T20:00:00-03:00').getTime();
   const hojeBrasilia = (d: Date) => new Date(d.getTime() - 3 * 3600e3).toISOString().slice(0, 10);
   const agora = new Date();
@@ -264,76 +188,61 @@ const agenda = endereco('agenda/imersao-ia-fevereiro-2027.ics');
 </script>
 
 <style>
-  .abre { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 40px clamp(32px, 5vw, 72px); align-items: center; }
-  .texto { gap: 22px; }
-  .voltar { align-self: flex-start; padding: 6px 0; font-family: var(--mono); font-size: 13px; color: var(--nevoa); text-decoration: none; }
+  section { padding-block: clamp(48px, 6vw, 88px); }
+  h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.1; }
+  p, dd { text-wrap: pretty; }
+  .abre { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 40px clamp(32px, 5vw, 72px); align-items: center; padding-top: 48px; }
+  .texto { display: flex; flex-direction: column; gap: 22px; }
+  .voltar { align-self: flex-start; padding: 6px 0; font-size: 15px; color: var(--nevoa); text-decoration: none; }
   .voltar:hover { color: var(--ciano); }
-  .texto h1 { font-size: clamp(40px, 4.4vw, 62px); line-height: 1.04; }
-  .quando { display: flex; flex-direction: column; gap: 4px; padding-left: 16px; border-left: 2px solid var(--ciano); }
-  .quando strong { font-size: clamp(20px, 2vw, 24px); font-weight: 650; }
-  .quando span { font-family: var(--mono); font-size: 13px; color: var(--nevoa); }
-  .contagem { display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; margin: -6px 0 0; padding: 6px 12px; border-radius: 999px; font-family: var(--mono); font-size: 12px; font-weight: 700; color: #081423; background: #21c4ce; }
-  .contagem[hidden], .faixa-contagem[hidden] { display: none; }
-  .contagem .ponto { width: 7px; height: 7px; border-radius: 50%; background: #081423; animation: pulsar 2.4s ease-in-out infinite; }
-  @keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-  @media (prefers-reduced-motion: reduce) { .contagem .ponto { animation: none; } }
-  .faixa-urgencia { padding-block: clamp(8px, 2vw, 20px); }
-  .faixa { display: grid; grid-template-columns: minmax(0, 1.4fr) auto; gap: 24px 40px; align-items: center; padding: clamp(26px, 4vw, 44px); border-radius: 24px; background: linear-gradient(120deg, #21c4ce, #5ee0e8); color: #081423; }
-  .faixa h2 { color: #081423; font-size: clamp(30px, 3.6vw, 48px); line-height: 1.05; letter-spacing: -.03em; margin: 6px 0 10px; }
-  .faixa p { color: #0b2236; font-size: clamp(17px, 1.6vw, 20px); max-width: 34em; }
-  .faixa-rotulo { font-family: var(--mono); font-size: 12px !important; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-  .faixa-acao { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-  .botao-faixa { display: inline-flex; align-items: center; gap: 10px; padding: 16px 26px; border-radius: 999px; background: #081423; color: #f5f3ee; font-weight: 700; text-decoration: none; white-space: nowrap; transition: background-color .2s, transform .2s; }
-  .botao-faixa:hover, .botao-faixa:focus-visible { background: #14304d; color: #fff; transform: translateY(-1px); }
-  .botao-faixa:focus-visible { outline: 3px solid #081423; outline-offset: 3px; }
-  .faixa-contagem { font-family: var(--mono); font-size: 13px !important; font-weight: 700; }
-  @media (max-width: 760px) { .faixa { grid-template-columns: 1fr; } }
-  .numeros { margin: 8px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  .numeros div { padding-top: 12px; border-top: 1px solid rgba(130, 232, 242, .35); }
-  .numeros dt { font-size: clamp(30px, 3vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1; }
-  .numeros dd { margin: 6px 0 0; font-size: 14px; color: var(--nevoa); }
-  .foto-abertura, .foto-conduz { margin: 0; border-radius: 22px; overflow: hidden; -webkit-mask-image: linear-gradient(180deg, #000 75%, transparent 100%); mask-image: linear-gradient(180deg, #000 75%, transparent 100%); }
-  .foto-abertura img, .foto-conduz img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
-  @media (max-width: 860px) { .abre { grid-template-columns: 1fr; } .foto-abertura { max-width: 420px; } }
-
-  .manifesto { display: flex; flex-direction: column; gap: 22px; }
-  .manifesto blockquote { margin: 0; max-width: 46em; padding-left: clamp(20px, 3vw, 36px); border-left: 3px solid var(--ciano); }
-  .manifesto blockquote p { font-size: clamp(22px, 2.3vw, 31px); line-height: 1.35; font-weight: 500; letter-spacing: -.015em; }
-  .manifesto footer { margin-top: 16px; }
-  .manifesto cite { font-family: var(--mono); font-style: normal; font-size: 13px; color: var(--ciano); letter-spacing: .08em; text-transform: uppercase; }
-  .convite { font-size: clamp(19px, 1.8vw, 22px); color: #d4dfed; max-width: 34em; }
-
-  .apoio-texto { color: #d4dfed; max-width: 40em; }
-  .frentes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 32px; }
-  .frentes li { padding: 22px 0; border-top: 1px solid var(--fio); display: flex; flex-direction: column; gap: 6px; }
-  .frente-numero { font-family: var(--mono); font-size: 12px; color: var(--ciano); }
-  .frentes h3 { font-size: clamp(22px, 2vw, 26px); }
-  .frentes p { color: #d4dfed; font-size: 16px; }
-  @media (max-width: 860px) { .frentes { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 520px) { .frentes { grid-template-columns: 1fr; } }
-
-  .encontros { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border-top: 1px solid rgba(130, 232, 242, .45); }
-  .encontros li { padding: 26px 28px 26px 0; display: flex; flex-direction: column; gap: 10px; position: relative; }
-  .encontros li + li { padding-left: 28px; border-left: 1px solid var(--fio); }
-  .encontro-topo { display: flex; align-items: baseline; gap: 12px; }
-  .encontro-numero { font-size: clamp(36px, 4vw, 52px); font-weight: 700; letter-spacing: -.04em; line-height: 1; color: var(--ciano); }
-  .encontro-etapa { font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--nevoa); }
-  .encontro-dia { font-family: var(--mono); font-size: 13px; color: var(--papel); }
-  .encontros h3 { font-size: clamp(21px, 2vw, 25px); line-height: 1.2; }
-  .encontros p:last-child { color: #d4dfed; font-size: 16px; }
-  .resultado { margin-top: 28px; font-size: clamp(19px, 1.8vw, 22px); max-width: 36em; padding: 18px 22px; border-radius: 16px; background: rgba(36, 82, 223, .16); border: 1px solid rgba(130, 232, 242, .3); }
-  @media (max-width: 860px) {
-    .encontros { grid-template-columns: 1fr; }
-    .encontros li, .encontros li + li { padding: 22px 0; border-left: 0; border-bottom: 1px solid var(--fio); }
+  .tipo { color: var(--ciano); font-weight: 600; font-size: 17px; }
+  h1 { font-size: clamp(40px, 4.6vw, 64px); line-height: 1.05; }
+  .resumo { font-size: clamp(18px, 1.5vw, 20px); line-height: 1.6; color: #d4dfed; max-width: 34em; }
+  .quando { display: flex; flex-direction: column; gap: 4px; }
+  .quando strong { font-size: clamp(21px, 2vw, 26px); }
+  .quando span { color: var(--nevoa); }
+  .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+  .contagem { font-size: 15px; color: var(--nevoa); }
+  .contagem[hidden] { display: none; }
+  figure { margin: 0; border-radius: 20px; overflow: hidden; }
+  figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .cabeca { display: grid; gap: 12px; margin-bottom: 36px; }
+  .cabeca p { color: #d4dfed; max-width: 38em; }
+  .aulas { list-style: none; margin: 0 0 28px; padding: 0; }
+  .aulas > li { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 20px 40px; padding: 34px 0; border-top: 1px solid var(--fio); }
+  .aulas > li:last-child { border-bottom: 1px solid var(--fio); }
+  .data time { display: flex; align-items: center; gap: 12px; }
+  .data strong { font-size: 60px; line-height: 1; letter-spacing: -.04em; color: var(--ciano); font-variant-numeric: tabular-nums; }
+  .data span { font-size: 15px; line-height: 1.35; color: var(--nevoa); }
+  .corpo { display: grid; gap: 20px; }
+  .corpo h3 { font-size: clamp(22px, 2.1vw, 28px); }
+  .corpo h3 span { display: block; font-size: 15px; font-weight: 500; color: var(--nevoa); margin-bottom: 6px; }
+  .corpo dl { margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  dt { font-size: 15px; font-weight: 650; margin-bottom: 4px; }
+  .corpo dt { color: var(--nevoa); }
+  .corpo .voce dt { color: var(--ciano); }
+  dd { margin: 0; font-size: 17px; line-height: 1.5; color: #e3eaf4; }
+  .sai { font-size: 17px; color: #d4dfed; }
+  .sai strong { color: var(--papel); }
+  .inscrever { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px clamp(32px, 5vw, 72px); align-items: start; }
+  .lado { display: grid; gap: 18px; color: #d4dfed; }
+  .lado h2 { color: var(--papel); }
+  .passos { margin: 0; padding-left: 1.3em; display: grid; gap: 10px; }
+  .passos li::marker { color: var(--ciano); font-weight: 700; }
+  .conduz { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 32px clamp(32px, 5vw, 64px); align-items: center; }
+  .conduz > div { display: grid; gap: 16px; justify-items: start; max-width: 40em; color: #d4dfed; }
+  .conduz h2 { color: var(--papel); }
+  .duvidas { display: grid; grid-template-columns: minmax(0, .5fr) minmax(0, 1.5fr); gap: 28px 40px; }
+  .duvidas dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 40px; }
+  .duvidas dt { font-size: 18px; }
+  .duvidas dd { color: #d4dfed; }
+  @media (max-width: 820px) {
+    .abre, .inscrever, .duvidas, .duvidas dl, .aulas > li, .corpo dl { grid-template-columns: minmax(0, 1fr); }
+    .abre { padding-top: 32px; }
+    .abre figure img { aspect-ratio: 4 / 3; object-position: 50% 25%; }
+    .corpo dl { gap: 14px; }
+    .acoes .botao { width: 100%; text-align: center; justify-content: center; }
+    .conduz { grid-template-columns: minmax(0, 1fr); }
+    .conduz figure { max-width: 220px; }
   }
-
-  .inscrever { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 32px clamp(32px, 5vw, 72px); align-items: start; }
-  .inscrever h2 em { color: var(--ciano); }
-  .incluso { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 10px; }
-  .incluso li { padding-left: 28px; position: relative; color: #d4dfed; }
-  .incluso li::before { content: "✓"; position: absolute; left: 0; color: var(--ciano); font-weight: 700; }
-  @media (max-width: 900px) { .inscrever { grid-template-columns: 1fr; } }
-  .conduz { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 32px clamp(32px, 5vw, 72px); align-items: center; }
-  .foto-conduz { max-width: 380px; }
-  @media (max-width: 760px) { .conduz { grid-template-columns: 1fr; } .foto-conduz { max-width: 320px; } }
 </style>

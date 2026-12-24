@@ -9,7 +9,7 @@ beforeEach(() => {
   process.env.SUPABASE_URL = 'https://banco.supabase.co';
   process.env.SUPABASE_SECRET_KEY = 'sb_secret_teste';
   delete process.env.SUPABASE_SERVICE_ROLE_KEY;
-  delete process.env.WHATSAPP_GROUP_URL;
+  process.env.WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/teste';
 });
 
 let ipSeq = 1;
@@ -32,7 +32,7 @@ test('grava no Supabase com a edição, sem expor a chave, e devolve o link do g
   const s = simular(valido);
   await handler(s.req, s.res);
   assert.equal(s.res.statusCode, 201);
-  assert.match(s.dados.grupo, /^https:\/\/chat\.whatsapp\.com\//);
+  assert.equal(s.dados.grupo, 'https://chat.whatsapp.com/teste');
   assert.equal(chamada.url, 'https://banco.supabase.co/rest/v1/participantes');
   assert.equal(chamada.opcoes.headers.apikey, 'sb_secret_teste');
   assert.equal(chamada.opcoes.headers.Authorization, undefined);
@@ -59,12 +59,22 @@ test('sem a coluna edicao no banco, grava de novo sem ela', async () => {
   assert.equal('edicao' in corpos[1], false);
 });
 
-test('e-mail repetido na edição retorna 409', async () => {
+test('e-mail repetido na edição retorna 409 com o convite do grupo', async () => {
   global.fetch = async () => new Response('{"code":"23505","message":"duplicate key"}', { status: 409 });
   const s = simular(valido);
   await handler(s.req, s.res);
   assert.equal(s.res.statusCode, 409);
   assert.equal(s.dados.erro, 'already_registered');
+  assert.equal(s.dados.grupo, 'https://chat.whatsapp.com/teste');
+});
+
+test('sem convite configurado, a inscrição é gravada e o grupo volta vazio', async () => {
+  delete process.env.WHATSAPP_GROUP_URL;
+  global.fetch = async () => new Response(null, { status: 201 });
+  const s = simular(valido);
+  await handler(s.req, s.res);
+  assert.equal(s.res.statusCode, 201);
+  assert.equal(s.dados.grupo, null);
 });
 
 test('campos inválidos, sem consentimento ou origem externa são recusados sem tocar no banco', async () => {

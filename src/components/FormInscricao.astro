@@ -2,7 +2,7 @@
 // Formulário de inscrição da imersão. Envia para /api/inscricoes (servidor), que grava no Supabase.
 // Sem JavaScript, o formulário mostra a orientação de contato; com JavaScript, envia e mostra o resultado
 // na própria página, com o link do grupo do WhatsApp.
-import { link, type Idioma } from '../data/site';
+import { contatoWhatsApp, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
 
 interface Props { idioma: Idioma }
@@ -11,73 +11,79 @@ const { idioma } = Astro.props;
 const estados = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 const t = tr(idioma, {
   pt: {
-    titulo: 'Inscrição gratuita',
+    titulo: 'Seus dados',
     nome: 'Nome completo', whatsapp: 'WhatsApp com DDD', email: 'E-mail', cidade: 'Cidade', estado: 'Estado', escolha: 'Selecione',
     instituicao: 'Instituição onde ensina', experiencia: 'Sua experiência com IA em sala de aula',
     niveis: { Nenhuma: 'Nenhuma', Iniciante: 'Iniciante', 'Intermediário': 'Intermediária', 'Avançado': 'Avançada' },
-    consentimento: 'Autorizo o uso destes dados para organizar minha participação na imersão e receber comunicações sobre ela, conforme a',
+    consentimento: 'Autorizo o uso destes dados para organizar minha participação e o contato por e-mail e WhatsApp sobre a imersão, conforme a',
     politica: 'Política de Privacidade',
     enviar: 'Confirmar minha inscrição', enviando: 'Enviando…',
     sucessoTitulo: 'Inscrição confirmada!',
-    sucessoTexto: 'Agora entre no grupo oficial do WhatsApp para receber os links das mentorias, os materiais e os avisos da imersão.',
+    sucessoTexto: 'Agora entre no grupo oficial do WhatsApp para receber os links das aulas, os materiais e os avisos da imersão.',
+    repetidaTitulo: 'Você já está inscrito!',
+    semGrupo: 'O convite do grupo não está disponível agora. Fale com Sanval pelo WhatsApp para recebê-lo.',
+    pedirGrupo: 'Pedir o convite pelo WhatsApp',
     grupo: 'Entrar no grupo do WhatsApp',
     passo: 'Último passo',
-    aviso: 'É pelo grupo que você recebe os links dos encontros. Não deixe de entrar.',
-    etapas: 'Leva menos de um minuto: 1. preencha seus dados; 2. entre no grupo do WhatsApp.',
+    aviso: 'É pelo grupo que você recebe os links das aulas. Não deixe de entrar.',
+    etapas: 'Ao confirmar, você recebe o convite do grupo de WhatsApp.',
     erros: {
       invalid_fields: 'Revise os campos destacados e tente novamente.',
-      already_registered: 'Este e-mail já está inscrito nesta edição da imersão.',
       too_many_requests: 'Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.',
       registrations_not_configured: 'As inscrições estão sendo configuradas. Tente novamente em breve.',
       padrao: 'Não foi possível concluir sua inscrição agora. Tente novamente em instantes.',
     },
-    obrigatorio: 'Todos os campos são obrigatórios. Seus dados ficam protegidos e não são compartilhados.',
+    obrigatorio: 'Todos os campos são obrigatórios. Se você entrar no grupo de WhatsApp, seu número ficará visível aos participantes.',
   },
   en: {
-    titulo: 'Free registration',
+    titulo: 'Your details',
     nome: 'Full name', whatsapp: 'WhatsApp with area code', email: 'Email', cidade: 'City', estado: 'State (Brazil)', escolha: 'Select',
     instituicao: 'Institution where you teach', experiencia: 'Your experience with AI in the classroom',
     niveis: { Nenhuma: 'None', Iniciante: 'Beginner', 'Intermediário': 'Intermediate', 'Avançado': 'Advanced' },
-    consentimento: 'I authorize the use of this data to organize my participation in the immersion and to receive communications about it, under the',
+    consentimento: 'I authorize the use of this data to organize my participation and to contact me by email and WhatsApp about the immersion, under the',
     politica: 'Privacy Policy',
     enviar: 'Confirm my registration', enviando: 'Sending…',
     sucessoTitulo: 'You are registered!',
-    sucessoTexto: 'Now join the official WhatsApp group to receive the session links, materials and announcements.',
+    sucessoTexto: 'Now join the official WhatsApp group to receive the class links, materials and announcements.',
+    repetidaTitulo: 'You are already registered!',
+    semGrupo: 'The group invitation is not available right now. Message Sanval on WhatsApp to get it.',
+    pedirGrupo: 'Ask for the invitation on WhatsApp',
     grupo: 'Join the WhatsApp group',
     passo: 'Final step',
-    aviso: 'The session links are shared in the group, so make sure you join.',
-    etapas: 'It takes less than a minute: 1. fill in your details; 2. join the WhatsApp group.',
+    aviso: 'The class links are shared in the group, so make sure you join.',
+    etapas: 'When you confirm, you get the invitation to the WhatsApp group.',
     erros: {
       invalid_fields: 'Please review the highlighted fields and try again.',
-      already_registered: 'This email is already registered for this edition.',
       too_many_requests: 'Too many attempts in a row. Please wait a few minutes and try again.',
       registrations_not_configured: 'Registration is being set up. Please try again soon.',
       padrao: 'We could not complete your registration right now. Please try again shortly.',
     },
-    obrigatorio: 'All fields are required. Your data is protected and never shared.',
+    obrigatorio: 'All fields are required. If you join the WhatsApp group, your number will be visible to its members.',
   },
   es: {
-    titulo: 'Inscripción gratuita',
+    titulo: 'Sus datos',
     nome: 'Nombre completo', whatsapp: 'WhatsApp con código de área', email: 'Correo electrónico', cidade: 'Ciudad', estado: 'Estado (Brasil)', escolha: 'Seleccione',
     instituicao: 'Institución donde enseña', experiencia: 'Su experiencia con IA en el aula',
     niveis: { Nenhuma: 'Ninguna', Iniciante: 'Principiante', 'Intermediário': 'Intermedia', 'Avançado': 'Avanzada' },
-    consentimento: 'Autorizo el uso de estos datos para organizar mi participación en la inmersión y recibir comunicaciones sobre ella, conforme a la',
+    consentimento: 'Autorizo el uso de estos datos para organizar mi participación y el contacto por correo electrónico y WhatsApp sobre la inmersión, conforme a la',
     politica: 'Política de Privacidad',
     enviar: 'Confirmar mi inscripción', enviando: 'Enviando…',
     sucessoTitulo: '¡Inscripción confirmada!',
-    sucessoTexto: 'Ahora entre al grupo oficial de WhatsApp para recibir los enlaces de las mentorías, los materiales y los avisos.',
+    sucessoTexto: 'Ahora entre al grupo oficial de WhatsApp para recibir los enlaces de las clases, los materiales y los avisos.',
+    repetidaTitulo: '¡Usted ya está inscrito!',
+    semGrupo: 'La invitación al grupo no está disponible ahora. Escriba a Sanval por WhatsApp para recibirla.',
+    pedirGrupo: 'Pedir la invitación por WhatsApp',
     grupo: 'Entrar al grupo de WhatsApp',
     passo: 'Último paso',
-    aviso: 'Los enlaces de los encuentros se comparten en el grupo. No deje de entrar.',
-    etapas: 'Toma menos de un minuto: 1. complete sus datos; 2. entre al grupo de WhatsApp.',
+    aviso: 'Los enlaces de las clases se comparten en el grupo. No deje de entrar.',
+    etapas: 'Al confirmar, usted recibe la invitación al grupo de WhatsApp.',
     erros: {
       invalid_fields: 'Revise los campos marcados e intente de nuevo.',
-      already_registered: 'Este correo ya está inscrito en esta edición.',
       too_many_requests: 'Demasiados intentos seguidos. Espere unos minutos e intente de nuevo.',
       registrations_not_configured: 'Las inscripciones se están configurando. Intente de nuevo pronto.',
       padrao: 'No fue posible completar su inscripción ahora. Intente de nuevo en unos instantes.',
     },
-    obrigatorio: 'Todos los campos son obligatorios. Sus datos están protegidos y no se comparten.',
+    obrigatorio: 'Todos los campos son obligatorios. Si entra al grupo de WhatsApp, su número será visible para los participantes.',
   },
 });
 ---
@@ -118,11 +124,13 @@ const t = tr(idioma, {
 
   <div class="sucesso" data-sucesso hidden tabindex="-1">
     <p class="rotulo destaque">✓</p>
-    <h3>{t.sucessoTitulo}</h3>
+    <h3 data-sucesso-titulo data-repetida={t.repetidaTitulo}>{t.sucessoTitulo}</h3>
     <p class="passo">{t.passo}</p>
-    <p>{t.sucessoTexto}</p>
-    <a class="botao whatsapp" data-grupo href="https://chat.whatsapp.com/FLHy7jnIBoTIf3cewk6zTW" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3Z"/></svg> {t.grupo} <span aria-hidden="true">↗</span></a>
-    <p class="aviso">{t.aviso}</p>
+    <p data-com-grupo>{t.sucessoTexto}</p>
+    <a class="botao whatsapp" data-grupo data-com-grupo target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3Z"/></svg> {t.grupo} <span aria-hidden="true">↗</span></a>
+    <p class="aviso" data-com-grupo>{t.aviso}</p>
+    <p data-sem-grupo hidden>{t.semGrupo}</p>
+    <a class="botao" data-sem-grupo hidden href={contatoWhatsApp}>{t.pedirGrupo} <span aria-hidden="true">↗</span></a>
   </div>
 </div>
 
@@ -136,6 +144,18 @@ const t = tr(idioma, {
     const textoBotao = botao.textContent;
     const erros = JSON.parse(raiz.dataset.erros || '{}');
     const parametros = new URLSearchParams(location.search);
+
+    // O convite do grupo vem só do servidor, depois da inscrição; não fica no HTML da página.
+    const mostrarSucesso = (convite: string | null | undefined, repetida: boolean) => {
+      const titulo = raiz.querySelector<HTMLElement>('[data-sucesso-titulo]')!;
+      if (repetida) titulo.textContent = titulo.dataset.repetida || titulo.textContent;
+      if (convite) grupo.href = convite;
+      for (const el of raiz.querySelectorAll<HTMLElement>('[data-com-grupo]')) el.hidden = !convite;
+      for (const el of raiz.querySelectorAll<HTMLElement>('[data-sem-grupo]')) el.hidden = Boolean(convite);
+      form.hidden = true;
+      sucesso.hidden = false;
+      sucesso.focus();
+    };
 
     const mostrarErro = (codigo: string) => {
       erro.textContent = erros[codigo] || erros.padrao;
@@ -168,11 +188,9 @@ const t = tr(idioma, {
           body: JSON.stringify(dados),
         });
         const retorno = await resposta.json().catch(() => ({}));
-        if (!resposta.ok) { mostrarErro(retorno.erro); return; }
-        if (retorno.grupo) grupo.href = retorno.grupo;
-        form.hidden = true;
-        sucesso.hidden = false;
-        sucesso.focus();
+        const repetida = retorno.erro === 'already_registered';
+        if (!resposta.ok && !repetida) { mostrarErro(retorno.erro); return; }
+        mostrarSucesso(retorno.grupo, repetida);
       } catch {
         mostrarErro('padrao');
       } finally {
@@ -212,6 +230,7 @@ const t = tr(idioma, {
   .enviar:disabled { opacity: .7; cursor: progress; }
   .isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .sucesso { align-items: flex-start; }
+  .sucesso [hidden] { display: none; }
   .sucesso p:not(.rotulo) { color: #d4dfed; }
   .sucesso .rotulo { font-size: 28px; }
   .sucesso .passo { margin: -6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ciano); }

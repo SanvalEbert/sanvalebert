@@ -1,6 +1,6 @@
 # Inscrições da imersão IA na Prática Docente
 
-O formulário fica na página **IA para Professores** (`/ia-para-professores/`) e envia os dados para a função
+O formulário fica na página **IA para Professores** (`/ia-para-professores/imersao/`) e envia os dados para a função
 `api/inscricoes.js`, que grava na tabela `participantes` do Supabase, a mesma usada pelo site anterior da imersão.
 
 ## 1. Variáveis de ambiente na Vercel (projeto do portal)
@@ -11,7 +11,7 @@ Em *Settings → Environment Variables*, para **Production** e **Preview**:
 | --- | --- |
 | `SUPABASE_URL` | URL do projeto Supabase (a mesma do site professor-ia) |
 | `SUPABASE_SECRET_KEY` | chave secreta `sb_secret_…` (ou use `SUPABASE_SERVICE_ROLE_KEY` com a chave legada) |
-| `WHATSAPP_GROUP_URL` | opcional: link do grupo da edição; sem ele, usa o grupo atual |
+| `WHATSAPP_GROUP_URL` | link do grupo da edição; sem ele, a inscrição é gravada e a página orienta a pedir o convite pelo WhatsApp |
 
 Depois de salvar, faça um novo deploy. Sem essas variáveis, o formulário mostra que as inscrições estão em configuração.
 

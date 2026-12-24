@@ -135,20 +135,23 @@ test('inscrição na própria página: valida, envia e mostra o link do grupo', 
   expect(enviado).toMatchObject({ email: 'maria@escola.edu.br', estado: 'BA', experiencia_ia: 'Iniciante', consentimento_lgpd: true });
 });
 
-test('inscrição mostra mensagem clara quando o e-mail já está inscrito', async ({ page }) => {
-  await page.route('**/api/inscricoes', (rota) => rota.fulfill({ status: 409, contentType: 'application/json', body: '{"erro":"already_registered"}' }));
+test('quem já está inscrito também recebe o convite do grupo', async ({ page }) => {
+  await page.route('**/api/inscricoes', (rota) => rota.fulfill({ status: 409, contentType: 'application/json', body: '{"erro":"already_registered","grupo":"https://chat.whatsapp.com/teste"}' }));
   await abrir(page, '/es/ia-para-docentes/inmersion/');
   const form = page.locator('[data-formulario]');
   await form.getByLabel('Nombre completo').fill('María Pérez');
   await form.getByLabel('WhatsApp con código de área').fill('71999991234');
-  await form.getByLabel('Correo electrónico').fill('maria@escuela.edu');
+  await form.getByLabel('Correo electrónico', { exact: true }).fill('maria@escuela.edu');
   await form.getByLabel('Ciudad').fill('Salvador');
   await form.getByLabel('Estado (Brasil)').selectOption('BA');
   await form.getByLabel('Institución donde enseña').fill('Escuela');
   await form.getByLabel('Avanzada').check();
   await form.getByRole('checkbox').check();
   await form.getByRole('button', { name: 'Confirmar mi inscripción' }).click();
-  await expect(form.getByRole('alert')).toContainText('ya está inscrito');
+  const sucesso = page.locator('[data-sucesso]');
+  await expect(sucesso).toContainText('ya está inscrito');
+  await expect(sucesso.getByRole('link', { name: /Entrar al grupo de WhatsApp/ })).toHaveAttribute('href', 'https://chat.whatsapp.com/teste');
+  await expect(sucesso.locator('[data-sem-grupo]').first()).toBeHidden();
 });
 
 test('menu leva o professor à página IA para Professores nos três idiomas', async ({ page }) => {
@@ -166,29 +169,30 @@ test('menu leva o professor à página IA para Professores nos três idiomas', a
 
 test('página da imersão traz as novas datas, a programação e a inscrição em nova aba', async ({ page }) => {
   await abrir(page, '/ia-para-professores/imersao/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Nunca foi tão interessante');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Inteligência Artificial na prática docente');
   await expect(page.locator('main')).toContainText('23, 24 e 25 de fevereiro de 2027');
   await expect(page.locator('main')).toContainText('20h às 21h');
   await expect(page.locator('main')).not.toContainText(/novembro|17\/11|2026-11/);
-  await expect(page.locator('.encontros li')).toHaveCount(3);
+  await expect(page.locator('.aulas > li')).toHaveCount(3);
   for (const data of ['2027-02-23T20:00-03:00', '2027-02-24T20:00-03:00', '2027-02-25T20:00-03:00']) {
     await expect(page.locator(`time[datetime="${data}"]`)).toHaveCount(1);
   }
-  const inscricao = page.getByRole('link', { name: /Garantir minha vaga gratuita/ });
+  const inscricao = page.getByRole('link', { name: /Fazer minha inscrição/ });
   await expect(inscricao).toHaveCount(1);
   await expect(inscricao).toHaveAttribute('href', '#inscricao');
-  // Chamada de urgência com contagem regressiva até o primeiro encontro.
-  await expect(page.getByRole('heading', { name: 'Fevereiro é logo ali.' })).toBeVisible();
-  await expect(page.locator('.botao-faixa')).toHaveAttribute('href', '#inscricao');
-  await expect(page.locator('.contagem')).toContainText(/Faltam \d+ dias para o primeiro encontro/);
+  // O convite do grupo só aparece depois da inscrição.
+  expect(await page.content()).not.toContain('chat.whatsapp.com');
+  await expect(page.locator('main')).not.toContainText(/mentoria/i);
+  await expect(page.locator('.contagem')).toContainText(/Faltam \d+ dias para a primeira aula/);
   // Destaque do item no menu.
   await expect(page.locator('.portal-header .menu a.chamada')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main a[href*="professor-ia-eosin"]')).toHaveCount(0);
-  await expect(page.locator('main')).toContainText('algo ainda mais prazeroso');
-  await expect(page.getByRole('link', { name: 'Adicionar à agenda' })).toHaveAttribute('href', '/agenda/imersao-ia-fevereiro-2027.ics');
+  await expect(page.locator('main')).toContainText('Prêmio Innpulse Bahia 2026');
+  await expect(page.getByRole('link', { name: 'Adicionar as três aulas à agenda' })).toHaveAttribute('href', '/agenda/imersao-ia-fevereiro-2027.ics');
   const ics = await (await page.request.get('/agenda/imersao-ia-fevereiro-2027.ics')).text();
   expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(3);
   expect(ics).toContain('DTSTART:20270223T230000Z');
+  expect(ics).not.toContain('professor-ia-eosin');
 });
 
 test('painel para professores lista os serviços e filtra por contexto', async ({ page }) => {

@@ -1,13 +1,12 @@
 // Função Vercel: inscrições da imersão "Inteligência Artificial na Prática Docente".
 // Grava na tabela `participantes` do Supabase (a mesma usada pelo site anterior da imersão).
 // A chave secreta fica só no servidor: SUPABASE_URL e SUPABASE_SECRET_KEY (ou SUPABASE_SERVICE_ROLE_KEY).
-// O link do grupo pode ser definido em WHATSAPP_GROUP_URL.
+// O convite do grupo vem de WHATSAPP_GROUP_URL. Sem ele, a inscrição é gravada e a página orienta a pedir o convite.
 //
 // Cada inscrição registra a edição (coluna `edicao`). Se o banco ainda não tiver essa coluna,
 // a inscrição é gravada sem ela, para não perder ninguém (ver docs/inscricoes-imersao.md).
 
 export const EDICAO = '2027-02';
-const GRUPO_PADRAO = 'https://chat.whatsapp.com/FLHy7jnIBoTIf3cewk6zTW';
 
 const estados = new Set(['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG',
   'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO']);
@@ -125,7 +124,8 @@ export default async function handler(req, res) {
   if (!url || !chave) return resposta(res, 503, { erro: 'registrations_not_configured' });
 
   dados.user_agent = limpar(req.headers['user-agent'], 500) || null;
-  const grupo = process.env.WHATSAPP_GROUP_URL || GRUPO_PADRAO;
+  const grupo = process.env.WHATSAPP_GROUP_URL || null;
+  if (!grupo) console.error('WHATSAPP_GROUP_URL não configurada: inscrição sem convite do grupo.');
 
   try {
     let retorno = await gravar(url, chave, { ...dados, edicao: EDICAO });
@@ -137,7 +137,7 @@ export default async function handler(req, res) {
     }
     if (!retorno.ok) {
       const duplicada = retorno.status === 409 || detalhe.includes('23505') || /duplicate/i.test(detalhe);
-      if (duplicada) return resposta(res, 409, { erro: 'already_registered' });
+      if (duplicada) return resposta(res, 409, { erro: 'already_registered', grupo });
       console.error('Supabase recusou a inscrição:', retorno.status, detalhe.slice(0, 300));
       return resposta(res, 502, { erro: 'storage_unavailable' });
     }
