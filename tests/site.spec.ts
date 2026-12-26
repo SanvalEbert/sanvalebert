@@ -154,6 +154,95 @@ test('quem já está inscrito também recebe o convite do grupo', async ({ page 
   await expect(sucesso.locator('[data-sem-grupo]').first()).toBeHidden();
 });
 
+async function preencher(page: Page) {
+  await page.locator('#i-nome').fill('Maria da Silva');
+  await page.locator('#i-whatsapp').fill('(71) 99999-1234');
+  await page.locator('#i-email').fill('maria@escola.edu.br');
+  await page.locator('#i-cidade').fill('Salvador');
+  await page.locator('#i-estado').selectOption('BA');
+  await page.locator('#i-instituicao').fill('Escola Estadual');
+  await page.getByLabel('Iniciante', { exact: true }).check();
+  await page.locator('[name="consentimento_lgpd"]').check();
+}
+
+test('inscrição aponta cada campo com erro e limpa o aviso quando é corrigido', async ({ page }) => {
+  await abrir(page, '/ia-para-professores/imersao/');
+  await page.getByRole('button', { name: 'Confirmar minha inscrição' }).click();
+  await expect(page.locator('.erro-campo:visible')).toHaveCount(8);
+  await expect(page.locator('#i-nome')).toBeFocused();
+  await expect(page.locator('#i-nome')).toHaveAccessibleDescription('Informe seu nome completo.');
+  const resultado = await new AxeBuilder({ page }).include('#inscricao').analyze();
+  expect(resultado.violations.map((v) => v.id)).toEqual([]);
+  await preencher(page);
+  await expect(page.locator('.erro-campo:visible')).toHaveCount(0);
+  await expect(page.locator('[data-erro]')).toBeHidden();
+  // Formatos que o navegador aceita e o servidor recusa.
+  await page.locator('#i-whatsapp').fill('((((----))))');
+  await page.locator('#i-email').fill('maria@escola');
+  await page.getByRole('button', { name: 'Confirmar minha inscrição' }).click();
+  await expect(page.locator('.erro-campo:visible')).toHaveCount(2);
+  await expect(page.locator('#i-whatsapp')).toBeFocused();
+});
+
+test('falha no envio mantém os dados preenchidos e permite tentar de novo', async ({ page }) => {
+  let tentativas = 0;
+  await page.route('**/api/inscricoes', (rota) => (++tentativas === 1
+    ? rota.abort()
+    : rota.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true,"grupo":null}' })));
+  await abrir(page, '/ia-para-professores/imersao/');
+  await preencher(page);
+  const enviar = page.getByRole('button', { name: 'Confirmar minha inscrição' });
+  await enviar.click();
+  await expect(page.locator('[data-erro]')).toContainText('Não foi possível concluir');
+  await expect(page.locator('#i-nome')).toHaveValue('Maria da Silva');
+  await enviar.click();
+  // Sem convite configurado, a página orienta a pedir o convite.
+  await expect(page.getByRole('link', { name: /Pedir o convite pelo WhatsApp/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Entrar no grupo do WhatsApp/ })).toBeHidden();
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('inscrição orienta o contato e não envia dados pelo endereço', async ({ page }) => {
+    await page.goto('/ia-para-professores/imersao/');
+    await expect(page.locator('noscript p')).toBeVisible();
+    await expect(page.locator('noscript p')).toContainText('ative o JavaScript do navegador');
+    await expect(page.getByRole('button', { name: 'Confirmar minha inscrição' })).toBeDisabled();
+    await expect(page.locator('[data-formulario]')).toHaveAttribute('method', 'post');
+  });
+});
+
+test('página da imersão cabe em telas de 320 px, mesmo com os avisos de erro', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const rota of ['/ia-para-professores/imersao/', '/en/ai-for-teachers/immersion/', '/es/ia-para-docentes/inmersion/']) {
+    await abrir(page, rota);
+    await page.locator('.enviar').click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  }
+});
+
+test('no celular, o botão flutuante não cobre o convite nem o formulário', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'comportamento só de tela estreita');
+  await abrir(page, '/ia-para-professores/imersao/');
+  await expect(page.locator('.san-abrir')).toBeHidden();
+  await page.locator('#programacao').scrollIntoViewIfNeeded();
+  await page.locator('.noites').scrollIntoViewIfNeeded();
+  await expect(page.locator('.san-abrir')).toBeVisible();
+  await page.locator('#i-cidade').scrollIntoViewIfNeeded();
+  await expect(page.locator('.san-abrir')).toBeHidden();
+});
+
+test('página da imersão tem imagem de compartilhamento e dados do evento nos três idiomas', async ({ page }) => {
+  for (const rota of ['/ia-para-professores/imersao/', '/en/ai-for-teachers/immersion/', '/es/ia-para-docentes/inmersion/']) {
+    await abrir(page, rota);
+    const imagem = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect((await page.request.get(new URL(imagem!).pathname)).headers()['content-type']).toContain('image/jpeg');
+    const evento = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    expect(evento).toMatchObject({ '@type': 'EducationEvent', startDate: '2027-02-23T20:00-03:00', isAccessibleForFree: true });
+    expect(evento.subEvent).toHaveLength(3);
+  }
+});
+
 test('menu leva o professor à página IA para Professores nos três idiomas', async ({ page }) => {
   for (const [rota, menu, nome, destino] of [
     ['/', 'Menu principal', 'IA para Professores', '/ia-para-professores/'],
@@ -167,25 +256,22 @@ test('menu leva o professor à página IA para Professores nos três idiomas', a
   }
 });
 
-test('página da imersão traz as novas datas, a programação e a inscrição em nova aba', async ({ page }) => {
+test('página da imersão traz o título aprovado, as datas, as três noites e a inscrição', async ({ page }) => {
   await abrir(page, '/ia-para-professores/imersao/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Inteligência Artificial na prática docente');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Crie com IA\.\s+Transforme ensinando\.\s+Cresça como professor\./);
   await expect(page.locator('main')).toContainText('23, 24 e 25 de fevereiro de 2027');
   await expect(page.locator('main')).toContainText('20h às 21h');
   await expect(page.locator('main')).not.toContainText(/novembro|17\/11|2026-11/);
-  await expect(page.locator('.aulas > li')).toHaveCount(3);
+  await expect(page.locator('.noites h3')).toHaveText(['Descubra', 'Crie', 'Multiplique']);
   for (const data of ['2027-02-23T20:00-03:00', '2027-02-24T20:00-03:00', '2027-02-25T20:00-03:00']) {
     await expect(page.locator(`time[datetime="${data}"]`)).toHaveCount(1);
   }
-  const inscricao = page.getByRole('link', { name: /Fazer minha inscrição/ });
-  await expect(inscricao).toHaveCount(1);
-  await expect(inscricao).toHaveAttribute('href', '#inscricao');
-  await expect(page.getByRole('heading', { name: /ao que ele gosta de fazer: ensinar/ })).toBeVisible();
-  await expect(page.locator('.trilhas dt')).toHaveText(['Tempo', 'Sala de aula', 'Aluno', 'Carreira']);
+  await page.getByRole('link', { name: 'Quero participar' }).click();
+  await expect(page.getByLabel('Nome completo', { exact: true })).toBeInViewport();
+  await expect(page.locator('.partes dt')).toHaveText(['Tempo', 'Sala de aula', 'Aluno', 'Carreira']);
   // O convite do grupo só aparece depois da inscrição.
   expect(await page.content()).not.toContain('chat.whatsapp.com');
   await expect(page.locator('main')).not.toContainText(/mentoria/i);
-  await expect(page.locator('.contagem')).toContainText(/Faltam \d+ dias para a primeira aula/);
   // Destaque do item no menu.
   await expect(page.locator('.portal-header .menu a.chamada')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main a[href*="professor-ia-eosin"]')).toHaveCount(0);

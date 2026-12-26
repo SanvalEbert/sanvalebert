@@ -105,3 +105,28 @@ test('sem credenciais do banco responde 503', async () => {
   assert.equal(s.res.statusCode, 503);
   assert.equal(s.dados.erro, 'registrations_not_configured');
 });
+
+test('tipo de conteúdo diferente de JSON e corpo ilegível são recusados', async () => {
+  const formulario = simular('nome=Maria', { tipo: 'application/x-www-form-urlencoded' }); await handler(formulario.req, formulario.res);
+  assert.equal(formulario.res.statusCode, 415);
+  const quebrado = simular('{nome:'); await handler(quebrado.req, quebrado.res);
+  assert.equal(quebrado.res.statusCode, 400);
+  assert.equal(quebrado.dados.erro, 'invalid_body');
+});
+
+test('a nona tentativa do mesmo endereço em dez minutos é recusada', async () => {
+  global.fetch = async () => new Response(null, { status: 201 });
+  const situacoes = [];
+  for (let i = 0; i < 9; i++) {
+    const s = simular(valido); s.req.headers['x-forwarded-for'] = '192.0.2.50';
+    await handler(s.req, s.res); situacoes.push(s.res.statusCode);
+  }
+  assert.deepEqual(situacoes, [...Array(8).fill(201), 429]);
+});
+
+test('banco fora do ar responde 502 sem expor o detalhe do erro', async () => {
+  global.fetch = async () => { throw new DOMException('segredo interno', 'TimeoutError'); };
+  const s = simular(valido); await handler(s.req, s.res);
+  assert.equal(s.res.statusCode, 502);
+  assert.deepEqual(s.dados, { erro: 'storage_unavailable' });
+});
