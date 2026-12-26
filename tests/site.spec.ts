@@ -180,6 +180,8 @@ test('página da imersão traz as novas datas, a programação e a inscrição e
   const inscricao = page.getByRole('link', { name: /Fazer minha inscrição/ });
   await expect(inscricao).toHaveCount(1);
   await expect(inscricao).toHaveAttribute('href', '#inscricao');
+  await expect(page.getByRole('heading', { name: /ao que ele gosta de fazer: ensinar/ })).toBeVisible();
+  await expect(page.locator('.trilhas dt')).toHaveText(['Tempo', 'Sala de aula', 'Aluno', 'Carreira']);
   // O convite do grupo só aparece depois da inscrição.
   expect(await page.content()).not.toContain('chat.whatsapp.com');
   await expect(page.locator('main')).not.toContainText(/mentoria/i);

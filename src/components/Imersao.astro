@@ -1,6 +1,6 @@
 ---
 // Página da imersão "Inteligência Artificial na Prática Docente" (menu: IA para Professores).
-// Ordem: abertura, o que acontece em cada aula, inscrição (api/inscricoes.js), quem conduz e dúvidas.
+// Ordem: abertura, conexão com o professor e trilhas, o que acontece em cada aula, inscrição (api/inscricoes.js), quem conduz e dúvidas.
 import Base from '../layouts/Base.astro';
 import { endereco, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
@@ -22,6 +22,15 @@ const t = tr(idioma, {
     inscrever: 'Fazer minha inscrição', verAulas: 'Ver as três aulas',
     contagem: { dias: 'Faltam {n} dias para a primeira aula', umDia: 'Falta 1 dia para a primeira aula', hoje: 'A primeira aula é hoje, às 20h' },
     fotoAlt: 'Sanval Ebert explica um conteúdo em sala de aula',
+    conexaoTitulo: 'A IA devolve o professor ao que ele gosta de fazer: ensinar',
+    conexaoTexto: ['Correção, planejamento e relatórios ocupam as noites e o fim de semana. Com a IA, chega outra preocupação: ser substituído ou ficar para trás.', 'A imersão parte desse ponto. A IA prepara uma primeira versão, você revisa e decide. O conhecimento da turma e a escolha do que ensinar continuam com você.'],
+    trilhasTitulo: 'Onde a IA entra no seu trabalho',
+    trilhas: [
+      { nome: 'Tempo', texto: 'Planejamento, correção e relatórios.' },
+      { nome: 'Sala de aula', texto: 'Metodologias ativas, gamificação e estudos de caso.', ideia: 'Uma ideia: a turma entrevista Dom Pedro II, simulado pela IA.' },
+      { nome: 'Aluno', texto: 'Atividades para quem tem dificuldade e para quem está adiantado.', ideia: 'Uma ideia: um problema de matemática no nível de cada aluno.' },
+      { nome: 'Carreira', texto: 'Produzir material, publicar e tornar-se referência.' },
+    ],
     programaTitulo: 'O que acontece em cada aula',
     programaTexto: 'Cada aula parte de uma tarefa do professor. A IA produz uma primeira versão, e você revisa.',
     aula: 'Aula', mes: 'fevereiro, 20h', tarefa: 'A tarefa', ia: 'O que a IA faz', revisa: 'O que você revisa', termina: 'Você termina com',
@@ -55,6 +64,15 @@ const t = tr(idioma, {
     inscrever: 'Register now', verAulas: 'See the three classes',
     contagem: { dias: '{n} days until the first class', umDia: '1 day until the first class', hoje: 'The first class is today at 8 pm (Brasília)' },
     fotoAlt: 'Sanval Ebert explaining a topic in a classroom',
+    conexaoTitulo: 'AI gives teachers back what they like to do: teach',
+    conexaoTexto: ['Marking, planning and reports take up evenings and weekends. With AI comes another worry: being replaced or left behind.', 'The immersion starts there. AI prepares a first version; you review it and decide. Knowing the class and choosing what to teach remain with you.'],
+    trilhasTitulo: 'Where AI fits in your work',
+    trilhas: [
+      { nome: 'Time', texto: 'Planning, marking and reports.' },
+      { nome: 'Classroom', texto: 'Active learning, gamification and case studies.', ideia: 'An idea: the class interviews Emperor Pedro II of Brazil, simulated by AI.' },
+      { nome: 'Students', texto: 'Activities for those who struggle and for those who are ahead.', ideia: 'An idea: a maths problem at each student’s level.' },
+      { nome: 'Career', texto: 'Producing material, publishing and becoming a reference.' },
+    ],
     programaTitulo: 'What happens in each class',
     programaTexto: 'Each class starts from a teacher’s task. AI produces a first version, and you review it.',
     aula: 'Class', mes: 'February, 8 pm', tarefa: 'The task', ia: 'What AI does', revisa: 'What you review', termina: 'You finish with',
@@ -88,6 +106,15 @@ const t = tr(idioma, {
     inscrever: 'Inscribirme', verAulas: 'Ver las tres clases',
     contagem: { dias: 'Faltan {n} días para la primera clase', umDia: 'Falta 1 día para la primera clase', hoje: 'La primera clase es hoy, a las 20 h (Brasilia)' },
     fotoAlt: 'Sanval Ebert explica un contenido en el aula',
+    conexaoTitulo: 'La IA devuelve al docente lo que le gusta hacer: enseñar',
+    conexaoTexto: ['La corrección, la planificación y los informes ocupan las noches y el fin de semana. Con la IA llega otra preocupación: ser sustituido o quedarse atrás.', 'La inmersión parte de ese punto. La IA prepara una primera versión; usted la revisa y decide. El conocimiento del grupo y la elección de qué enseñar siguen siendo suyos.'],
+    trilhasTitulo: 'Dónde entra la IA en su trabajo',
+    trilhas: [
+      { nome: 'Tiempo', texto: 'Planificación, corrección e informes.' },
+      { nome: 'Aula', texto: 'Metodologías activas, gamificación y estudios de caso.', ideia: 'Una idea: el grupo entrevista a Pedro II de Brasil, simulado por la IA.' },
+      { nome: 'Estudiante', texto: 'Actividades para quien tiene dificultades y para quien va adelantado.', ideia: 'Una idea: un problema de matemáticas al nivel de cada estudiante.' },
+      { nome: 'Carrera', texto: 'Producir material, publicar y convertirse en referencia.' },
+    ],
     programaTitulo: 'Qué ocurre en cada clase',
     programaTexto: 'Cada clase parte de una tarea del docente. La IA produce una primera versión y usted la revisa.',
     aula: 'Clase', mes: 'febrero, 20 h', tarefa: 'La tarea', ia: 'Qué hace la IA', revisa: 'Qué revisa usted', termina: 'Usted termina con',
@@ -126,6 +153,17 @@ const agenda = endereco('agenda/imersao-ia-fevereiro-2027.ics');
       <p class="contagem" data-contagem data-dias={t.contagem.dias} data-um-dia={t.contagem.umDia} data-hoje={t.contagem.hoje} hidden><span data-contagem-texto></span></p>
     </div>
     <figure><img src={endereco('images/sala-de-aula.jpg')} width="760" height="950" alt={t.fotoAlt} fetchpriority="high" /></figure>
+  </section>
+
+  <section class="conteudo conexao" aria-labelledby="conexao">
+    <div class="conexao-texto">
+      <h2 id="conexao">{t.conexaoTitulo}</h2>
+      <div>{t.conexaoTexto.map((p) => <p>{p}</p>)}</div>
+    </div>
+    <h3>{t.trilhasTitulo}</h3>
+    <dl class="trilhas">
+      {t.trilhas.map((x) => <div><dt>{x.nome}</dt><dd>{x.texto}</dd>{'ideia' in x && <dd class="ideia">{x.ideia}</dd>}</div>)}
+    </dl>
   </section>
 
   <section id="programacao" class="conteudo programa" aria-labelledby="prog">
@@ -206,6 +244,13 @@ const agenda = endereco('agenda/imersao-ia-fevereiro-2027.ics');
   .contagem[hidden] { display: none; }
   figure { margin: 0; border-radius: 20px; overflow: hidden; }
   figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+  .conexao-texto { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px clamp(32px, 5vw, 72px); }
+  .conexao-texto div { display: grid; gap: 14px; color: #d4dfed; }
+  .conexao h3 { margin-top: 44px; }
+  .trilhas { margin: 18px 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 32px; }
+  .trilhas > div { padding-top: 16px; border-top: 1px solid var(--fio); }
+  .trilhas dt { font-size: 19px; color: var(--ciano); }
+  .trilhas .ideia { margin-top: 8px; font-size: 15px; color: var(--nevoa); }
   .cabeca { display: grid; gap: 12px; margin-bottom: 36px; }
   .cabeca p { color: #d4dfed; max-width: 38em; }
   .aulas { list-style: none; margin: 0 0 28px; padding: 0; }
@@ -237,6 +282,9 @@ const agenda = endereco('agenda/imersao-ia-fevereiro-2027.ics');
   .duvidas dt { font-size: 18px; }
   .duvidas dd { color: #d4dfed; }
   @media (max-width: 820px) {
+    .conexao-texto { grid-template-columns: minmax(0, 1fr); }
+    .conexao h3 { margin-top: 32px; }
+    .trilhas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 20px; }
     .abre, .inscrever, .duvidas, .duvidas dl, .aulas > li, .corpo dl { grid-template-columns: minmax(0, 1fr); }
     .abre { padding-top: 32px; }
     .abre figure img { aspect-ratio: 4 / 3; object-position: 50% 25%; }
