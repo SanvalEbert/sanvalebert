@@ -14,7 +14,7 @@ export interface Curso {
 }
 
 export const universidade = {
-  nome: 'Universidade SENAI CIMATEC',
+  nome: { pt: 'Universidade SENAI CIMATEC', en: 'SENAI CIMATEC University', es: 'Universidad SENAI CIMATEC' } satisfies Texto,
   rotulo: { pt: 'Minha recomendação', en: 'My recommendation', es: 'Mi recomendación' } satisfies Texto,
   titulo: {
     pt: 'Graduação em computação na Universidade SENAI CIMATEC',

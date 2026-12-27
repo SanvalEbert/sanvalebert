@@ -108,7 +108,7 @@ export const politica: Record<Idioma, Politica> = {
         'Durante el tiempo necesario para los usos descritos aquí o exigido por ley. Después, los datos se eliminan.',
       ] },
       { titulo: 'Cuáles son sus derechos', paragrafos: [
-        'Usted puede saber qué datos suyos tenemos, corregirlos, recibir una copia, pedir su eliminación, retirar la autorización y dejar de recibir mensajes. Basta escribir al contacto de esta página.',
+        'Usted puede saber qué datos suyos tenemos, corregirlos, recibir una copia, pedir su eliminación, retirar la autorización y dejar de recibir mensajes. Basta con escribir al contacto de esta página.',
         'Sanval Ebert es el responsable de los datos de este sitio, conforme a la Ley General de Protección de Datos de Brasil (LGPD). También puede recurrir a la autoridad brasileña de protección de datos (ANPD).',
       ] },
     ],

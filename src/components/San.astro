@@ -20,7 +20,7 @@ const textos = tr(idioma, {
   abrir: 'Ask San', chamada: 'Research, publications and contact', fechar: 'Close conversation', titulo: 'San · portal guide',
   descricao: 'Answers from this website’s content', pergunta: 'What are you looking for?', enviar: 'Send',
   boasVindas: 'Hello! I’m San, your virtual assistant. I can help you find research, publications, student achievements, talks and contact details. What would you like to know?',
-  limite: 'I answer from portal content, with local catalogue fallback when AI is unavailable. For other questions, use WhatsApp.',
+  limite: 'I answer from portal content, and I use the local catalog when AI is unavailable. For other questions, use WhatsApp.',
   desconhecido: 'I couldn’t find that information in the portal content. You can explore the publications or contact Sanval directly.',
   voce: 'You', limpar: 'Clear conversation',
   contato: 'Contact Sanval on WhatsApp', pesquisa: 'Research and publications',
@@ -48,7 +48,7 @@ const entradas = [
   {
     titulo: textos.pesquisa, url: link('sobre', idioma) + '#pesquisa',
     termos: 'pesquisa publicacoes artigos research publications papers inteligencia artificial ia ai educacao education imersao realidade virtual metaverso investigacion publicaciones articulos inteligencia educacion inmersion realidad',
-    resumo: tr(idioma, { pt: 'As pesquisas do portal abordam IA e ambientes de aprendizagem, experiências imersivas, modelagem de dados e formação profissional. O catálogo reúne artigos, capítulos, trabalhos de congresso e preprint, com fontes originais.', en: 'The portal’s research covers AI and learning environments, immersive experiences, data modelling and professional training. The catalogue includes articles, chapters, conference papers and a preprint, with original sources.', es: 'Las investigaciones del portal abarcan IA y entornos de aprendizaje, experiencias inmersivas, modelado de datos y formación profesional. El catálogo reúne artículos, capítulos, trabajos de congreso y un preprint, con las fuentes originales.' }),
+    resumo: tr(idioma, { pt: 'As pesquisas do portal abordam IA e ambientes de aprendizagem, experiências imersivas, modelagem de dados e formação profissional. O catálogo reúne artigos, capítulos, trabalhos de congresso e preprint, com fontes originais.', en: 'The portal’s research covers AI and learning environments, immersive experiences, data modeling and professional training. The catalog includes articles, chapters, conference papers and a preprint, with original sources.', es: 'Las investigaciones del portal abarcan IA y entornos de aprendizaje, experiencias inmersivas, modelado de datos y formación profesional. El catálogo reúne artículos, capítulos, trabajos de congreso y un preprint, con las fuentes originales.' }),
   },
   {
     titulo: tr(idioma, { pt: 'Resultados · Engage-Agent', en: 'Achievements · Engage-Agent', es: 'Resultados · Engage-Agent' }), url: link('estudantes', idioma) + '#engage',
@@ -63,7 +63,7 @@ const entradas = [
   {
     titulo: tr(idioma, { pt: 'Imersão gratuita para professores', en: 'Free immersion for teachers', es: 'Inmersión gratuita para docentes' }), url: link('imersao', idioma),
     termos: 'professor professores docente docentes teacher teachers imersao mentoria aula aulas inscricao gratuita gratis fevereiro free immersion class registration february inmersion clase inscripcion febrero',
-    resumo: tr(idioma, { pt: 'A imersão IA na Prática Docente é gratuita e online: três aulas, em 23, 24 e 25 de fevereiro de 2027, das 20h às 21h (horário de Brasília). A inscrição é feita na página da imersão.', en: 'The AI in Teaching Practice immersion is free and online, in Portuguese: three classes on 23, 24 and 25 February 2027, 8 pm to 9 pm (Brasília time). Register on the immersion page.', es: 'La inmersión IA en la Práctica Docente es gratuita y en línea, en portugués: tres clases, el 23, 24 y 25 de febrero de 2027, de 20 h a 21 h (hora de Brasilia). La inscripción se hace en la página de la inmersión.' }),
+    resumo: tr(idioma, { pt: 'A imersão IA na Prática Docente é gratuita e online: três aulas, em 23, 24 e 25 de fevereiro de 2027, das 20h às 21h (horário de Brasília). A inscrição é feita na página da imersão.', en: 'The AI in Teaching Practice immersion is free and online, in Portuguese: three classes on February 23, 24 and 25, 2027, 8 pm to 9 pm (Brasília time). Register on the immersion page.', es: 'La inmersión IA en la Práctica Docente es gratuita y en línea, en portugués: tres clases, el 23, 24 y 25 de febrero de 2027, de 20 h a 21 h (hora de Brasilia). La inscripción se hace en la página de la inmersión.' }),
   },
   {
     titulo: 'Radar de Fomento', url: link('pesquisa', idioma),
@@ -73,7 +73,7 @@ const entradas = [
   {
     titulo: tr(idioma, { pt: 'Palestras e eventos', en: 'Talks and events', es: 'Charlas y eventos' }), url: link('palestras', idioma),
     termos: 'palestra evento formacao curso oficina workshop contratar proposta preco valor agenda disponibilidade talk event training course hire proposal price schedule contact contato whatsapp charla charlas evento formacion taller contratar propuesta precio agenda disponibilidad contacto',
-    resumo: tr(idioma, { pt: 'O portal apresenta temas de palestras sobre educação, IA e tecnologias emergentes. Para consultar disponibilidade, valores ou solicitar uma proposta para seu evento ou formação, converse com Sanval pelo WhatsApp.', en: 'The portal presents talks on education, AI and emerging technologies. To check availability, pricing or request a proposal for an event or training programme, contact Sanval on WhatsApp.', es: 'El portal presenta charlas sobre educación, IA y tecnologías emergentes. Para consultar disponibilidad, valores o solicitar una propuesta para un evento o formación, contacte a Sanval por WhatsApp.' }),
+    resumo: tr(idioma, { pt: 'O portal apresenta temas de palestras sobre educação, IA e tecnologias emergentes. Para consultar disponibilidade, valores ou solicitar uma proposta para seu evento ou formação, converse com Sanval pelo WhatsApp.', en: 'The portal presents talks on education, AI and emerging technologies. To check availability, pricing or request a proposal for an event or training program, contact Sanval on WhatsApp.', es: 'El portal presenta charlas sobre educación, IA y tecnologías emergentes. Para consultar disponibilidad, valores o solicitar una propuesta para un evento o formación, contacte a Sanval por WhatsApp.' }),
   },
   ...publicacoes.map(p => ({ titulo: p.title, url: p.doi ? `https://doi.org/${p.doi}` : `https://www.researchgate.net/publication/${p.rg}`, termos: `${p.title} ${p.authors} ${p.year} ${p.area}`, resumo: `${p.year} · ${p.venue}. ${p.summary[idioma]}` })),
 ];

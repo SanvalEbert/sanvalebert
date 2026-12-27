@@ -193,7 +193,7 @@ const es: Textos = {
     noticiasRotulo: 'Para aprender',
     noticiasTitulo: 'Consejos y formación',
     noticiasTexto: 'Cursos y plataformas que recomiendo para que profesionales y estudiantes amplíen sus habilidades en tecnologías emergentes, desde el primer curso hasta la certificación.',
-    noticiasElo: 'Acceder',
+    noticiasElo: 'Acceder a',
   },
   rodape: {
     direitos: '© 2026 Sanval Ebert',

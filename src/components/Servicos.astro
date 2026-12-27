@@ -22,7 +22,7 @@ const texto = tr(idioma, {
   },
   en: {
     titulo: 'Consulting and Business · Sanval Ebert',
-    descricao: 'Business, services and a funding call radar for startups: experiences with technology, with Sanval Ebert.',
+    descricao: 'Business, services and a radar of funding calls for startups: experiences with technology, with Sanval Ebert.',
     titulo1: 'Experiences with',
     titulo2: 'technology.',
     resumo: 'Business and services that bring education, research and technology together.',
@@ -86,7 +86,7 @@ const modalidades = tr(idioma, {
         <ul class="lista-interesses" data-cadastro-lista></ul>
         <button class="botao-texto-privacidade" data-cadastro-sair type="button">{tr(idioma, { pt: 'Sair da conta', en: 'Sign out', es: 'Cerrar sesión' })}</button>
       </div>
-      <p class="aviso-piloto">{tr(idioma, { pt: 'Esta funcionalidade ainda está em validação. O catálogo continua público e o contato comercial permanece disponível pelo WhatsApp.', en: 'This feature is under validation. The catalog remains public and WhatsApp is still available for enquiries.', es: 'Esta funcionalidad aún está en validación. El catálogo sigue siendo público y el contacto por WhatsApp continúa disponible.' })}
+      <p class="aviso-piloto">{tr(idioma, { pt: 'Esta funcionalidade ainda está em validação.', en: 'This feature is under validation.', es: 'Esta funcionalidad aún está en validación.' })}
       <a href={link('privacidade', idioma)}>{tr(idioma, { pt: 'Política de Privacidade e Segurança', en: 'Privacy and Security Policy', es: 'Política de Privacidad y Seguridad' })}</a></p>
     </div>
   </section>
@@ -106,7 +106,7 @@ const modalidades = tr(idioma, {
   </dialog>
 
   <ContinuePortal idioma={idioma} pagina="servicos" />
-  <script is:inline data-interest-module={endereco('js/techedu-interesses.mjs')}>
+  <script is:inline data-interest-module={endereco('js/techedu-interesses.mjs')} data-falha={tr(idioma, { pt: 'Não foi possível carregar o cadastro. Tente novamente mais tarde.', en: 'Registration could not be loaded. Please try again later.', es: 'No fue posible cargar el registro. Intente de nuevo más tarde.' })}>
     /* Carrega a integração somente quando o visitante abre o piloto explicitamente. */
     (() => {
       const origem = document.currentScript;
@@ -118,7 +118,7 @@ const modalidades = tr(idioma, {
           const aviso = document.querySelector('[data-cadastro-status]');
           const painel = document.querySelector('[data-techedu-piloto]');
           if (painel) painel.hidden = false;
-          if (aviso) aviso.textContent = 'Não foi possível carregar o cadastro. Tente novamente mais tarde.';
+          if (aviso) aviso.textContent = origem.dataset.falha;
         });
       }
     })();

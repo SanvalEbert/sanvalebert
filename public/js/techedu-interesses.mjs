@@ -12,9 +12,9 @@ const MODALIDADES = new Set(['palestras', 'treinamentos', 'minicursos', 'worksho
 const raiz = document.querySelector('[data-techedu-piloto]');
 
 if (raiz && window.isSecureContext) {
-  const idioma = raiz.getAttribute('data-idioma') === 'en' ? 'en' : 'pt';
-  const pt = idioma === 'pt';
-  const texto = pt ? {
+  const idioma = ['en', 'es'].includes(raiz.getAttribute('data-idioma')) ? raiz.getAttribute('data-idioma') : 'pt';
+  const texto = {
+  pt: {
     falha: 'Não foi possível concluir a operação. Tente novamente.',
     erroLogin: 'Não foi possível concluir o login Google. Verifique se sua conta está na lista de usuários de teste e tente novamente.',
     obrigatorio: 'Selecione um serviço para prosseguir.',
@@ -31,7 +31,8 @@ if (raiz && window.isSecureContext) {
     entrar: 'Continuar com Google',
     confirmar: 'Confirmar interesse',
     modalidade: 'Modalidade escolhida',
-  } : {
+  },
+  en: {
     falha: 'We could not complete that action. Please try again.',
     erroLogin: 'Google sign-in could not be completed. Check whether your account is listed as a test user and try again.',
     obrigatorio: 'Choose a service to continue.',
@@ -48,7 +49,26 @@ if (raiz && window.isSecureContext) {
     entrar: 'Continue with Google',
     confirmar: 'Confirm interest',
     modalidade: 'Selected service',
-  };
+  },
+  es: {
+    falha: 'No fue posible completar la operación. Intente de nuevo.',
+    erroLogin: 'No fue posible iniciar sesión con Google. Verifique si su cuenta está en la lista de usuarios de prueba e intente de nuevo.',
+    obrigatorio: 'Seleccione un servicio para continuar.',
+    carregando: 'Verificando su sesión...',
+    salvando: 'Registrando su interés...',
+    salvo: 'Su interés quedó registrado. ¡Gracias!',
+    jaExiste: 'Usted ya registró interés en este servicio.',
+    vazio: 'Todavía no ha registrado ningún interés.',
+    usuario: 'Cuenta de Google conectada',
+    remover: 'Eliminar este interés',
+    removerConfirmar: '¿Desea eliminar este registro de interés?',
+    removido: 'Registro de interés eliminado.',
+    desconectado: 'Usted cerró su sesión.',
+    entrar: 'Continuar con Google',
+    confirmar: 'Confirmar interés',
+    modalidade: 'Servicio elegido',
+  },
+  }[idioma];
   const supabase = createClient(PROJETO, CHAVE_PUBLICA, {
     auth: {
       flowType: 'pkce',
@@ -133,7 +153,7 @@ if (raiz && window.isSecureContext) {
   function formatarData(valor) {
     const data = new Date(valor);
     if (Number.isNaN(data.getTime())) return '';
-    return new Intl.DateTimeFormat(pt ? 'pt-BR' : 'en-US', { dateStyle:'medium' }).format(data);
+    return new Intl.DateTimeFormat({ pt: 'pt-BR', en: 'en-US', es: 'es' }[idioma], { dateStyle:'medium' }).format(data);
   }
 
   async function carregarInteresses() {

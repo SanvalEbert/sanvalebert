@@ -642,6 +642,7 @@ test('toda página interna termina com o menu de opções, nos três idiomas', a
     const continuar = page.locator('main nav.continue');
     await expect(continuar, rota).toHaveCount(1);
     await expect(continuar.locator('.todas'), rota).toHaveAttribute('href', rota.startsWith('/en/') ? '/en/' : rota.startsWith('/es/') ? '/es/' : '/');
+    await expect(continuar.locator('.todas'), rota).toHaveText(rota.startsWith('/en/') ? 'Back to the options menu' : rota.startsWith('/es/') ? 'Volver al menú de opciones' : 'Voltar ao menu de opções');
     expect(await continuar.getByRole('listitem').count(), rota).toBeGreaterThanOrEqual(4);
   }
 });

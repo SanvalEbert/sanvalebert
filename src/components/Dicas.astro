@@ -53,7 +53,7 @@ const i = t(idioma).inicio;
         </ul>
         <p class="uni-outros">
           {uni.outrosTitulo[idioma]}{' '}
-          {uni.outros.map((o, k) => <>{k > 0 && <span aria-hidden="true"> · </span>}<a href={o.url} rel="noopener" target="_blank">{o.rotulo[idioma]}<span class="so-leitor"> — {uni.nome} ({tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' })})</span></a></>)}
+          {uni.outros.map((o, k) => <>{k > 0 && <span aria-hidden="true"> · </span>}<a href={o.url} rel="noopener" target="_blank">{o.rotulo[idioma]}<span class="so-leitor"> — {uni.nome[idioma]} ({tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' })})</span></a></>)}
         </p>
       </div>
     </article>

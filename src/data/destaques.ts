@@ -67,8 +67,8 @@ const todos: Destaque[] = [
       altura: 933,
       alt: {
         pt: 'Premiação do Engage-Agent com o cheque de segundo lugar e as bandeiras do Brasil e do SENAI CIMATEC',
-        en: 'Engage-Agent award ceremony with the second-place cheque and the Brazilian and SENAI CIMATEC flags',
-        es: 'Premiación del Engage-Agent con el cheque del segundo lugar y las banderas de Brasil y del SENAI CIMATEC',
+        en: 'Engage-Agent award ceremony with the second-place check and the Brazilian and SENAI CIMATEC flags',
+        es: 'Premiación de Engage-Agent con el cheque del segundo lugar y las banderas de Brasil y del SENAI CIMATEC',
       },
     },
     links: [
