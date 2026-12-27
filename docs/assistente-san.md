@@ -1,4 +1,4 @@
-# Assistente San com GPT-6 Luna
+# Assistente San com Claude
 
 O componente `src/components/San.astro` é exibido em todas as páginas do portal em português, inglês e espanhol. Preserva o avatar 3D de `public/images/san-avatar-3d.webp`, a navegação acessível e os links oficiais do catálogo.
 
@@ -11,7 +11,7 @@ O San não lê as páginas sozinho: responde a partir de `src/data/san.ts`. Os t
 - O site Astro continua inteiramente estático.
 - `api/chat.js` é uma função HTTP da Vercel executada somente quando há consulta relevante.
 - O navegador envia a pergunta (até 500 caracteres), idioma, até três referências do catálogo e um histórico curto.
-- A função chama a **Responses API** pelo servidor usando `gpt-6-luna`, `reasoning.effort=none`, `max_output_tokens=260` e `store=false`.
+- A função chama a **API do Claude** (Messages) pelo servidor com `ANTHROPIC_API_KEY`, a mesma chave do planejamento, usando `claude-opus-5-6` com esforço `low` e `max_tokens=2000`, que inclui o raciocínio. A variável `CLAUDE_MODELO_SAN` troca o modelo. Sem essa chave, usa o AI Gateway ou a OpenAI (`api/_ia.js`).
 - O modelo recebe apenas o conteúdo relevante do portal e orientação para não inventar fatos. A interface mostra links oficiais separados da resposta.
 - Contato, saudações e agradecimentos são atendidos localmente para economizar tokens.
 - Em falta de chave, erro, falta de rede ou tempo esgotado, o catálogo local continua disponível.
@@ -19,42 +19,39 @@ O San não lê as páginas sozinho: responde a partir de `src/data/san.ts`. Os t
 
 ## Configuração necessária (nunca commitar chave)
 
-1. Na plataforma OpenAI, crie uma chave de API no projeto destinado ao portal e ative o faturamento.
-2. Na **Vercel**, abra o projeto que realmente publica `sanvalebert.com.br` → **Settings → Environment Variables**.
-3. Cadastre `OPENAI_API_KEY` como segredo do servidor, escolhendo os ambientes de Preview e Production desejados.
-4. Publique uma nova versão para carregar a variável. Nunca use prefixo `PUBLIC_` ou `VITE_` e nunca coloque a chave em HTML, JavaScript cliente, GitHub ou conversas.
-5. Configure notificações de consumo e orçamento na OpenAI; a cobrança é separada do ChatGPT Plus.
-6. Verifique se `POST /api/chat` está acessível pela implantação Vercel e teste a pesquisa e uma publicação. Sem a chave, a rota deve responder 503, sem revelar credenciais.
+1. No [Console da Anthropic](https://platform.claude.com/), crie uma chave de API e confira o saldo de créditos.
+2. Na **Vercel**, no projeto `sanvalebert` → **Settings → Environment Variables**, cadastre `ANTHROPIC_API_KEY` como segredo, em Preview e Production.
+3. Publique uma nova versão para carregar a variável. Nunca use prefixo `PUBLIC_` ou `VITE_` e nunca coloque a chave em HTML, JavaScript cliente, GitHub ou conversas.
+4. Defina um limite de gasto no Console da Anthropic.
+5. Teste uma pergunta no site publicado. Sem nenhuma chave, a rota responde 503; quando o provedor falha, responde 502 e o log da Vercel traz a origem e o código (`San: anthropic respondeu 401.`).
 
 > O site local `astro preview` serve as páginas estáticas, mas não executa a função Vercel. O modo fallback funciona localmente; o endpoint de IA precisa de implantação na Vercel para o teste real.
 
 ## Controles e ressalvas
 
 - Origem de navegador deve coincidir com a hospedagem.
-- Tamanho de requisição e referências limitado, timeout de 8 segundos no provedor e de 9 segundos no cliente.
+- Tamanho de requisição e referências limitado, timeout de 15 segundos no provedor e de 16 segundos no cliente.
 - Limite inicial de 12 consultas por minuto e por IP **em cada instância**. Não é um rate limit global contra abuso distribuído; para produção com mais tráfego, configurar proteção e rate limit persistente na borda/Vercel WAF.
-- O teto de `max_output_tokens` reduz o custo por chamada, **não estabelece limite rígido de gastos mensais**. Acompanhe o faturamento e defina alertas ou limites disponíveis em sua conta.
+- O teto de `max_tokens` reduz o custo por chamada, **não estabelece limite rígido de gastos mensais**. Acompanhe o faturamento e defina alertas ou limites disponíveis em sua conta.
 - A base de conhecimento é o catálogo do site, não a internet em tempo real. Para melhorar a cobertura, adicione conteúdo factual às páginas e ao catálogo antes de esperar novas respostas.
 
 ## Testes
 
-- `node --test tests/api.test.mjs`: testes de contrato sem chamada real à OpenAI.
+- `node --test tests/api.test.mjs`: testes de contrato sem chamada real ao provedor.
 - `tests/san-ai.spec.ts`: simulação da resposta da API e fallback no navegador.
 - `npm test`: tipos, build, links, API, navegador e acessibilidade, com Node.js 24.
 
-A integração real fica pendente da configuração da variável `OPENAI_API_KEY` e da validação do deployment Vercel correto.
+## Teste depois de mudar a chave ou o modelo
 
-## Teste de prévia após configurar a chave
-
-Toda alteração de variáveis na Vercel exige **nova implantação**. Ao salvar `OPENAI_API_KEY`, faça novo deploy de **Preview** (por exemplo, por meio de commit na branch deste pull request); deploys anteriores não recebem a variável.
+Toda alteração de variáveis na Vercel exige **nova implantação**; as anteriores não recebem a variável.
 
 Valide na URL de preview, antes de integrar à `main`:
 
-1. Confirme que o campo de variáveis da Vercel mostra `OPENAI_API_KEY` como **Secret**, nos escopos Production e Preview, sem mostrar o valor.
+1. Confirme que o campo de variáveis da Vercel mostra `ANTHROPIC_API_KEY` como **Secret**, nos escopos Production e Preview, sem mostrar o valor.
 2. Pergunte “Quais são as pesquisas de Sanval em IA?” e verifique uma resposta contextualizada, com links para fontes do portal.
 3. Pergunte “Quero o contato do professor Saval” e confira se o WhatsApp oficial é fornecido.
 4. Faça uma pergunta sem suporte no conteúdo e verifique se o assistente não inventa uma resposta.
-5. Se a rota de IA retornar 503/502, verificar o status de faturamento/permissões da OpenAI e os logs da função na Vercel, sem expor a chave.
+5. Se a rota de IA retornar 503/502, verificar o status de créditos e permissões no Console da Anthropic e os logs da função na Vercel, sem expor a chave.
 
 O registro de testes automatizados simula o provedor, portanto não substitui o teste real com a chave de API configurada.
 
@@ -68,6 +65,6 @@ O launcher fixo agora fica no canto inferior direito, com avatar 3D em moldura c
 - **É necessário habilitar Web Analytics** no projeto `sanvalebert` na Vercel: projeto → **Analytics → Enable**. A ativação acrescenta rotas de coleta na implantação **seguinte**, portanto faça novo deploy após habilitar.
 - No painel Web Analytics, consultar **Visitors**, **Page Views**, **Countries**, **Referrers** e **Pages**. A origem geográfica representa país/região agregados, não identificação pessoal ou endereço exato.
 - Não são instalados cookies de rastreamento pela integração. O visitante único é uma estimativa e a identificação de visitas não persiste entre dias.
-- No plano Hobby há até 50.000 eventos/mês e relatório mensal, conforme https://vercel.com/docs/analytics/limits-and-pricing. O recurso é separado dos custos da API OpenAI.
+- No plano Hobby há até 50.000 eventos/mês e relatório mensal, conforme https://vercel.com/docs/analytics/limits-and-pricing. O recurso é separado dos custos da API de IA.
 - Se o painel permanecer vazio, verificar se está habilitado e se a implantação posterior está publicada. Em Network, confirmar o carregamento do script e os eventos na rota de coleta.
 

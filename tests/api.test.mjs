@@ -2,11 +2,13 @@ import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../api/chat.js';
 
+delete process.env.ANTHROPIC_API_KEY;
 const chaveAnterior = process.env.OPENAI_API_KEY;
 const fetchAnterior = global.fetch;
 after(() => {
   if (chaveAnterior === undefined) delete process.env.OPENAI_API_KEY;
   else process.env.OPENAI_API_KEY = chaveAnterior;
+  delete process.env.ANTHROPIC_API_KEY;
   global.fetch = fetchAnterior;
 });
 
@@ -74,22 +76,40 @@ test('recusa perguntas extensas', async () => {
   assert.equal(req.res.statusCode, 400);
 });
 
-test('se o AI Gateway recusa, o San tenta a OpenAI direta', async () => {
-  process.env.OPENAI_API_KEY = 'sk-reserva';
-  process.env.VERCEL_OIDC_TOKEN = 'oidc-teste';
-  const enderecos = [];
-  global.fetch = async (url) => {
-    enderecos.push(String(url));
-    if (String(url).includes('ai-gateway')) return { ok: false, status: 403 };
-    return { ok: true, json: async () => ({ output: [{ type: 'message', content: [{ type: 'output_text', text: 'Resposta.' }] }] }) };
+function claude(dados, status = 200) {
+  process.env.ANTHROPIC_API_KEY = 'sk-ant-teste';
+  const pedidos = [];
+  global.fetch = async (url, opcoes) => {
+    pedidos.push({ url: String(url), headers: opcoes.headers, corpo: JSON.parse(opcoes.body) });
+    return new Response(JSON.stringify(dados), { status });
   };
-  try {
+  return pedidos;
+}
+
+test('com ANTHROPIC_API_KEY o San responde pelo Claude e devolve só o texto final', async () => {
+  process.env.OPENAI_API_KEY = 'nao-usar';
+  const pedidos = claude({ stop_reason: 'end_turn', content: [{ type: 'thinking', thinking: '' }, { type: 'text', text: 'Sanval pesquisa IA na educação.' }] });
+  const s = simular({ body: base });
+  await handler(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  assert.deepEqual(s.dados, { resposta: 'Sanval pesquisa IA na educação.' });
+  assert.equal(pedidos.length, 1);
+  assert.equal(pedidos[0].url, 'https://api.anthropic.com/v1/messages');
+  assert.equal(pedidos[0].headers['x-api-key'], 'sk-ant-teste');
+  assert.equal(pedidos[0].corpo.model, 'claude-opus-5-6');
+  assert.match(pedidos[0].corpo.messages[0].content, /O que Sanval pesquisa/);
+});
+
+test('recusa, corte ou erro do Claude viram 502, e a interface usa o texto pronto', async () => {
+  for (const [dados, status] of [
+    [{ stop_reason: 'refusal', content: [] }, 200],
+    [{ stop_reason: 'max_tokens', content: [{ type: 'text', text: 'Sanval pes' }] }, 200],
+    [{ type: 'error' }, 401],
+  ]) {
+    claude(dados, status);
     const s = simular({ body: base });
     await handler(s.req, s.res);
-    assert.equal(s.res.statusCode, 200);
-    assert.equal(s.dados.resposta, 'Resposta.');
-    assert.deepEqual(enderecos, ['https://ai-gateway.vercel.sh/v1/responses', 'https://api.openai.com/v1/responses']);
-  } finally {
-    delete process.env.VERCEL_OIDC_TOKEN;
+    assert.equal(s.res.statusCode, 502);
+    assert.equal(s.dados.resposta, undefined);
   }
 });
