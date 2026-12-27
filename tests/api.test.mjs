@@ -73,3 +73,23 @@ test('recusa perguntas extensas', async () => {
   await handler(req.req, req.res);
   assert.equal(req.res.statusCode, 400);
 });
+
+test('se o AI Gateway recusa, o San tenta a OpenAI direta', async () => {
+  process.env.OPENAI_API_KEY = 'sk-reserva';
+  process.env.VERCEL_OIDC_TOKEN = 'oidc-teste';
+  const enderecos = [];
+  global.fetch = async (url) => {
+    enderecos.push(String(url));
+    if (String(url).includes('ai-gateway')) return { ok: false, status: 403 };
+    return { ok: true, json: async () => ({ output: [{ type: 'message', content: [{ type: 'output_text', text: 'Resposta.' }] }] }) };
+  };
+  try {
+    const s = simular({ body: base });
+    await handler(s.req, s.res);
+    assert.equal(s.res.statusCode, 200);
+    assert.equal(s.dados.resposta, 'Resposta.');
+    assert.deepEqual(enderecos, ['https://ai-gateway.vercel.sh/v1/responses', 'https://api.openai.com/v1/responses']);
+  } finally {
+    delete process.env.VERCEL_OIDC_TOKEN;
+  }
+});
