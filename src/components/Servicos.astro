@@ -8,7 +8,7 @@ const { idioma } = Astro.props;
 const texto = tr(idioma, {
   pt: {
   titulo: 'Serviços e experiências de aprendizagem · Sanval Ebert',
-  descricao: 'Palestras, treinamentos, minicursos e workshops em IA, educação e tecnologias emergentes com Sanval Ebert.',
+  descricao: 'Palestras, treinamentos, minicursos, workshops e consultoria em IA, educação e tecnologias emergentes com Sanval Ebert.',
   rotulo: 'TechEdu · Serviços',
   titulo1: 'Experiências que conectam',
   titulo2: 'educação e tecnologia.',
@@ -23,6 +23,7 @@ const texto = tr(idioma, {
     { id:'treinamentos', numero:'02', nome:'Treinamentos', publico:'Equipes docentes, gestores e empresas', texto:'Percursos de capacitação planejados para objetivos institucionais, com aplicações de IA no trabalho, na docência e na gestão.', detalhes:'Tenho interesse em treinamento', interesse:'Quero um treinamento' },
     { id:'minicursos', numero:'03', nome:'Minicursos', publico:'Profissionais, educadores e estudantes', texto:'Formações concentradas, orientadas a competências, para introduzir conceitos e experimentar ferramentas de forma prática.', detalhes:'Tenho interesse em minicurso', interesse:'Quero um minicurso' },
     { id:'workshops', numero:'04', nome:'Workshops', publico:'Equipes, eventos e comunidades de prática', texto:'Oficinas colaborativas com atividades, desafios e construção de soluções para problemas reais de ensino e aprendizagem.', detalhes:'Tenho interesse em workshop', interesse:'Quero um workshop' },
+    { id:'consultoria', numero:'05', nome:'Consultoria', publico:'Instituições e empresas', texto:'Apoio a projetos de IA, educação e tecnologia. O escopo é definido em conversa, a partir da sua necessidade.', detalhes:'Tenho interesse em consultoria', interesse:'Quero uma consultoria' },
   ],
   caminhoRotulo: 'Como funciona',
   caminhoTitulo: 'Da ideia à experiência',
@@ -37,7 +38,7 @@ const texto = tr(idioma, {
 },
   en: {
   titulo: 'Learning services and experiences · Sanval Ebert',
-  descricao: 'Talks, training, short courses and workshops on AI, education and emerging technologies with Sanval Ebert.',
+  descricao: 'Talks, training, short courses, workshops and consulting on AI, education and emerging technologies with Sanval Ebert.',
   rotulo: 'TechEdu · Services',
   titulo1: 'Learning experiences connecting',
   titulo2: 'education and technology.',
@@ -52,6 +53,7 @@ const texto = tr(idioma, {
     { id:'treinamentos', numero:'02', nome:'Training', publico:'Educators, managers and companies', texto:'Customized learning journeys for institutional goals, applying AI to work, teaching and management.', detalhes:'I am interested in training', interesse:'I am interested in training' },
     { id:'minicursos', numero:'03', nome:'Short courses', publico:'Professionals, educators and students', texto:'Focused competency-based learning with practical exercises and an introduction to tools and concepts.', detalhes:'I am interested in a short course', interesse:'I am interested in a short course' },
     { id:'workshops', numero:'04', nome:'Workshops', publico:'Teams, events and learning communities', texto:'Collaborative hands-on activities, challenges and solutions for real learning and teaching problems.', detalhes:'I am interested in a workshop', interesse:'I am interested in a workshop' },
+    { id:'consultoria', numero:'05', nome:'Consulting', publico:'Institutions and companies', texto:'Support for AI, education and technology projects. The scope is defined in conversation, based on what you need.', detalhes:'I am interested in consulting', interesse:'I am interested in consulting' },
   ],
   caminhoRotulo: 'How it works',
   caminhoTitulo: 'From an idea to a learning experience',
@@ -66,7 +68,7 @@ const texto = tr(idioma, {
 },
   es: {
   titulo: 'Servicios y experiencias de aprendizaje · Sanval Ebert',
-  descricao: 'Charlas, formaciones, minicursos y talleres sobre IA, educación y tecnologías emergentes con Sanval Ebert.',
+  descricao: 'Charlas, formaciones, minicursos, talleres y consultoría sobre IA, educación y tecnologías emergentes con Sanval Ebert.',
   rotulo: 'TechEdu · Servicios',
   titulo1: 'Experiencias que conectan',
   titulo2: 'educación y tecnología.',
@@ -81,6 +83,7 @@ const texto = tr(idioma, {
     { id:'treinamentos', numero:'02', nome:'Formaciones', publico:'Docentes, directivos y empresas', texto:'Recorridos de aprendizaje a medida de los objetivos institucionales, aplicando la IA al trabajo, la enseñanza y la gestión.', detalhes:'Me interesa una formación', interesse:'Me interesa una formación' },
     { id:'minicursos', numero:'03', nome:'Minicursos', publico:'Profesionales, docentes y estudiantes', texto:'Aprendizaje enfocado en competencias, con ejercicios prácticos y una introducción a herramientas y conceptos.', detalhes:'Me interesa un minicurso', interesse:'Me interesa un minicurso' },
     { id:'workshops', numero:'04', nome:'Talleres', publico:'Equipos, eventos y comunidades de aprendizaje', texto:'Actividades colaborativas y prácticas, desafíos y soluciones para problemas reales de enseñanza y aprendizaje.', detalhes:'Me interesa un taller', interesse:'Me interesa un taller' },
+    { id:'consultoria', numero:'05', nome:'Consultoría', publico:'Instituciones y empresas', texto:'Apoyo a proyectos de IA, educación y tecnología. El alcance se define en conversación, a partir de su necesidad.', detalhes:'Me interesa una consultoría', interesse:'Me interesa una consultoría' },
   ],
   caminhoRotulo: 'Cómo funciona',
   caminhoTitulo: 'De una idea a una experiencia de aprendizaje',
@@ -130,9 +133,10 @@ const urlInteresse = (assunto: string) => `${contatoWhatsApp}?text=${encodeURICo
               {servico.detalhes}
             </a>
             {servico.id === 'palestras' && <a class="italico" href={urlInteresse(servico.nome)}>{tr(idioma, { pt: 'Tenho interesse', en: 'I am interested', es: 'Me interesa' })}</a>}
-            <button type="button" class="botao botao-piloto" hidden data-cadastro-modalidade-link={servico.id} data-nome-servico={servico.nome}>
+            {/* O cadastro em teste aceita só as quatro primeiras modalidades. */}
+            {servico.id !== 'consultoria' && <button type="button" class="botao botao-piloto" hidden data-cadastro-modalidade-link={servico.id} data-nome-servico={servico.nome}>
               {tr(idioma, { pt: 'Registrar interesse com Google · teste', en: 'Register interest with Google · test', es: 'Registrar interés con Google · prueba' })}
-            </button>
+            </button>}
           </div>
         </article>
       ))}
@@ -213,6 +217,7 @@ const urlInteresse = (assunto: string) => `${contatoWhatsApp}?text=${encodeURICo
   .apresentacao h1 {max-width:19ch;}
   .grade-servicos {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;}
   .servico {min-height:335px;display:flex;flex-direction:column;gap:13px;}
+  .servico:last-child:nth-child(odd) {grid-column:1 / -1;min-height:0;}
   .cabecalho-servico {display:flex;justify-content:space-between;gap:16px;align-items:center;}
   .numero {font-family:var(--mono);color:var(--ciano);font-size:14px;font-weight:500;}
   .servico h3 {font-size:clamp(24px,2.4vw,31px);}

@@ -1,10 +1,11 @@
 ---
-// Sobre mim: apresentação, trajetória, frentes de atuação, perfis e destaques.
+// Sobre mim: apresentação, trajetória, frentes de atuação, perfis, destaques e pesquisas.
 import { tr } from '../i18n/tr';
 import Base from '../layouts/Base.astro';
 import { endereco, link, type Idioma } from '../data/site';
 import { destaques } from '../data/destaques';
 import Carrossel from './Carrossel.astro';
+import PesquisasSanval from './PesquisasSanval.astro';
 import Perfis from './Perfis.astro';
 import FotosAbertura from './FotosAbertura.astro';
 import { t } from '../i18n/textos';
@@ -125,6 +126,8 @@ const sobre = tr(idioma, {
       ))}
     </Carrossel>
   </section>
+
+  <PesquisasSanval idioma={idioma} />
 </Base>
 
 <style>

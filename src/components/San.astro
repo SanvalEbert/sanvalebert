@@ -46,7 +46,7 @@ const entradas = [
     resumo: tr(idioma, { pt: 'Sanval Ebert é docente e pesquisador na Universidade SENAI CIMATEC, onde coordena Engenharia de Computação e Ciência de Dados e Inteligência Artificial. Conecta educação, pesquisa e tecnologia.', en: 'Sanval Ebert is an educator and researcher at SENAI CIMATEC University, coordinating Computer Engineering and Data Science and Artificial Intelligence. His work connects education, research and technology.', es: 'Sanval Ebert es docente e investigador en la Universidad SENAI CIMATEC, donde coordina las carreras de Ingeniería de Computación y de Ciencia de Datos e Inteligencia Artificial. Su trabajo conecta educación, investigación y tecnología.' }),
   },
   {
-    titulo: textos.pesquisa, url: link('pesquisa', idioma),
+    titulo: textos.pesquisa, url: link('sobre', idioma) + '#pesquisa',
     termos: 'pesquisa publicacoes artigos research publications papers inteligencia artificial ia ai educacao education imersao realidade virtual metaverso investigacion publicaciones articulos inteligencia educacion inmersion realidad',
     resumo: tr(idioma, { pt: 'As pesquisas do portal abordam IA e ambientes de aprendizagem, experiências imersivas, modelagem de dados e formação profissional. O catálogo reúne artigos, capítulos, trabalhos de congresso e preprint, com fontes originais.', en: 'The portal’s research covers AI and learning environments, immersive experiences, data modelling and professional training. The catalogue includes articles, chapters, conference papers and a preprint, with original sources.', es: 'Las investigaciones del portal abarcan IA y entornos de aprendizaje, experiencias inmersivas, modelado de datos y formación profesional. El catálogo reúne artículos, capítulos, trabajos de congreso y un preprint, con las fuentes originales.' }),
   },
@@ -57,13 +57,18 @@ const entradas = [
   },
   {
     titulo: tr(idioma, { pt: 'Serviços TechEdu', en: 'TechEdu Services', es: 'Servicios TechEdu' }), url: link('servicos', idioma),
-    termos: 'serviços servicos services training treinamentos minicursos short courses workshops palestras talks cursos formação formacao capacitação capacitacao inscrição inscricao interesse servicios formaciones talleres minicursos cursos interes',
-    resumo: tr(idioma, { pt: 'O TechEdu apresenta quatro modalidades: palestras, treinamentos, minicursos e workshops. Conheça os formatos na página de Serviços. Nesta etapa, interessados podem conversar pelo WhatsApp; o cadastro Google ainda não está ativo.', en: 'TechEdu offers four formats: talks, training, short courses and workshops. Explore the Services page. For now, visitors may contact Sanval via WhatsApp; Google sign-in is not active yet.', es: 'TechEdu ofrece cuatro formatos: charlas, formaciones, minicursos y talleres. Conozca la página de Servicios. Por ahora, el contacto con Sanval es por WhatsApp; el inicio de sesión con Google aún no está activo.' }),
+    termos: 'serviços servicos services training treinamentos minicursos short courses workshops palestras talks cursos formação formacao capacitação capacitacao inscrição inscricao interesse consultoria consulting servicios formaciones talleres minicursos cursos interes',
+    resumo: tr(idioma, { pt: 'O TechEdu apresenta palestras, treinamentos, minicursos, workshops e consultoria. Conheça os formatos na página de Serviços. Nesta etapa, interessados podem conversar pelo WhatsApp; o cadastro Google ainda não está ativo.', en: 'TechEdu offers talks, training, short courses, workshops and consulting. Explore the Services page. For now, visitors may contact Sanval via WhatsApp; Google sign-in is not active yet.', es: 'TechEdu ofrece charlas, formaciones, minicursos, talleres y consultoría. Conozca la página de Servicios. Por ahora, el contacto con Sanval es por WhatsApp; el inicio de sesión con Google aún no está activo.' }),
   },
   {
-    titulo: tr(idioma, { pt: 'IA para Professores · painel de serviços', en: 'AI for Teachers · services panel', es: 'IA para Docentes · panel de servicios' }), url: link('professores', idioma),
-    termos: 'professor professores docente docentes teacher teachers painel servicos plano de ensino planejamento calendario material materiais aula aulas atividades avaliacao quiz livro digital imersao mentoria bncc dcn ppc ppp planning materials lesson course plan immersion planificacion materiales clase inmersion',
-    resumo: tr(idioma, { pt: 'O painel IA para Professores reúne os serviços para docentes: Planejamento e materiais da disciplina, em fase de testes, que parte do plano de ensino e do calendário para produzir materiais de estudo interativos; e a Imersão IA na Prática Docente, com aulas gratuitas em fevereiro de 2027.', en: 'The AI for Teachers panel brings together the services for teachers: Course planning and materials, in a pilot phase, which uses the course plan and calendar to produce interactive study materials; and the AI in Teaching Practice immersion, with free classes in February 2027.', es: 'El panel IA para Docentes reúne los servicios para docentes: Planificación y materiales de la asignatura, en fase de pruebas, que parte del plan de enseñanza y del calendario para producir materiales de estudio interactivos; y la Inmersión IA en la Práctica Docente, con clases gratuitas en febrero de 2027.' }),
+    titulo: tr(idioma, { pt: 'Imersão gratuita para professores', en: 'Free immersion for teachers', es: 'Inmersión gratuita para docentes' }), url: link('imersao', idioma),
+    termos: 'professor professores docente docentes teacher teachers imersao mentoria aula aulas inscricao gratuita gratis fevereiro free immersion class registration february inmersion clase inscripcion febrero',
+    resumo: tr(idioma, { pt: 'A imersão IA na Prática Docente é gratuita e online: três aulas, em 23, 24 e 25 de fevereiro de 2027, das 20h às 21h (horário de Brasília). A inscrição é feita na página da imersão.', en: 'The AI in Teaching Practice immersion is free and online, in Portuguese: three classes on 23, 24 and 25 February 2027, 8 pm to 9 pm (Brasília time). Register on the immersion page.', es: 'La inmersión IA en la Práctica Docente es gratuita y en línea, en portugués: tres clases, el 23, 24 y 25 de febrero de 2027, de 20 h a 21 h (hora de Brasilia). La inscripción se hace en la página de la inmersión.' }),
+  },
+  {
+    titulo: 'Radar de Fomento', url: link('pesquisa', idioma),
+    termos: 'radar fomento edital editais chamada chamadas financiamento agencia cnpq capes finep fapesb proposta funding call calls grant grants convocatoria convocatorias financiacion',
+    resumo: tr(idioma, { pt: 'O Radar de Fomento acompanha chamadas de fomento à pesquisa, lê cada edital e indica quem da sua base de pesquisadores pode compor a equipe.', en: 'Radar de Fomento tracks research funding calls, reads each call document and suggests who in your researcher base can join the team. The platform is in Portuguese.', es: 'Radar de Fomento sigue las convocatorias de financiación de la investigación, lee cada convocatoria e indica quién de su base de investigadores puede integrar el equipo. La plataforma está en portugués.' }),
   },
   {
     titulo: tr(idioma, { pt: 'Palestras e eventos', en: 'Talks and events', es: 'Charlas y eventos' }), url: link('palestras', idioma),
@@ -72,7 +77,7 @@ const entradas = [
   },
   ...publicacoes.map(p => ({ titulo: p.title, url: p.doi ? `https://doi.org/${p.doi}` : `https://www.researchgate.net/publication/${p.rg}`, termos: `${p.title} ${p.authors} ${p.year} ${p.area}`, resumo: `${p.year} · ${p.venue}. ${p.summary[idioma]}` })),
 ];
-const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: link('pesquisa', idioma), idioma });
+const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: link('sobre', idioma) + '#pesquisa', idioma });
 ---
 <div class="san" data-san data-config={config}>
   <button class="san-abrir" data-san-abrir type="button" aria-haspopup="dialog" aria-controls="san-painel" title={textos.abrir}>

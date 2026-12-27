@@ -12,6 +12,8 @@ interface Props { idioma: Idioma; pagina: Pagina }
 const { idioma, pagina } = Astro.props;
 const txt = t(idioma);
 const comMenu = pagina !== 'inicio';
+// Por enquanto, Para professores leva direto à imersão, o único serviço divulgado.
+const destino = (item: Pagina) => link(item === 'professores' ? 'imersao' : item, idioma);
 // Item do menu marcado como atual: a própria página ou uma página que pertence a ele.
 const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.includes(pagina));
 ---
@@ -22,7 +24,7 @@ const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.include
     <Logo compactoNoCelular prioridade alt={tr(idioma, { pt: 'Sanval Ebert — Educação, pesquisa e tecnologia', en: 'Sanval Ebert — Education, research and technology', es: 'Sanval Ebert — Educación, investigación y tecnología' })} />
    </a>
    {comMenu && <nav class="menu" id="menu-principal" aria-label={txt.site.menuPrincipal}>
-    {menu.map(item => <a href={link(item, idioma)} class={item === 'professores' ? 'chamada' : undefined} aria-current={atual(item) ? 'page' : undefined}>{item === 'professores' && <span class="ponto" aria-hidden="true"></span>}{txt.menu[item]}</a>
+    {menu.map(item => <a href={destino(item)} class={item === 'professores' ? 'chamada' : undefined} aria-current={atual(item) ? 'page' : undefined}>{item === 'professores' && <span class="ponto" aria-hidden="true"></span>}{txt.menu[item]}</a>
     )}
    </nav>}
    <div class="lado">

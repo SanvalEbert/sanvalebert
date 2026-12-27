@@ -13,6 +13,23 @@
       "maxDuration": 60
     }
   },
+  "redirects": [
+    {
+      "source": "/ia-para-professores/",
+      "destination": "/ia-para-professores/imersao/",
+      "permanent": false
+    },
+    {
+      "source": "/en/ai-for-teachers/",
+      "destination": "/en/ai-for-teachers/immersion/",
+      "permanent": false
+    },
+    {
+      "source": "/es/ia-para-docentes/",
+      "destination": "/es/ia-para-docentes/inmersion/",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

@@ -10,7 +10,7 @@ import { tr } from '../i18n/tr';
 import { t } from '../i18n/textos';
 
 interface Props { idioma: Idioma }
-interface Produto { nome: string; texto: string; url: string; /** Frase manuscrita: marca o produto em destaque. */ frase?: string }
+interface Produto { nome: string; texto: string; /** Sem endereço, o produto aparece como espaço reservado (em breve). */ url?: string; /** Frase manuscrita: marca o produto em destaque. */ frase?: string }
 
 const { idioma } = Astro.props;
 const txt = t(idioma);
@@ -21,17 +21,17 @@ const p = tr(idioma, {
   pt: {
     caminhos: 'Caminhos do portal',
     fotos: 'Fotos',
-    linhas: { sobre: 'Trajetória, projetos e resultados', professores: 'Imersão gratuita e serviços de IA', pesquisa: 'Radar de Fomento e publicações', servicos: 'Palestras, treinamentos e propostas', dicas: 'Cursos e plataformas que recomendo' },
+    linhas: { sobre: 'Trajetória, pesquisas e resultados', professores: 'Imersão gratuita', pesquisa: 'Radar de Fomento', servicos: 'Palestras, treinamentos, workshops e consultoria', dicas: 'Cursos e plataformas que recomendo' },
   },
   en: {
     caminhos: 'Portal sections',
     fotos: 'Photos',
-    linhas: { sobre: 'Path, projects and results', professores: 'Free immersion and AI services', pesquisa: 'Radar de Fomento and publications', servicos: 'Talks, training and proposals', dicas: 'Courses and platforms I recommend' },
+    linhas: { sobre: 'Path, research and results', professores: 'Free immersion', pesquisa: 'Radar de Fomento', servicos: 'Talks, training, workshops and consulting', dicas: 'Courses and platforms I recommend' },
   },
   es: {
     caminhos: 'Caminos del portal',
     fotos: 'Fotos',
-    linhas: { sobre: 'Trayectoria, proyectos y resultados', professores: 'Inmersión gratuita y servicios de IA', pesquisa: 'Radar de Fomento y publicaciones', servicos: 'Charlas, formaciones y propuestas', dicas: 'Cursos y plataformas que recomiendo' },
+    linhas: { sobre: 'Trayectoria, investigación y resultados', professores: 'Inmersión gratuita', pesquisa: 'Radar de Fomento', servicos: 'Charlas, formaciones, talleres y consultoría', dicas: 'Cursos y plataformas que recomiendo' },
   },
 }) as { caminhos: string; fotos: string; linhas: Record<string, string> };
 
@@ -40,22 +40,21 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
     sobre: [
       { nome: 'Trajetória', texto: 'Quem sou, onde atuo e meus perfis.', url: para('sobre') },
       { nome: 'Destaques', texto: 'Conquistas e participações recentes.', url: para('sobre', '#destaques') },
+      { nome: 'Pesquisas e publicações', texto: 'Linhas de pesquisa, artigos e capítulos.', url: para('sobre', '#pesquisa') },
       { nome: 'Resultados dos estudantes', texto: 'Projetos e premiações das equipes que orientei.', url: para('estudantes') },
     ],
     professores: [
       { nome: 'Imersão gratuita', frase: 'Crie com IA. Transforme ensinando. Cresça como professor.', texto: '23, 24 e 25 de fevereiro, das 20h às 21h, online.', url: para('imersao') },
-      { nome: 'Planejamento da disciplina com IA', texto: 'Plano, aulas e materiais, em fase de testes.', url: para('planejamento') },
-      { nome: 'Todos os serviços', texto: 'O que existe hoje para professores.', url: para('professores') },
     ],
     pesquisa: [
       { nome: 'Radar de Fomento', texto: 'Do edital aberto à proposta submetida.', url: para('pesquisa') },
-      { nome: 'Publicações', texto: 'Artigos, capítulos e trabalhos de congresso.', url: para('pesquisa', '#publicacoes') },
     ],
     servicos: [
       { nome: 'Palestras', texto: 'IA, educação, inovação e cibersegurança.', url: para('palestras') },
       { nome: 'Treinamentos', texto: 'Para equipes docentes, gestores e empresas.', url: para('servicos', '#treinamentos') },
       { nome: 'Minicursos e workshops', texto: 'Formações práticas e oficinas.', url: para('servicos', '#minicursos') },
-      { nome: 'Solicitar proposta', texto: 'Conte o que a sua instituição precisa.', url: para('contratar') },
+      { nome: 'Consultoria', texto: 'Para instituições e empresas.', url: para('servicos', '#consultoria') },
+      { nome: 'Radar para startups', texto: 'Em breve' },
     ],
     dicas: [
       { nome: 'Cursos de computação', texto: 'Graduação na Universidade SENAI CIMATEC.', url: para('dicas') },
@@ -66,22 +65,21 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
     sobre: [
       { nome: 'My path', texto: 'Who I am, what I do and my profiles.', url: para('sobre') },
       { nome: 'Highlights', texto: 'Recent achievements and appearances.', url: para('sobre', '#destaques') },
+      { nome: 'Research and publications', texto: 'Research lines, articles and chapters.', url: para('sobre', '#pesquisa') },
       { nome: 'Student results', texto: 'Projects and awards of the teams I mentored.', url: para('estudantes') },
     ],
     professores: [
       { nome: 'Free immersion', frase: 'Create with AI. Transform by teaching. Grow as a teacher.', texto: '23, 24 and 25 February, 8 pm to 9 pm (Brasília), online, in Portuguese.', url: para('imersao') },
-      { nome: 'Course planning with AI', texto: 'Plan, classes and materials, in testing.', url: para('planejamento') },
-      { nome: 'All services', texto: 'What is available for teachers today.', url: para('professores') },
     ],
     pesquisa: [
       { nome: 'Radar de Fomento', texto: 'From open call to submitted proposal.', url: para('pesquisa') },
-      { nome: 'Publications', texto: 'Articles, chapters and conference papers.', url: para('pesquisa', '#publicacoes') },
     ],
     servicos: [
       { nome: 'Talks', texto: 'AI, education, innovation and cybersecurity.', url: para('palestras') },
       { nome: 'Training', texto: 'For teaching teams, managers and companies.', url: para('servicos', '#treinamentos') },
       { nome: 'Short courses and workshops', texto: 'Hands-on learning.', url: para('servicos', '#minicursos') },
-      { nome: 'Request a proposal', texto: 'Tell me what your institution needs.', url: para('contratar') },
+      { nome: 'Consulting', texto: 'For institutions and companies.', url: para('servicos', '#consultoria') },
+      { nome: 'Radar for startups', texto: 'Coming soon' },
     ],
     dicas: [
       { nome: 'Computing degrees', texto: 'Undergraduate programs at SENAI CIMATEC University.', url: para('dicas') },
@@ -92,22 +90,21 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
     sobre: [
       { nome: 'Trayectoria', texto: 'Quién soy, dónde actúo y mis perfiles.', url: para('sobre') },
       { nome: 'Destacados', texto: 'Logros y participaciones recientes.', url: para('sobre', '#destaques') },
+      { nome: 'Investigación y publicaciones', texto: 'Líneas de investigación, artículos y capítulos.', url: para('sobre', '#pesquisa') },
       { nome: 'Resultados de los estudiantes', texto: 'Proyectos y premios de los equipos que orienté.', url: para('estudantes') },
     ],
     professores: [
       { nome: 'Inmersión gratuita', frase: 'Cree con IA. Transforme enseñando. Crezca como docente.', texto: '23, 24 y 25 de febrero, de 20 h a 21 h (Brasilia), en línea, en portugués.', url: para('imersao') },
-      { nome: 'Planificación de la asignatura con IA', texto: 'Plan, clases y materiales, en fase de pruebas.', url: para('planejamento') },
-      { nome: 'Todos los servicios', texto: 'Lo que existe hoy para docentes.', url: para('professores') },
     ],
     pesquisa: [
       { nome: 'Radar de Fomento', texto: 'De la convocatoria abierta a la propuesta enviada.', url: para('pesquisa') },
-      { nome: 'Publicaciones', texto: 'Artículos, capítulos y trabajos de congreso.', url: para('pesquisa', '#publicacoes') },
     ],
     servicos: [
       { nome: 'Charlas', texto: 'IA, educación, innovación y ciberseguridad.', url: para('palestras') },
       { nome: 'Formaciones', texto: 'Para equipos docentes, gestores y empresas.', url: para('servicos', '#treinamentos') },
       { nome: 'Minicursos y talleres', texto: 'Formación práctica.', url: para('servicos', '#minicursos') },
-      { nome: 'Solicitar propuesta', texto: 'Cuente lo que su institución necesita.', url: para('contratar') },
+      { nome: 'Consultoría', texto: 'Para instituciones y empresas.', url: para('servicos', '#consultoria') },
+      { nome: 'Radar para startups', texto: 'Próximamente' },
     ],
     dicas: [
       { nome: 'Carreras de computación', texto: 'Grado en la Universidad SENAI CIMATEC.', url: para('dicas') },
@@ -132,11 +129,15 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
             <ul class="produtos" id={`produtos-${m}`}>
               {produtos[m].map((x) => (
                 <li class:list={[{ vitrine: x.frase }]}>
-                  <a href={x.url}>
-                    <strong>{x.nome}</strong>
-                    {x.frase && <span class="mao">{x.frase}</span>}
-                    <span>{x.texto}</span>
-                  </a>
+                  {x.url ? (
+                    <a class="produto" href={x.url}>
+                      <strong>{x.nome}</strong>
+                      {x.frase && <span class="mao">{x.frase}</span>}
+                      <span>{x.texto}</span>
+                    </a>
+                  ) : (
+                    <div class="produto reservado"><strong>{x.nome}</strong><span>{x.texto}</span></div>
+                  )}
                 </li>
               ))}
             </ul>
@@ -200,10 +201,11 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
 
   .caminhos .produtos { order: 2; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; border: 1px solid var(--m-700); border-radius: 22px; background: var(--m-950); }
   .com-script .caminho[aria-expanded='false'] + .produtos { display: none; }
-  .produtos li { flex: 1 1 220px; min-width: 0; }
+  .produtos li { flex: 1 1 200px; min-width: 0; }
   .produtos .vitrine { flex-grow: 2; }
-  .produtos a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px; border-radius: 14px; background: var(--m-900); border: 1px solid transparent; text-decoration: none; color: #fff; transition: background-color .2s, border-color .2s; }
+  .produto { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px; border-radius: 14px; background: var(--m-900); border: 1px solid transparent; text-decoration: none; color: #fff; transition: background-color .2s, border-color .2s; }
   .produtos a:hover, .produtos a:focus-visible { background: var(--m-800); border-color: var(--marca); color: #fff; }
+  .reservado { background: transparent; border: 1px dashed var(--m-700); }
   .produtos strong { font-size: 19px; line-height: 1.25; }
   .produtos span { font-size: 16px; line-height: 1.45; color: var(--m-100); }
   .produtos .mao { font: 600 28px/1.1 'Caveat Variable', cursive; color: var(--marca); text-wrap: balance; }
@@ -220,7 +222,7 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
     .caminho .seta { top: 50%; bottom: auto; margin-top: -9px; }
     .caminhos .produtos { flex-direction: column; padding: 8px; gap: 8px; }
     .produtos li { flex: none; }
-    .produtos a { padding: 14px 16px; }
+    .produto { padding: 14px 16px; }
   }
-  @media (prefers-reduced-motion: reduce) { .caminho, .caminho .seta, .produtos a { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .caminho, .caminho .seta, .produto { transition: none; } }
 </style>

@@ -16,6 +16,8 @@ export default defineConfig({
   trailingSlash: 'always',
   integrations: [
     sitemap({
+      // O painel de professores redireciona para a imersão (vercel.json).
+      filter: (url) => !/\/(ia-para-professores|ai-for-teachers|ia-para-docentes)\/$/.test(url),
       i18n: {
         defaultLocale: 'pt',
         locales: { pt: 'pt-BR', en: 'en', es: 'es' },
