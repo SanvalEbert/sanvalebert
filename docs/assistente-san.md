@@ -20,7 +20,7 @@ O San não lê as páginas sozinho: responde a partir de `src/data/san.ts`. Os t
 ## Configuração necessária (nunca commitar chave)
 
 1. Na plataforma OpenAI, crie uma chave de API no projeto destinado ao portal e ative o faturamento.
-2. Na **Vercel**, abra o projeto que realmente publica `sanvalebert.vercel.app` → **Settings → Environment Variables**.
+2. Na **Vercel**, abra o projeto que realmente publica `sanvalebert.com.br` → **Settings → Environment Variables**.
 3. Cadastre `OPENAI_API_KEY` como segredo do servidor, escolhendo os ambientes de Preview e Production desejados.
 4. Publique uma nova versão para carregar a variável. Nunca use prefixo `PUBLIC_` ou `VITE_` e nunca coloque a chave em HTML, JavaScript cliente, GitHub ou conversas.
 5. Configure notificações de consumo e orçamento na OpenAI; a cobrança é separada do ChatGPT Plus.
