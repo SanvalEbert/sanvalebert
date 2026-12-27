@@ -18,11 +18,11 @@ const texto = tr(idioma, {
   formatos: 'Modalidades',
   formatosTitulo: 'Escolha a experiência que faz sentido para você',
   artigos: [
-    { id:'palestras', nome:'Palestras', publico:'Eventos, escolas, universidades e organizações', texto:'Conversas fundamentadas em pesquisa sobre IA, inovação, cibersegurança, educação e profissões.', detalhes:'Conhecer temas e palestras', interesse:'Quero uma palestra' },
+    { id:'palestras', nome:'Palestras', publico:'Eventos, escolas, universidades e organizações', texto:'Conversas fundamentadas em pesquisa sobre IA, inovação, cibersegurança, educação e profissões.', detalhes:'Tenho interesse em palestra', interesse:'Quero uma palestra' },
     { id:'treinamentos', nome:'Treinamentos', publico:'Equipes docentes, gestores e empresas', texto:'Percursos de capacitação planejados para objetivos institucionais, com aplicações de IA no trabalho, na docência e na gestão.', detalhes:'Tenho interesse em treinamento', interesse:'Quero um treinamento' },
     { id:'minicursos', nome:'Minicursos', publico:'Profissionais, educadores e estudantes', texto:'Formações concentradas, orientadas a competências, para introduzir conceitos e experimentar ferramentas de forma prática.', detalhes:'Tenho interesse em minicurso', interesse:'Quero um minicurso' },
     { id:'workshops', nome:'Workshops', publico:'Equipes, eventos e comunidades de prática', texto:'Oficinas colaborativas com atividades, desafios e construção de soluções para problemas reais de ensino e aprendizagem.', detalhes:'Tenho interesse em workshop', interesse:'Quero um workshop' },
-    { id:'consultoria', nome:'Consultoria', publico:'Instituições e empresas', texto:'Apoio a projetos de IA, educação e tecnologia. O escopo é definido em conversa, a partir da sua necessidade.', detalhes:'Tenho interesse em consultoria', interesse:'Quero uma consultoria' },
+    { id:'consultoria', nome:'Consultoria de negócios', publico:'Instituições e empresas', texto:'Apoio a projetos de IA, educação e tecnologia. O escopo é definido em conversa, a partir da sua necessidade.', detalhes:'Tenho interesse em consultoria de negócios', interesse:'Quero uma consultoria' },
   ],
   caminhoRotulo: 'Como funciona',
   caminhoTitulo: 'Da ideia à experiência',
@@ -45,11 +45,11 @@ const texto = tr(idioma, {
   formatos: 'Formats',
   formatosTitulo: 'Choose the learning experience for you',
   artigos: [
-    { id:'palestras', nome:'Talks', publico:'Events, schools, universities and organizations', texto:'Research-grounded conversations about AI, innovation, cybersecurity, education and careers.', detalhes:'Explore topics and talks', interesse:'I am interested in a talk' },
+    { id:'palestras', nome:'Talks', publico:'Events, schools, universities and organizations', texto:'Research-grounded conversations about AI, innovation, cybersecurity, education and careers.', detalhes:'I am interested in a talk', interesse:'I am interested in a talk' },
     { id:'treinamentos', nome:'Training', publico:'Educators, managers and companies', texto:'Customized learning journeys for institutional goals, applying AI to work, teaching and management.', detalhes:'I am interested in training', interesse:'I am interested in training' },
     { id:'minicursos', nome:'Short courses', publico:'Professionals, educators and students', texto:'Focused competency-based learning with practical exercises and an introduction to tools and concepts.', detalhes:'I am interested in a short course', interesse:'I am interested in a short course' },
     { id:'workshops', nome:'Workshops', publico:'Teams, events and learning communities', texto:'Collaborative hands-on activities, challenges and solutions for real learning and teaching problems.', detalhes:'I am interested in a workshop', interesse:'I am interested in a workshop' },
-    { id:'consultoria', nome:'Consulting', publico:'Institutions and companies', texto:'Support for AI, education and technology projects. The scope is defined in conversation, based on what you need.', detalhes:'I am interested in consulting', interesse:'I am interested in consulting' },
+    { id:'consultoria', nome:'Business consulting', publico:'Institutions and companies', texto:'Support for AI, education and technology projects. The scope is defined in conversation, based on what you need.', detalhes:'I am interested in business consulting', interesse:'I am interested in consulting' },
   ],
   caminhoRotulo: 'How it works',
   caminhoTitulo: 'From an idea to a learning experience',
@@ -72,11 +72,11 @@ const texto = tr(idioma, {
   formatos: 'Modalidades',
   formatosTitulo: 'Elija la experiencia que tiene sentido para usted',
   artigos: [
-    { id:'palestras', nome:'Charlas', publico:'Eventos, escuelas, universidades y organizaciones', texto:'Conversaciones basadas en investigación sobre IA, innovación, ciberseguridad, educación y carreras.', detalhes:'Conocer temas y charlas', interesse:'Me interesa una charla' },
+    { id:'palestras', nome:'Charlas', publico:'Eventos, escuelas, universidades y organizaciones', texto:'Conversaciones basadas en investigación sobre IA, innovación, ciberseguridad, educación y carreras.', detalhes:'Me interesa una charla', interesse:'Me interesa una charla' },
     { id:'treinamentos', nome:'Formaciones', publico:'Docentes, directivos y empresas', texto:'Recorridos de aprendizaje a medida de los objetivos institucionales, aplicando la IA al trabajo, la enseñanza y la gestión.', detalhes:'Me interesa una formación', interesse:'Me interesa una formación' },
     { id:'minicursos', nome:'Minicursos', publico:'Profesionales, docentes y estudiantes', texto:'Aprendizaje enfocado en competencias, con ejercicios prácticos y una introducción a herramientas y conceptos.', detalhes:'Me interesa un minicurso', interesse:'Me interesa un minicurso' },
     { id:'workshops', nome:'Talleres', publico:'Equipos, eventos y comunidades de aprendizaje', texto:'Actividades colaborativas y prácticas, desafíos y soluciones para problemas reales de enseñanza y aprendizaje.', detalhes:'Me interesa un taller', interesse:'Me interesa un taller' },
-    { id:'consultoria', nome:'Consultoría', publico:'Instituciones y empresas', texto:'Apoyo a proyectos de IA, educación y tecnología. El alcance se define en conversación, a partir de su necesidad.', detalhes:'Me interesa una consultoría', interesse:'Me interesa una consultoría' },
+    { id:'consultoria', nome:'Consultoría de negocios', publico:'Instituciones y empresas', texto:'Apoyo a proyectos de IA, educación y tecnología. El alcance se define en conversación, a partir de su necesidad.', detalhes:'Me interesa una consultoría de negocios', interesse:'Me interesa una consultoría' },
   ],
   caminhoRotulo: 'Cómo funciona',
   caminhoTitulo: 'De una idea a una experiencia de aprendizaje',
@@ -94,7 +94,7 @@ const urlInteresse = (assunto: string) => `${contatoWhatsApp}?text=${encodeURICo
 ---
 
 <Base idioma={idioma} pagina="servicos" titulo={texto.titulo} descricao={texto.descricao}>
-  <CapaPagina idioma={idioma} pagina="servicos" atalhos={texto.artigos.map((a) => ({ nome: a.nome, url: `#${a.id}` }))}>
+  <CapaPagina idioma={idioma} pagina="servicos" atalhos={texto.artigos.map((a) => ({ nome: a.nome, url: `#${a.id}`, especial: a.id === 'consultoria' }))}>
     <h1>{texto.titulo1} <em>{texto.titulo2}</em></h1>
     <p class="abertura">{texto.resumo}</p>
     <a class="botao" href={link('contratar', idioma)}>{texto.contato}</a>
@@ -107,17 +107,16 @@ const urlInteresse = (assunto: string) => `${contatoWhatsApp}?text=${encodeURICo
     </div>
     <div class="grade-servicos">
       {texto.artigos.map(servico => (
-        <article class="servico" id={servico.id}>
+        <article class:list={['servico', { especial: servico.id === 'consultoria' }]} id={servico.id}>
           <div>
             <h3>{servico.nome}</h3>
             <p class="apoio">{servico.publico}</p>
           </div>
           <p>{servico.texto}</p>
           <div class="acoes-servico">
-            <a class="botao" href={servico.id === 'palestras' ? link('palestras', idioma) : urlInteresse(servico.nome)}>
+            <a class="botao" href={urlInteresse(servico.nome)}>
               {servico.detalhes}
             </a>
-            {servico.id === 'palestras' && <a class="italico" href={urlInteresse(servico.nome)}>{tr(idioma, { pt: 'Tenho interesse', en: 'I am interested', es: 'Me interesa' })}</a>}
             {/* O cadastro em teste aceita só as quatro primeiras modalidades. */}
             {servico.id !== 'consultoria' && <button type="button" class="botao botao-piloto" hidden data-cadastro-modalidade-link={servico.id} data-nome-servico={servico.nome}>
               {tr(idioma, { pt: 'Registrar interesse com Google · teste', en: 'Register interest with Google · test', es: 'Registrar interés con Google · prueba' })}
@@ -199,6 +198,11 @@ const urlInteresse = (assunto: string) => `${contatoWhatsApp}?text=${encodeURICo
 
 <style>
   .servico {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,290px);gap:20px clamp(28px,4vw,56px);align-items:center;padding:30px 0;border-top:1px solid var(--fio);scroll-margin-top:24px;}
+  /* Consultoria de negócios: oferta à parte das formações. */
+  .especial {margin-top:14px;padding:clamp(26px,3vw,40px);border:0;border-radius:20px;background:var(--m-700);}
+  .especial .apoio {color:var(--m-100);}
+  .especial .acoes-servico .botao {background:var(--marca);color:var(--m-950);}
+  .especial .acoes-servico .botao:hover {background:var(--marca-clara);}
   .servico:target h3 {color:var(--ciano);}
   .servico h3 {font-size:clamp(28px,2.8vw,38px);letter-spacing:-.02em;margin-bottom:6px;}
   .acoes-servico {display:grid;gap:8px;justify-items:start;}

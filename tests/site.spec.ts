@@ -879,15 +879,16 @@ test('ícones da marca estão publicados', async ({ page }) => {
   }
 });
 
-test('Serviços exibe cinco modalidades e preserva a página de palestras', async ({ page }) => {
+test('Serviços exibe cinco modalidades, cada uma com um só botão de interesse', async ({ page }) => {
   await abrir(page, '/servicos/');
   const cards = page.locator('.grade-servicos article');
   await expect(cards).toHaveCount(5);
-  for (const nome of ['Palestras', 'Treinamentos', 'Minicursos', 'Workshops', 'Consultoria']) {
+  for (const nome of ['Palestras', 'Treinamentos', 'Minicursos', 'Workshops', 'Consultoria de negócios']) {
     await expect(cards.getByRole('heading', { name: nome, exact: true })).toHaveCount(1);
   }
-  await cards.first().getByRole('link', { name: 'Conhecer temas e palestras' }).click();
-  await expect(page).toHaveURL(/\/palestras\/$/);
+  const palestra = cards.first().getByRole('link');
+  await expect(palestra).toHaveText('Tenho interesse em palestra');
+  await expect(palestra).toHaveAttribute('href', /^https:\/\/wa\.me\//);
 });
 
 test('interesse é contato explícito e não formulário de coleta de dados', async ({ page }) => {

@@ -50,7 +50,6 @@ export const grupos: Partial<Record<Pagina, Pagina[]>> = {
 /** Radar de Fomento: plataforma própria, em português, com conta individual. */
 export const radarFomento = {
   site: 'https://fomento.sanvalebert.com.br/',
-  manual: 'https://fomento.sanvalebert.com.br/manual',
 } as const;
 
 /** WhatsApp para propostas de palestras, eventos e formações. */

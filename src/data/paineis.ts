@@ -18,7 +18,7 @@ export const fotoArea: Record<string, FotoPainel> = {
   dicas: retrato,
 };
 
-/** Fotos da capa das páginas internas: a principal, colorida, e a segunda, em azul. */
+/** Fotos da capa das páginas internas: as duas inteiras e do mesmo tamanho. */
 export const fotosCapa: Partial<Record<Pagina, [FotoPainel, FotoPainel]>> = {
   pesquisa: [aplausos, jaqueta],
   servicos: [microfone, sala],

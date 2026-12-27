@@ -15,8 +15,7 @@ const radar = tr(idioma, {
     chamada: 'Do edital aberto à proposta submetida.',
     texto: 'O Radar de Fomento acompanha as chamadas de fomento à pesquisa, lê cada edital e indica quem da sua base de pesquisadores pode compor a equipe.',
     acessar: 'Acessar o Radar de Fomento',
-    manual: 'Manual do usuário',
-    conta: 'Cada conta é individual e privada.',
+    aviso: '',
     novaAba: 'abre em nova aba',
     tela: 'Tela inicial do Radar de Fomento, com chamadas abertas, filtros por agência e as cinco etapas no topo',
     etapasTitulo: 'O que a plataforma faz',
@@ -33,8 +32,7 @@ const radar = tr(idioma, {
     chamada: 'From open call to submitted proposal.',
     texto: 'Radar de Fomento tracks research funding calls, reads each call document and suggests who in your researcher base can join the team.',
     acessar: 'Open Radar de Fomento',
-    manual: 'User guide',
-    conta: 'Each account is individual and private. The platform is in Portuguese.',
+    aviso: 'The platform is in Portuguese.',
     novaAba: 'opens in a new tab',
     tela: 'Radar de Fomento home screen, in Portuguese, with open calls, filters by agency and the five steps at the top',
     etapasTitulo: 'What the platform does',
@@ -51,8 +49,7 @@ const radar = tr(idioma, {
     chamada: 'De la convocatoria abierta a la propuesta enviada.',
     texto: 'Radar de Fomento sigue las convocatorias de financiación de la investigación, lee cada convocatoria e indica quién de su base de investigadores puede integrar el equipo.',
     acessar: 'Abrir Radar de Fomento',
-    manual: 'Manual del usuario',
-    conta: 'Cada cuenta es individual y privada. La plataforma está en portugués.',
+    aviso: 'La plataforma está en portugués.',
     novaAba: 'se abre en una pestaña nueva',
     tela: 'Pantalla inicial de Radar de Fomento, en portugués, con convocatorias abiertas, filtros por agencia y las cinco etapas arriba',
     etapasTitulo: 'Qué hace la plataforma',
@@ -74,9 +71,8 @@ const radar = tr(idioma, {
    <p class="abertura">{radar.texto}</p>
    <div class="linha">
     <a class="botao" href={radarFomento.site} target="_blank" rel="noopener">{radar.acessar} <span aria-hidden="true">↗</span><span class="so-leitor"> ({radar.novaAba})</span></a>
-    <a class="italico" href={radarFomento.manual} target="_blank" rel="noopener">{radar.manual} <span aria-hidden="true">↗</span><span class="so-leitor"> ({radar.novaAba})</span></a>
    </div>
-   <p class="apoio">{radar.conta}</p>
+   {radar.aviso && <p class="apoio">{radar.aviso}</p>}
   </CapaPagina>
   <div class="conteudo radar-faz">
    <h2 class="radar-etapas-titulo">{radar.etapasTitulo}</h2>
