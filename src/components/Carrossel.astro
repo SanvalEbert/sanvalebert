@@ -172,7 +172,7 @@ const rotulos = {
     height: 44px;
     display: inline-grid;
     place-items: center;
-    border: 1px solid rgba(130, 232, 242, .45);
+    border: 1px solid rgba(33, 196, 206, .45);
     border-radius: 50%;
     background: var(--painel);
     color: var(--papel);
@@ -182,7 +182,7 @@ const rotulos = {
     transition: border-color .2s ease, background .2s ease;
   }
   .controles button[hidden] { display: none; }
-  .controles button:hover:not(:disabled) { border-color: var(--ciano); background: #12284a; }
+  .controles button:hover:not(:disabled) { border-color: var(--ciano); background: #0c2a43; }
   .controles button:disabled { opacity: .35; cursor: default; }
   .contagem { font-family: var(--mono); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--nevoa); min-width: 3.5em; text-align: center; }
 
@@ -190,7 +190,7 @@ const rotulos = {
   .pausa.pausado .icone-continuar { display: block; }
 
   /* Barra fina que mostra quanto falta para o próximo item. */
-  .progresso { flex: 0 1 120px; height: 2px; border-radius: 2px; background: rgba(139, 188, 255, .2); overflow: hidden; }
+  .progresso { flex: 0 1 120px; height: 2px; border-radius: 2px; background: rgba(33, 196, 206, .2); overflow: hidden; }
   .progresso span { display: block; height: 100%; width: 100%; background: var(--ciano); transform-origin: left; transform: scaleX(0); }
   .rodando .progresso span { animation: encher linear forwards; }
   @keyframes encher { to { transform: scaleX(1); } }

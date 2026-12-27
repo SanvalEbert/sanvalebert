@@ -18,6 +18,12 @@ const paginas = [
   { rota: '/en/students/', idioma: 'en' },
   { rota: '/es/', idioma: 'es' },
   { rota: '/es/investigacion/', idioma: 'es' },
+  { rota: '/sobre/', idioma: 'pt-BR' },
+  { rota: '/en/about/', idioma: 'en' },
+  { rota: '/es/sobre-mi/', idioma: 'es' },
+  { rota: '/dicas/', idioma: 'pt-BR' },
+  { rota: '/en/tips/', idioma: 'en' },
+  { rota: '/es/consejos/', idioma: 'es' },
   { rota: '/es/resultados/', idioma: 'es' },
   { rota: '/es/charlas/', idioma: 'es' },
   { rota: '/es/servicios/', idioma: 'es' },
@@ -97,15 +103,18 @@ test('seletor de idioma mostra as siglas PT, EN e ES com o idioma atual marcado'
   }
 });
 
-test('a versão em espanhol traduz a página inicial, os destaques e o San', async ({ page }) => {
+test('a versão em espanhol traduz a abertura, Sobre mí, Consejos e o San', async ({ page }) => {
   await abrir(page, '/es/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('quienes enseñan');
-  await expect(page.getByRole('heading', { level: 2, name: 'Sobre mí' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Destacados' })).toContainText('BATV');
-  await expect(page.getByRole('heading', { level: 2, name: 'Consejos y formación' })).toBeVisible();
-  await expect(page.getByRole('article', { name: /Estudie en la Universidad SENAI CIMATEC/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Para investigadores/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Pregunte a San/ })).toBeVisible();
   await expect(page.locator('main')).not.toContainText(/Conheça|Pesquisa e publicações|Dicas e treinamentos/);
+  await abrir(page, '/es/sobre-mi/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Sobre mí' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Destacados' })).toContainText('BATV');
+  await abrir(page, '/es/consejos/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Consejos y formación' })).toBeVisible();
+  await expect(page.getByRole('article', { name: /Estudie en la Universidad SENAI CIMATEC/ })).toBeVisible();
 });
 
 test('inscrição na própria página: valida, envia e mostra o link do grupo', async ({ page }) => {
@@ -251,9 +260,9 @@ async function abrirMenu(page: Page) {
 
 test('menu tem os cinco itens na ordem definida e leva a páginas existentes, nos três idiomas', async ({ page }) => {
   for (const [rota, menu, itens] of [
-    ['/', 'Menu principal', [['Sobre mim', '/#sobre'], ['Para professores', '/ia-para-professores/'], ['Para pesquisadores', '/pesquisa/'], ['Consultoria e Negócios', '/servicos/'], ['Dicas e Treinamentos', '/#noticias']]],
-    ['/en/', 'Main menu', [['About me', '/en/#sobre'], ['For teachers', '/en/ai-for-teachers/'], ['For researchers', '/en/research/'], ['Consulting and Business', '/en/services/'], ['Tips and Training', '/en/#noticias']]],
-    ['/es/', 'Menú principal', [['Sobre mí', '/es/#sobre'], ['Para docentes', '/es/ia-para-docentes/'], ['Para investigadores', '/es/investigacion/'], ['Consultoría y Negocios', '/es/servicios/'], ['Consejos y Formación', '/es/#noticias']]],
+    ['/pesquisa/', 'Menu principal', [['Sobre mim', '/sobre/'], ['Para professores', '/ia-para-professores/'], ['Para pesquisadores', '/pesquisa/'], ['Consultoria e Negócios', '/servicos/'], ['Dicas e Treinamentos', '/dicas/']]],
+    ['/en/research/', 'Main menu', [['About me', '/en/about/'], ['For teachers', '/en/ai-for-teachers/'], ['For researchers', '/en/research/'], ['Consulting and Business', '/en/services/'], ['Tips and Training', '/en/tips/']]],
+    ['/es/investigacion/', 'Menú principal', [['Sobre mí', '/es/sobre-mi/'], ['Para docentes', '/es/ia-para-docentes/'], ['Para investigadores', '/es/investigacion/'], ['Consultoría y Negocios', '/es/servicios/'], ['Consejos y Formación', '/es/consejos/']]],
   ] as [string, string, string[][]][]) {
     await abrir(page, rota);
     await abrirMenu(page);
@@ -265,7 +274,7 @@ test('menu tem os cinco itens na ordem definida e leva a páginas existentes, no
 
 test('botão Menu abre, fecha com Esc e devolve o foco', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
-  await abrir(page, '/');
+  await abrir(page, '/pesquisa/');
   const botao = page.getByRole('button', { name: 'Menu', exact: true });
   const lista = page.locator('#menu-principal');
   await expect(lista).toBeHidden();
@@ -279,13 +288,12 @@ test('botão Menu abre, fecha com Esc e devolve o foco', async ({ page }) => {
   await expect(botao).toBeFocused();
   await botao.click();
   await page.getByRole('link', { name: 'Dicas e Treinamentos', exact: true }).click();
-  await expect(lista).toBeHidden();
-  await expect(page.locator('#noticias')).toBeInViewport();
+  await expect(page).toHaveURL(/\/dicas\/$/);
 });
 
 test('menu cabe em uma linha a partir de 1241 px, com a marca legível', async ({ page }) => {
   await page.setViewportSize({ width: 1241, height: 800 });
-  for (const rota of ['/', '/en/', '/es/']) {
+  for (const rota of ['/pesquisa/', '/en/research/', '/es/investigacion/']) {
     await abrir(page, rota);
     const marca = (await page.locator('.identidade').boundingBox())!;
     const menu = (await page.locator('.menu').boundingBox())!;
@@ -511,7 +519,7 @@ test('cabeçalho mostra a conta conectada e leva ao painel', async ({ page }) =>
 });
 
 test('o botão de voltar ao topo aparece ao rolar e leva ao início', async ({ page }) => {
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   const botao = page.getByRole('link', { name: 'Voltar ao topo' });
   await expect(botao).toBeHidden();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -528,7 +536,7 @@ test('o VLibras está nas páginas em português e fora das páginas em inglês'
 });
 
 test('links externos abrem em nova aba com rel seguro; links internos ficam na mesma aba', async ({ page }) => {
-  for (const rota of ['/', '/pesquisa/', '/estudantes/', '/es/']) {
+  for (const rota of ['/sobre/', '/dicas/', '/pesquisa/', '/estudantes/', '/es/sobre-mi/']) {
     await abrir(page, rota);
     const externos = page.locator('a[href^="http"]:not([href^="http://localhost"])');
     expect(await externos.count()).toBeGreaterThan(3);
@@ -540,17 +548,83 @@ test('links externos abrem em nova aba com rel seguro; links internos ficam na m
   }
 });
 
-test('a página inicial não oferece contratação', async ({ page }) => {
-  for (const rota of ['/', '/en/']) {
+test('abertura: cinco botões abrem os produtos, um submenu por vez, sem campo de busca', async ({ page }) => {
+  for (const [rota, nav, nomes] of [
+    ['/', 'Caminhos do portal', ['Sobre mim', 'Para professores', 'Para pesquisadores', 'Consultoria e Negócios', 'Dicas e Treinamentos']],
+    ['/en/', 'Portal sections', ['About me', 'For teachers', 'For researchers', 'Consulting and Business', 'Tips and Training']],
+    ['/es/', 'Caminos del portal', ['Sobre mí', 'Para docentes', 'Para investigadores', 'Consultoría y Negocios', 'Consejos y Formación']],
+  ] as [string, string, string[]][]) {
     await abrir(page, rota);
-    await expect(page.locator('a[href*="wa.me"], a[href$="/contratar/"], a[href$="/en/hire/"]')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /Contratar|Hire me|proposta|proposal/ })).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText('Inteligência Artificial para Professores');
+    await expect(page.locator('main input')).toHaveCount(0);
+    await expect(page.locator('#menu-principal')).toHaveCount(0);
+    const caminhos = page.getByRole('navigation', { name: nav });
+    await expect(caminhos.getByRole('button')).toHaveCount(5);
+    await expect(caminhos.getByRole('link')).toHaveCount(0);
+    for (const nome of nomes) {
+      const botao = caminhos.getByRole('button', { name: new RegExp('^' + nome) });
+      await botao.click();
+      await expect(botao).toHaveAttribute('aria-expanded', 'true');
+      await expect(caminhos.locator('[aria-expanded="true"]')).toHaveCount(1);
+      await expect(caminhos.locator('.produtos:visible')).toHaveCount(1);
+      const largura = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(largura).toBeLessThanOrEqual(0);
+    }
+    const resultado = await new AxeBuilder({ page }).include('main').analyze();
+    expect(resultado.violations.map((v) => v.id)).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(caminhos.locator('.produtos:visible')).toHaveCount(0);
+    await expect(caminhos.getByRole('button').last()).toBeFocused();
+  }
+});
+
+test('abertura: os submenus levam à imersão, ao Radar de Fomento e às seções certas', async ({ page }) => {
+  await abrir(page, '/');
+  const caminhos = page.getByRole('navigation', { name: 'Caminhos do portal' });
+  await caminhos.getByRole('button', { name: /^Para professores/ }).click();
+  const imersao = caminhos.getByRole('link', { name: /Imersão gratuita/ });
+  await expect(imersao).toContainText('Crie com IA. Transforme ensinando. Cresça como professor.');
+  await expect(imersao).toHaveAttribute('href', '/ia-para-professores/imersao/');
+  await caminhos.getByRole('button', { name: /^Para pesquisadores/ }).click();
+  await expect(caminhos.getByRole('link').first()).toContainText('Radar de Fomento');
+  // Toda âncora dos submenus existe na página de destino.
+  const destinos = await page.locator('.produtos a[href*="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+  expect(destinos.length).toBeGreaterThan(3);
+  for (const destino of destinos) {
+    const [rota, ancora] = destino.split('#');
+    const html = await (await page.request.get(rota)).text();
+    expect(html, destino).toContain(`id="${ancora}"`);
+  }
+});
+
+test('abertura sem JavaScript mostra todos os produtos', async ({ browser }) => {
+  const contexto = await browser.newContext({ javaScriptEnabled: false });
+  const page = await contexto.newPage();
+  await page.goto('/');
+  await expect(page.locator('.produtos:visible')).toHaveCount(5);
+  await contexto.close();
+});
+
+test('abertura traz o carrossel com as fotos de Sanval', async ({ page }) => {
+  await abrir(page, '/');
+  const carrossel = page.getByRole('region', { name: 'Fotos', exact: true });
+  await expect(carrossel.locator('img')).toHaveCount(4);
+  for (const img of await carrossel.locator('img').all()) await expect(img).toHaveAttribute('alt', /Sanval Ebert/);
+  await expect(carrossel.getByRole('button', { name: 'Pausar a passagem automática' })).toBeVisible();
+});
+
+test('Para pesquisadores abre com o Radar de Fomento e as publicações vêm depois', async ({ page }) => {
+  for (const rota of ['/pesquisa/', '/en/research/', '/es/investigacion/']) {
+    await abrir(page, rota);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Radar de Fomento');
+    await expect(page.locator('main > section').first()).toHaveAttribute('id', 'radar');
+    await expect(page.locator('#radar .radar-etapas > li')).toHaveCount(5);
+    await expect(page.locator('#radar a').first()).toHaveAttribute('href', 'https://fomento.sanvalebert.com.br/');
+    await expect(page.locator('#publicacoes')).toHaveCount(1);
   }
 });
 
 test('destaques ficam em carrossel com links para as redes', async ({ page }) => {
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   const carrossel = page.getByRole('region', { name: 'Destaques' });
   const slides = carrossel.locator('.faixa > li');
   await expect(slides).toHaveCount(2);
@@ -573,14 +647,14 @@ test('destaques ficam em carrossel com links para as redes', async ({ page }) =>
 
 test('carrossel de destaques passa sozinho e respeita quem pede menos movimento', async ({ page }) => {
   await page.clock.install();
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   const carrossel = page.getByRole('region', { name: 'Destaques' });
   await page.mouse.move(0, 0);
   await expect(carrossel.locator('[data-atual]')).toHaveText('1');
   await page.clock.runFor(7500);
   await expect(carrossel.locator('[data-atual]')).toHaveText('2');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   await page.clock.runFor(15000);
   await expect(page.getByRole('region', { name: 'Destaques' }).locator('[data-atual]')).toHaveText('1');
   await expect(page.getByRole('region', { name: 'Destaques' }).getByRole('button', { name: 'Pausar a passagem automática' })).toBeHidden();
@@ -588,7 +662,7 @@ test('carrossel de destaques passa sozinho e respeita quem pede menos movimento'
 
 test('dicas e treinamentos passam sozinhas em carrossel, com setas para voltar', async ({ page }) => {
   await page.clock.install();
-  await abrir(page, '/');
+  await abrir(page, '/dicas/');
   const carrossel = page.getByRole('region', { name: 'Dicas e treinamentos' });
   await page.mouse.move(0, 0);
   await expect(carrossel.locator('[data-atual]')).toHaveText('1');
@@ -600,9 +674,9 @@ test('dicas e treinamentos passam sozinhas em carrossel, com setas para voltar',
 });
 
 test('dicas e treinamentos mostram as quatro notas de curadoria com link de acesso', async ({ page }) => {
-  for (const [rota, titulo, botao] of [['/', 'Dicas e treinamentos', 'Acessar'], ['/en/', 'Tips and training', 'Visit']]) {
+  for (const [rota, titulo, botao] of [['/dicas/', 'Dicas e treinamentos', 'Acessar'], ['/en/tips/', 'Tips and training', 'Visit']]) {
     await abrir(page, rota);
-    const secao = page.locator('section', { has: page.getByRole('heading', { level: 2, name: titulo }) });
+    const secao = page.locator('section', { has: page.getByRole('heading', { level: 1, name: titulo }) });
     const cartoes = secao.locator('[data-carrossel] .nota-curadoria');
     await expect(cartoes).toHaveCount(4);
     for (const cartao of await cartoes.all()) {
@@ -614,14 +688,14 @@ test('dicas e treinamentos mostram as quatro notas de curadoria com link de aces
       await expect(link).toHaveAttribute('rel', /noopener/);
     }
   }
-  await abrir(page, '/');
+  await abrir(page, '/dicas/');
   for (const url of ['https://www.microsoft.com/pt-br/microsoft-learn', 'https://skillbuilder.aws/', 'https://training.fortinet.com/', 'https://aws.amazon.com/pt/startups/']) {
     await expect(page.locator(`a[href="${url}"]`)).toHaveCount(1);
   }
 });
 
 test('cartão da Universidade SENAI CIMATEC destaca os cursos de computação', async ({ page }) => {
-  await abrir(page, '/');
+  await abrir(page, '/dicas/');
   const uni = page.getByRole('article', { name: /Estude na Universidade SENAI CIMATEC/ });
   await expect(uni).toBeVisible();
   await expect(uni).toContainText('Eu recomendo.');
@@ -660,7 +734,7 @@ test('navega até o rodapé e retorna ao topo', async ({ page }) => {
 
 test('fotos da abertura se alternam, sem moldura, com controles acessíveis', async ({ page }) => {
   await page.clock.install();
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   const fotos = page.getByRole('region', { name: 'Fotos de Sanval Ebert' });
   await expect(fotos.locator('img')).toHaveCount(5);
   for (const img of await fotos.locator('img').all()) await expect(img).toHaveAttribute('alt', /Sanval Ebert/);
@@ -674,17 +748,17 @@ test('fotos da abertura se alternam, sem moldura, com controles acessíveis', as
 });
 
 test('apresentação leva aos perfis', async ({ page }) => {
-  await abrir(page, '/');
+  await abrir(page, '/pesquisa/');
   await abrirMenu(page);
   await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Sobre mim' }).click();
-  await expect(page.locator('#sobre')).toBeInViewport();
+  await expect(page).toHaveURL(/\/sobre\/$/);
   await expect(page.locator('#sobre')).not.toContainText('CPC 5');
   await expect(page.locator('#sobre')).not.toContainText('IGC 5');
   await expect(page.locator('#sobre').getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', 'https://www.linkedin.com/in/sanval-ebert/');
 });
 
 test('Pesquisa permite encontrar publicações por assunto e área', async ({ page }) => {
- await abrir(page, '/');
+ await abrir(page, '/sobre/');
  await abrirMenu(page);
  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Para pesquisadores' }).click();
  await expect(page).toHaveURL(/\/pesquisa\/$/);

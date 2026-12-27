@@ -1,0 +1,136 @@
+---
+// Dicas e treinamentos: cursos da Universidade SENAI CIMATEC e plataformas recomendadas.
+import { tr } from '../i18n/tr';
+import Base from '../layouts/Base.astro';
+import type { Idioma } from '../data/site';
+import { categorias, noticias } from '../data/noticias';
+import { universidade as uni } from '../data/universidade';
+import Carrossel from './Carrossel.astro';
+import { t } from '../i18n/textos';
+
+interface Props { idioma: Idioma }
+
+const { idioma } = Astro.props;
+const i = t(idioma).inicio;
+---
+
+<Base idioma={idioma} pagina="dicas" titulo={`${i.noticiasTitulo} · Sanval Ebert`} descricao={i.noticiasTexto}>
+  <section class="conteudo secao" aria-labelledby="dicas-titulo">
+    <div class="cabeca-secao">
+      <p class="rotulo destaque">{i.noticiasRotulo}</p>
+      <h1 id="dicas-titulo" class="titulo-pagina">{i.noticiasTitulo}</h1>
+      <p class="apoio nota">{i.noticiasTexto}</p>
+    </div>
+    <article class="universidade" aria-labelledby="uni-titulo">
+      <div class="uni-intro">
+        <p class="rotulo destaque">{uni.rotulo[idioma]}</p>
+        <h2 id="uni-titulo">{uni.titulo[idioma]} <span class="uni-recomendo">{uni.recomendo[idioma]}</span></h2>
+        <p class="uni-resumo">{uni.resumo[idioma]}</p>
+        <dl class="uni-indicadores">
+          {uni.indicadores.map((d) => <div><dt>{d.valor}</dt><dd>{d.texto[idioma]}</dd></div>)}
+        </dl>
+      </div>
+      <div class="uni-cursos">
+        <p class="apoio uni-nota">{uni.nota[idioma]}</p>
+        <ul>
+          {uni.cursos.map((c) => (
+            <li>
+              <a class="curso" href={c.url} rel="noopener" target="_blank">
+                <span class="curso-nome">{c.nome[idioma]}</span>
+                <span class="curso-dados">{c.formato[idioma]} · {c.duracao[idioma]}</span>
+                <span class="curso-seta" aria-hidden="true">↗</span>
+                <span class="so-leitor"> ({uni.botaoCurso[idioma]}, {tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' })})</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <p class="uni-outros">
+          {uni.outrosTitulo[idioma]}{' '}
+          {uni.outros.map((o, k) => <>{k > 0 && <span aria-hidden="true"> · </span>}<a href={o.url} rel="noopener" target="_blank">{o.rotulo[idioma]}<span class="so-leitor"> — {uni.nome} ({tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' })})</span></a></>)}
+        </p>
+      </div>
+    </article>
+
+    <h2 id="plataformas" class="plataformas-titulo">{tr(idioma, { pt: 'Plataformas que recomendo', en: 'Platforms I recommend', es: 'Plataformas que recomiendo' })}</h2>
+    <Carrossel idioma={idioma} rotulo={i.noticiasTitulo} automatico={7000}>
+      {noticias.map((n, k) => (
+        <li class="nota-curadoria" aria-roledescription={tr(idioma, { pt: 'item', en: 'slide', es: 'diapositiva' })} aria-label={`${k + 1} / ${noticias.length}`}>
+          <div class="nota-plataforma">
+            <p class="nota-numero" aria-hidden="true">{String(k + 1).padStart(2, '0')}</p>
+            <p class="apoio">{n.fonte} · {categorias[n.categoria][idioma]}</p>
+            <h3>{n.titulo[idioma]}</h3>
+            {n.etiquetas && <p class="nota-etiquetas">{n.etiquetas.map((e) => e[idioma]).join(' · ')}</p>}
+          </div>
+          <blockquote class="nota-texto">
+            <p class="rotulo destaque">{tr(idioma, { pt: 'Por que recomendo', en: 'Why I recommend it', es: 'Por qué lo recomiendo' })}</p>
+            <p>{n.porque[idioma]}</p>
+            <a class="nota-link" href={n.url} rel="noopener" target="_blank">{i.noticiasElo} {n.titulo[idioma]}<span class="so-leitor"> ({tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' })})</span> <span aria-hidden="true">↗</span></a>
+          </blockquote>
+        </li>
+      ))}
+    </Carrossel>
+  </section>
+</Base>
+
+<style>
+  .nota { max-width: 40em; }
+
+  .universidade {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 28px clamp(32px, 5vw, 72px);
+    margin-bottom: clamp(48px, 6vw, 72px);
+    padding-bottom: clamp(40px, 5vw, 56px);
+    border-bottom: 1px solid var(--fio);
+  }
+  .uni-intro { display: flex; flex-direction: column; gap: 16px; }
+  .universidade h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -.02em; }
+  .uni-resumo { color: #cfe0ec; font-size: 17px; line-height: 1.65; max-width: 34em; }
+  .uni-recomendo { display: block; color: var(--ciano); }
+  .uni-indicadores { margin: 8px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .uni-indicadores div { padding-top: 14px; border-top: 1px solid rgba(33, 196, 206, .35); }
+  .uni-indicadores dt { font-size: clamp(30px, 3vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--papel); }
+  .uni-indicadores dd { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--nevoa); }
+  @media (max-width: 480px) { .uni-indicadores { grid-template-columns: 1fr; } }
+  .uni-cursos { display: flex; flex-direction: column; gap: 6px; }
+  .uni-nota { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
+  .uni-cursos ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(33, 196, 206, .35); }
+  .curso {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "nome seta" "dados seta";
+    gap: 6px 16px;
+    align-items: center;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--fio);
+    text-decoration: none;
+  }
+  .curso-nome { grid-area: nome; font-size: clamp(21px, 2.1vw, 27px); font-weight: 650; line-height: 1.2; letter-spacing: -.01em; transition: color .2s ease; }
+  .curso-dados { grid-area: dados; font-family: var(--mono); font-size: 12px; color: var(--nevoa); }
+  .curso-seta { grid-area: seta; font-size: 22px; color: var(--ciano); transition: transform .2s ease; }
+  .curso:hover { color: var(--papel); }
+  .curso:hover .curso-nome { color: var(--ciano); }
+  .curso:hover .curso-seta { transform: translate(3px, -3px); }
+  .uni-outros { margin-top: 14px; color: #cfe0ec; font-size: 15px; line-height: 1.7; }
+  .uni-outros a { color: var(--ciano); text-underline-offset: .2em; }
+  @media (max-width: 860px) { .universidade { grid-template-columns: 1fr; } }
+
+  .nota-curadoria {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 28px clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .nota-plataforma { display: flex; flex-direction: column; gap: 10px; }
+  .nota-numero { font-family: var(--mono); font-size: 13px; color: var(--ciano); letter-spacing: .1em; }
+  .nota-plataforma h3 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.02; letter-spacing: -.035em; }
+  .nota-etiquetas { font-family: var(--mono); font-size: 12px; color: var(--nevoa); letter-spacing: .04em; }
+  .nota-texto { margin: 0; padding: 4px 0 4px clamp(20px, 2.4vw, 32px); border-left: 2px solid var(--ciano); display: flex; flex-direction: column; gap: 14px; }
+  .nota-texto p:not(.rotulo) { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.55; color: var(--papel); }
+  .nota-link { align-self: flex-start; font-family: var(--mono); font-size: 13px; color: var(--ciano); text-underline-offset: .25em; padding: 10px 0; }
+  .nota-link:hover { color: var(--papel); }
+  @media (max-width: 760px) { .nota-curadoria { grid-template-columns: 1fr; } }
+
+  .plataformas-titulo { margin-bottom: 32px; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

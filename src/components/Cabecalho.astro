@@ -2,6 +2,7 @@
 // Cabeçalho em uma linha: marca à esquerda, menu no centro e idiomas à direita.
 // Ao rolar, a barra fica mais baixa e a marca encolhe, sempre visível à esquerda.
 // Em telas de até 1240 px, o menu fica atrás do botão Menu. Sem JavaScript, ele aparece aberto.
+// Na página inicial os cinco caminhos já são os botões da abertura, e o menu não se repete.
 // A barra é fixa; o elemento header reserva a altura inicial, para o conteúdo não pular.
 import { codigoHtml, endereco, grupos, idiomas, link, menu, nomeIdioma, paginas, type Idioma, type Pagina } from '../data/site';
 import { tr } from '../i18n/tr';
@@ -10,19 +11,20 @@ import Logo from './Logo.astro';
 interface Props { idioma: Idioma; pagina: Pagina }
 const { idioma, pagina } = Astro.props;
 const txt = t(idioma);
+const comMenu = pagina !== 'inicio';
 // Item do menu marcado como atual: a própria página ou uma página que pertence a ele.
 const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.includes(pagina));
 ---
-<header class="portal-header" data-cabecalho>
+<header class:list={['portal-header', { 'sem-menu': !comMenu }]} data-cabecalho>
  <div class="barra">
   <div class="conteudo linha">
    <a class="identidade" href={link('inicio', idioma)} title={tr(idioma, { pt: 'Ir para o início', en: 'Go to home', es: 'Ir al inicio' })}>
     <Logo compactoNoCelular prioridade alt={tr(idioma, { pt: 'Sanval Ebert — Educação, pesquisa e tecnologia', en: 'Sanval Ebert — Education, research and technology', es: 'Sanval Ebert — Educación, investigación y tecnología' })} />
    </a>
-   <nav class="menu" id="menu-principal" aria-label={txt.site.menuPrincipal}>
+   {comMenu && <nav class="menu" id="menu-principal" aria-label={txt.site.menuPrincipal}>
     {menu.map(item => <a href={link(item, idioma)} class={item === 'professores' ? 'chamada' : undefined} aria-current={atual(item) ? 'page' : undefined}>{item === 'professores' && <span class="ponto" aria-hidden="true"></span>}{txt.menu[item]}</a>
     )}
-   </nav>
+   </nav>}
    <div class="lado">
    <a class="conta-chip" data-conta-chip hidden href={link('planejamentoTeste', idioma)} data-rotulo={tr(idioma, { pt: 'Meu painel — conectado como', en: 'My workspace — signed in as', es: 'Mi panel — conectado como' })}>
     <span class="iniciais" aria-hidden="true" data-conta-iniciais></span>
@@ -35,10 +37,10 @@ const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.include
       : <a href={endereco(paginas[pagina].rota[i])} lang={codigoHtml[i]} hreflang={codigoHtml[i]} title={nomeIdioma[i]}><span class="so-leitor">{nomeIdioma[i]}</span><span aria-hidden="true">{i.toUpperCase()}</span></a>
     )}
    </nav>
-   <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-botao>
+   {comMenu && <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal" data-menu-botao>
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
     {tr(idioma, { pt: 'Menu', en: 'Menu', es: 'Menú' })}
-   </button>
+   </button>}
    </div>
   </div>
  </div>
@@ -61,18 +63,20 @@ const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.include
     window.addEventListener('scroll', agendar, { passive: true });
 
     // Botão Menu (telas estreitas): abre e fecha a lista; Esc, clique fora ou escolha de um item fecham.
-    const botao = cabecalho.querySelector<HTMLButtonElement>('[data-menu-botao]')!;
-    const lista = cabecalho.querySelector<HTMLElement>('.menu')!;
-    const abrir = (aberto: boolean) => {
-      botao.setAttribute('aria-expanded', String(aberto));
-      cabecalho.classList.toggle('menu-aberto', aberto);
-    };
-    const aberto = () => botao.getAttribute('aria-expanded') === 'true';
-    botao.addEventListener('click', () => abrir(!aberto()));
-    lista.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) abrir(false); });
-    document.addEventListener('click', (e) => { if (aberto() && !cabecalho.contains(e.target as Node)) abrir(false); });
-    cabecalho.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto()) { abrir(false); botao.focus(); } });
-    cabecalho.addEventListener('focusout', (e) => { if (e.relatedTarget && !cabecalho.contains(e.relatedTarget as Node)) abrir(false); });
+    const botao = cabecalho.querySelector<HTMLButtonElement>('[data-menu-botao]');
+    const lista = cabecalho.querySelector<HTMLElement>('.menu');
+    if (botao && lista) {
+      const abrir = (aberto: boolean) => {
+        botao.setAttribute('aria-expanded', String(aberto));
+        cabecalho.classList.toggle('menu-aberto', aberto);
+      };
+      const aberto = () => botao.getAttribute('aria-expanded') === 'true';
+      botao.addEventListener('click', () => abrir(!aberto()));
+      lista.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) abrir(false); });
+      document.addEventListener('click', (e) => { if (aberto() && !cabecalho.contains(e.target as Node)) abrir(false); });
+      cabecalho.addEventListener('keydown', (e) => { if (e.key === 'Escape' && aberto()) { abrir(false); botao.focus(); } });
+      cabecalho.addEventListener('focusout', (e) => { if (e.relatedTarget && !cabecalho.contains(e.relatedTarget as Node)) abrir(false); });
+    }
   }
 
   // Conta Google do serviço de planejamento: mostra o nome no cabeçalho enquanto houver sessão salva.
@@ -101,9 +105,9 @@ const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.include
 
 <style>
 .portal-header { --alto-max: 92px; --alto-min: 66px; --p: 0; height: var(--alto-max); position: relative; z-index: 20; }
-.barra { position: fixed; inset: 0 0 auto; background: #060d1b; border-bottom: 1px solid var(--fio); transition: box-shadow .3s ease; }
+.barra { position: fixed; inset: 0 0 auto; background: #05121f; border-bottom: 1px solid var(--fio); transition: box-shadow .3s ease; }
 .rolado .barra { box-shadow: 0 10px 30px rgba(0, 0, 0, .28); }
-.barra::after { content: ""; position: absolute; bottom: -1px; left: 20%; right: 20%; height: 1px; background: linear-gradient(90deg, transparent, rgba(130, 232, 242, .65), transparent); pointer-events: none; }
+.barra::after { content: ""; position: absolute; bottom: -1px; left: 20%; right: 20%; height: 1px; background: linear-gradient(90deg, transparent, rgba(33, 196, 206, .65), transparent); pointer-events: none; }
 .linha {
   height: calc(var(--alto-max) - (var(--alto-max) - var(--alto-min)) * var(--p));
   display: grid;
@@ -111,40 +115,41 @@ const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.include
   align-items: center;
   gap: 24px;
 }
+.sem-menu .linha { grid-template-columns: 1fr auto; }
 .menu { justify-self: center; }
 .identidade { justify-self: start; font-size: 42px; line-height: 0; text-decoration: none; transform: scale(calc(1 - var(--p) * .16)); transform-origin: left center; border-radius: 10px; padding: 4px 6px 4px 0; }
 .identidade:hover { color: inherit; }
-.identidade:hover :global(.letra-e) { fill: #5ee0e8; }
+.identidade:hover :global(.letra-e) { fill: #4fd3db; }
 .menu { display: flex; gap: 4px 16px; }
 .menu a { font-family: var(--sans); font-size: 14px; font-weight: 500; padding: 14px 0; text-decoration: none; border-bottom: 2px solid transparent; white-space: nowrap; }
 .menu a:hover { color: var(--ciano); }
 .menu a[aria-current='page'] { color: var(--ciano); border-bottom-color: var(--ciano); }
 /* Destaque da imersão: cor invertida (ciano da marca com texto azul-escuro), sem sair da paleta. */
 .menu { align-items: center; }
-.menu a.chamada { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 999px; background: #21c4ce; color: #081423; font-weight: 700; box-shadow: 0 0 0 0 rgba(33, 196, 206, .45); transition: background-color .2s, box-shadow .2s; }
-.menu a.chamada:hover, .menu a.chamada:focus-visible { background: #5ee0e8; color: #081423; box-shadow: 0 0 0 4px rgba(33, 196, 206, .22); }
-.menu a.chamada[aria-current='page'] { color: #081423; border: 0; box-shadow: inset 0 0 0 2px #f5f3ee; }
-.chamada .ponto { width: 7px; height: 7px; border-radius: 50%; background: #081423; animation: pulsar 2.4s ease-in-out infinite; }
+.menu a.chamada { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border: 0; border-radius: 999px; background: #21c4ce; color: #05121f; font-weight: 700; box-shadow: 0 0 0 0 rgba(33, 196, 206, .45); transition: background-color .2s, box-shadow .2s; }
+.menu a.chamada:hover, .menu a.chamada:focus-visible { background: #4fd3db; color: #05121f; box-shadow: 0 0 0 4px rgba(33, 196, 206, .22); }
+.menu a.chamada[aria-current='page'] { color: #05121f; border: 0; box-shadow: inset 0 0 0 2px #f1f7fa; }
+.chamada .ponto { width: 7px; height: 7px; border-radius: 50%; background: #05121f; animation: pulsar 2.4s ease-in-out infinite; }
 @keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .lado { justify-self: end; display: flex; align-items: center; gap: 14px; }
-.conta-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 1px solid rgba(130, 232, 242, .4); text-decoration: none; font-family: var(--mono); font-size: 12px; color: var(--papel); min-height: 36px; }
+.conta-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 1px solid rgba(33, 196, 206, .4); text-decoration: none; font-family: var(--mono); font-size: 12px; color: var(--papel); min-height: 36px; }
 .conta-chip[hidden] { display: none; }
 .conta-chip:hover, .conta-chip:focus-visible { border-color: var(--ciano); color: var(--ciano); }
-.iniciais { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #21c4ce; color: #081423; font-weight: 700; font-size: 11px; }
+.iniciais { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: #21c4ce; color: #05121f; font-weight: 700; font-size: 11px; }
 .idiomas { display: flex; align-items: center; gap: 2px; font-family: var(--mono); font-size: 12px; }
 .globo { color: var(--nevoa); margin-right: 6px; }
 .idiomas a, .idiomas .ativo { display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; padding: 0 6px; border-radius: 8px; text-decoration: none; letter-spacing: .04em; }
 .idiomas a { color: var(--nevoa); }
-.idiomas a:hover { color: var(--papel); background: rgba(36, 82, 223, .25); }
-.idiomas .ativo { color: var(--ciano); background: rgba(130, 232, 242, .1); box-shadow: inset 0 0 0 1px rgba(130, 232, 242, .4); }
+.idiomas a:hover { color: var(--papel); background: rgba(33, 196, 206, .25); }
+.idiomas .ativo { color: var(--ciano); background: rgba(33, 196, 206, .1); box-shadow: inset 0 0 0 1px rgba(33, 196, 206, .4); }
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .menu-botao { display: none; }
 @media (max-width: 1240px) {
   .linha { grid-template-columns: 1fr auto; }
   .identidade :global(.descricao) { display: none; }
-  .com-script .menu-botao { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(130, 232, 242, .5); border-radius: 12px; background: transparent; color: var(--papel); font: 600 15px var(--sans); cursor: pointer; }
-  .menu-aberto .menu-botao { background: rgba(130, 232, 242, .14); color: var(--ciano); }
-  .menu { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px var(--margem) 18px; background: #060d1b; border-bottom: 1px solid var(--fio); box-shadow: 0 18px 30px rgba(0, 0, 0, .4); max-height: calc(100dvh - 100%); overflow-y: auto; }
+  .com-script .menu-botao { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid rgba(33, 196, 206, .5); border-radius: 12px; background: transparent; color: var(--papel); font: 600 15px var(--sans); cursor: pointer; }
+  .menu-aberto .menu-botao { background: rgba(33, 196, 206, .14); color: var(--ciano); }
+  .menu { position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: stretch; gap: 0; padding: 8px var(--margem) 18px; background: #05121f; border-bottom: 1px solid var(--fio); box-shadow: 0 18px 30px rgba(0, 0, 0, .4); max-height: calc(100dvh - 100%); overflow-y: auto; }
   .com-script .menu { display: none; }
   .com-script.menu-aberto .menu { display: flex; }
 

@@ -127,21 +127,21 @@ const filtros = Object.entries(t.filtros) as [Contexto | 'todos', string][];
   .topo-painel { display: flex; flex-direction: column; gap: 20px; }
   .filtro { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 8px; }
   .filtro-rotulo { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--nevoa); margin-right: 6px; }
-  .filtro button { font: inherit; font-size: 15px; color: var(--papel); background: rgba(12, 23, 41, .9); border: 1px solid var(--fio); border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer; transition: border-color .2s, background-color .2s; }
-  .filtro button:hover { border-color: rgba(130, 232, 242, .6); }
-  .filtro button[aria-pressed='true'] { background: #21c4ce; border-color: #21c4ce; color: #081423; font-weight: 650; }
+  .filtro button { font: inherit; font-size: 15px; color: var(--papel); background: rgba(8, 27, 45, .9); border: 1px solid var(--fio); border-radius: 999px; padding: 10px 18px; min-height: 44px; cursor: pointer; transition: border-color .2s, background-color .2s; }
+  .filtro button:hover { border-color: rgba(33, 196, 206, .6); }
+  .filtro button[aria-pressed='true'] { background: #21c4ce; border-color: #21c4ce; color: #05121f; font-weight: 650; }
   .servicos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 24px; }
-  .servico { display: flex; flex-direction: column; gap: 14px; padding: clamp(22px, 2.6vw, 32px); border-radius: 20px; border: 1px solid var(--fio); border-top: 1px solid rgba(130, 232, 242, .45); background: linear-gradient(145deg, rgba(18, 35, 59, .94), rgba(9, 19, 35, .96)); }
+  .servico { display: flex; flex-direction: column; gap: 14px; padding: clamp(22px, 2.6vw, 32px); border-radius: 20px; border: 1px solid var(--fio); border-top: 1px solid rgba(33, 196, 206, .45); background: linear-gradient(145deg, rgba(12, 42, 67, .94), rgba(8, 27, 45, .96)); }
   .servico[hidden], .vazio[hidden] { display: none; }
   .servico-topo { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 16px; }
   .servico-numero { font-size: 34px; font-weight: 700; letter-spacing: -.04em; line-height: 1; color: var(--ciano); }
-  .servico-estado { font-family: var(--mono); font-size: 12px; color: #081423; background: #21c4ce; border-radius: 999px; padding: 4px 10px; font-weight: 700; }
+  .servico-estado { font-family: var(--mono); font-size: 12px; color: #05121f; background: #21c4ce; border-radius: 999px; padding: 4px 10px; font-weight: 700; }
   .servico h2 { font-size: clamp(24px, 2.4vw, 30px); }
-  .servico-texto { color: #d4dfed; font-size: 17px; line-height: 1.6; }
+  .servico-texto { color: #cfe0ec; font-size: 17px; line-height: 1.6; }
   .servico-para { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; }
   .servico-para span:not(.so-leitor) { font-family: var(--mono); font-size: 12px; color: var(--azul-claro); border: 1px solid var(--fio); border-radius: 8px; padding: 4px 8px; }
   .servico .botao { align-self: flex-start; }
-  .proximo { border-style: dashed; border-top-style: dashed; background: rgba(9, 19, 35, .6); }
+  .proximo { border-style: dashed; border-top-style: dashed; background: rgba(8, 27, 45, .6); }
   .proximo .servico-estado { background: transparent; color: var(--nevoa); border: 1px solid var(--fio); font-weight: 500; }
   .proximo .servico-numero { color: var(--nevoa); }
   .vazio { color: var(--nevoa); margin-top: 16px; }

@@ -1,309 +1,241 @@
 ---
-import { tr } from '../i18n/tr';
-// Página inicial, compartilhada pelas versões em português e em inglês.
+// Página inicial em formato de portal: quem é, cinco botões que abrem os produtos de cada
+// caminho (submenus) e as fotos. Sem JavaScript, os submenus aparecem todos abertos.
+import '@fontsource-variable/caveat/wght.css';
 import Base from '../layouts/Base.astro';
-import { endereco, link, paginas, type Idioma, type Pagina } from '../data/site';
-import { destaques } from '../data/destaques';
-import { categorias, noticias } from '../data/noticias';
-import { universidade as uni } from '../data/universidade';
 import Carrossel from './Carrossel.astro';
-import Perfis from './Perfis.astro';
-import FotosAbertura from './FotosAbertura.astro';
+import { fotos } from '../data/fotos';
+import { endereco, link, menu, type Idioma, type Pagina } from '../data/site';
+import { tr } from '../i18n/tr';
 import { t } from '../i18n/textos';
 
-interface Props {
-  idioma: Idioma;
-}
+interface Props { idioma: Idioma }
+interface Produto { nome: string; texto: string; url: string; /** Frase manuscrita: marca o produto em destaque. */ frase?: string }
 
 const { idioma } = Astro.props;
 const txt = t(idioma);
 const i = txt.inicio;
-const pronta = (p: string) => paginas[p as Pagina].pronta;
-const para = (p: string) => link(p as Pagina, idioma);
-const dataCurta = (d: string) =>
-  new Date(d + 'T12:00:00').toLocaleDateString(tr(idioma, { pt: 'pt-BR', en: 'en-GB', es: 'es-ES' }), { day: 'numeric', month: 'short', year: 'numeric' });
-const sobre = tr(idioma, {
+const para = (p: Pagina, ancora = '') => link(p, idioma) + ancora;
+
+const p = tr(idioma, {
   pt: {
-  titulo: 'Sobre mim',
-  abertura: 'Conecto tecnologias emergentes a projetos educacionais que levam instituições, salas de aula e carreiras à transformação digital.',
-  trajetoria: 'Sou professor, pesquisador e doutor em Difusão do Conhecimento. Na Universidade SENAI CIMATEC, coordeno os cursos de Engenharia de Computação e de Ciência de Dados e Inteligência Artificial e respondo pela coordenação técnica de programas de pós-graduação.',
-  impacto: 'Desenvolvo produtos tecnológicos e educacionais que tiram a inovação do laboratório e a colocam em uso. Como mentor, acompanho equipes de estudantes da ideia ao pódio: em 2026, o Engage-Agent conquistou o 2º lugar mundial no HackaStone, em Amsterdã, e recebi o Mentor Award, um dos 19 concedidos no mundo.',
-  resultados: 'Ver resultados dos estudantes',
-  frentesRotulo: 'Onde atuo',
-  frentes: [
-    { titulo: 'Gestão acadêmica', texto: 'Cursos de graduação e programas de pós-graduação conectados à indústria.' },
-    { titulo: 'Pesquisa aplicada', texto: 'IA na educação, agentes inteligentes e tecnologias imersivas.' },
-    { titulo: 'Produtos e inovação', texto: 'Soluções tecnológicas e educacionais, do conceito à adoção.' },
-    { titulo: 'Mentoria', texto: 'Equipes premiadas em competições internacionais de inovação.' },
-  ],
-  perfis: 'Conheça meu trabalho',
-  perfisTexto: 'Publicações, projetos, entrevistas e bastidores da sala de aula estão nos links a seguir.',
-},
+    quem: 'Sanval Ebert, professor e pesquisador na Universidade SENAI CIMATEC',
+    caminhos: 'Caminhos do portal',
+    fotos: 'Fotos',
+    linhas: { sobre: 'Trajetória, projetos e resultados', professores: 'Imersão gratuita e serviços de IA', pesquisa: 'Radar de Fomento e publicações', servicos: 'Palestras, treinamentos e propostas', dicas: 'Cursos e plataformas que recomendo' },
+  },
   en: {
-  titulo: 'About me',
-  abertura: 'I connect emerging technologies to education projects that move institutions, classrooms and careers through digital transformation.',
-  trajetoria: 'I am a professor, researcher and PhD in Knowledge Diffusion. At SENAI CIMATEC University, I coordinate the Computer Engineering and Data Science and Artificial Intelligence programs and lead the technical coordination of graduate programs.',
-  impacto: 'I develop technology and education products that take innovation out of the lab and into use. As a mentor, I guide student teams from idea to podium: in 2026, Engage-Agent took 2nd place worldwide at HackaStone in Amsterdam, and I received the Mentor Award, one of 19 granted worldwide.',
-  resultados: 'See student results',
-  frentesRotulo: 'What I do',
-  frentes: [
-    { titulo: 'Academic leadership', texto: 'Undergraduate and graduate programs connected to industry.' },
-    { titulo: 'Applied research', texto: 'AI in education, intelligent agents and immersive technologies.' },
-    { titulo: 'Products and innovation', texto: 'Technology and education solutions, from concept to adoption.' },
-    { titulo: 'Mentoring', texto: 'Award-winning teams in international innovation competitions.' },
-  ],
-  perfis: 'Get to know my work',
-  perfisTexto: 'Publications, projects, interviews and behind-the-scenes from the classroom are in the links below.',
-},
+    quem: 'Sanval Ebert, professor and researcher at SENAI CIMATEC University',
+    caminhos: 'Portal sections',
+    fotos: 'Photos',
+    linhas: { sobre: 'Path, projects and results', professores: 'Free immersion and AI services', pesquisa: 'Radar de Fomento and publications', servicos: 'Talks, training and proposals', dicas: 'Courses and platforms I recommend' },
+  },
   es: {
-  titulo: 'Sobre mí',
-  abertura: 'Conecto tecnologías emergentes con proyectos educativos que llevan a instituciones, aulas y carreras hacia la transformación digital.',
-  trajetoria: 'Soy profesor, investigador y doctor en Difusión del Conocimiento. En la Universidad SENAI CIMATEC coordino las carreras de Ingeniería de Computación y de Ciencia de Datos e Inteligencia Artificial, y soy responsable de la coordinación técnica de programas de posgrado.',
-  impacto: 'Desarrollo productos tecnológicos y educativos que sacan la innovación del laboratorio y la ponen en uso. Como mentor, acompaño a equipos de estudiantes de la idea al podio: en 2026, Engage-Agent obtuvo el 2.º lugar mundial en el HackaStone, en Ámsterdam, y recibí el Mentor Award, uno de los 19 otorgados en el mundo.',
-  resultados: 'Ver resultados de los estudiantes',
-  frentesRotulo: 'Dónde actúo',
-  frentes: [
-    { titulo: 'Gestión académica', texto: 'Carreras de grado y programas de posgrado conectados con la industria.' },
-    { titulo: 'Investigación aplicada', texto: 'IA en la educación, agentes inteligentes y tecnologías inmersivas.' },
-    { titulo: 'Productos e innovación', texto: 'Soluciones tecnológicas y educativas, del concepto a la adopción.' },
-    { titulo: 'Mentoría', texto: 'Equipos premiados en competencias internacionales de innovación.' },
-  ],
-  perfis: 'Conozca mi trabajo',
-  perfisTexto: 'Publicaciones, proyectos, entrevistas y el día a día en el aula están en los siguientes enlaces.',
-},
+    quem: 'Sanval Ebert, profesor e investigador en la Universidad SENAI CIMATEC',
+    caminhos: 'Caminos del portal',
+    fotos: 'Fotos',
+    linhas: { sobre: 'Trayectoria, proyectos y resultados', professores: 'Inmersión gratuita y servicios de IA', pesquisa: 'Radar de Fomento y publicaciones', servicos: 'Charlas, formaciones y propuestas', dicas: 'Cursos y plataformas que recomiendo' },
+  },
+}) as { quem: string; caminhos: string; fotos: string; linhas: Record<string, string> };
+
+const produtos: Record<string, Produto[]> = tr(idioma, {
+  pt: {
+    sobre: [
+      { nome: 'Trajetória', texto: 'Quem sou, onde atuo e meus perfis.', url: para('sobre') },
+      { nome: 'Destaques', texto: 'Conquistas e participações recentes.', url: para('sobre', '#destaques') },
+      { nome: 'Resultados dos estudantes', texto: 'Projetos e premiações das equipes que orientei.', url: para('estudantes') },
+    ],
+    professores: [
+      { nome: 'Imersão gratuita', frase: 'Crie com IA. Transforme ensinando. Cresça como professor.', texto: '23, 24 e 25 de fevereiro, das 20h às 21h, online.', url: para('imersao') },
+      { nome: 'Planejamento da disciplina com IA', texto: 'Plano, aulas e materiais, em fase de testes.', url: para('planejamento') },
+      { nome: 'Todos os serviços', texto: 'O que existe hoje para professores.', url: para('professores') },
+    ],
+    pesquisa: [
+      { nome: 'Radar de Fomento', texto: 'Do edital aberto à proposta submetida.', url: para('pesquisa') },
+      { nome: 'Publicações', texto: 'Artigos, capítulos e trabalhos de congresso.', url: para('pesquisa', '#publicacoes') },
+    ],
+    servicos: [
+      { nome: 'Palestras', texto: 'IA, educação, inovação e cibersegurança.', url: para('palestras') },
+      { nome: 'Treinamentos', texto: 'Para equipes docentes, gestores e empresas.', url: para('servicos', '#treinamentos') },
+      { nome: 'Minicursos e workshops', texto: 'Formações práticas e oficinas.', url: para('servicos', '#minicursos') },
+      { nome: 'Solicitar proposta', texto: 'Conte o que a sua instituição precisa.', url: para('contratar') },
+    ],
+    dicas: [
+      { nome: 'Cursos de computação', texto: 'Graduação na Universidade SENAI CIMATEC.', url: para('dicas') },
+      { nome: 'Plataformas de treinamento', texto: 'Do primeiro curso à certificação.', url: para('dicas', '#plataformas') },
+    ],
+  },
+  en: {
+    sobre: [
+      { nome: 'My path', texto: 'Who I am, what I do and my profiles.', url: para('sobre') },
+      { nome: 'Highlights', texto: 'Recent achievements and appearances.', url: para('sobre', '#destaques') },
+      { nome: 'Student results', texto: 'Projects and awards of the teams I mentored.', url: para('estudantes') },
+    ],
+    professores: [
+      { nome: 'Free immersion', frase: 'Create with AI. Transform by teaching. Grow as a teacher.', texto: '23, 24 and 25 February, 8 pm to 9 pm (Brasília), online, in Portuguese.', url: para('imersao') },
+      { nome: 'Course planning with AI', texto: 'Plan, classes and materials, in testing.', url: para('planejamento') },
+      { nome: 'All services', texto: 'What is available for teachers today.', url: para('professores') },
+    ],
+    pesquisa: [
+      { nome: 'Radar de Fomento', texto: 'From open call to submitted proposal.', url: para('pesquisa') },
+      { nome: 'Publications', texto: 'Articles, chapters and conference papers.', url: para('pesquisa', '#publicacoes') },
+    ],
+    servicos: [
+      { nome: 'Talks', texto: 'AI, education, innovation and cybersecurity.', url: para('palestras') },
+      { nome: 'Training', texto: 'For teaching teams, managers and companies.', url: para('servicos', '#treinamentos') },
+      { nome: 'Short courses and workshops', texto: 'Hands-on learning.', url: para('servicos', '#minicursos') },
+      { nome: 'Request a proposal', texto: 'Tell me what your institution needs.', url: para('contratar') },
+    ],
+    dicas: [
+      { nome: 'Computing degrees', texto: 'Undergraduate programs at SENAI CIMATEC University.', url: para('dicas') },
+      { nome: 'Training platforms', texto: 'From a first course to certification.', url: para('dicas', '#plataformas') },
+    ],
+  },
+  es: {
+    sobre: [
+      { nome: 'Trayectoria', texto: 'Quién soy, dónde actúo y mis perfiles.', url: para('sobre') },
+      { nome: 'Destacados', texto: 'Logros y participaciones recientes.', url: para('sobre', '#destaques') },
+      { nome: 'Resultados de los estudiantes', texto: 'Proyectos y premios de los equipos que orienté.', url: para('estudantes') },
+    ],
+    professores: [
+      { nome: 'Inmersión gratuita', frase: 'Cree con IA. Transforme enseñando. Crezca como docente.', texto: '23, 24 y 25 de febrero, de 20 h a 21 h (Brasilia), en línea, en portugués.', url: para('imersao') },
+      { nome: 'Planificación de la asignatura con IA', texto: 'Plan, clases y materiales, en fase de pruebas.', url: para('planejamento') },
+      { nome: 'Todos los servicios', texto: 'Lo que existe hoy para docentes.', url: para('professores') },
+    ],
+    pesquisa: [
+      { nome: 'Radar de Fomento', texto: 'De la convocatoria abierta a la propuesta enviada.', url: para('pesquisa') },
+      { nome: 'Publicaciones', texto: 'Artículos, capítulos y trabajos de congreso.', url: para('pesquisa', '#publicacoes') },
+    ],
+    servicos: [
+      { nome: 'Charlas', texto: 'IA, educación, innovación y ciberseguridad.', url: para('palestras') },
+      { nome: 'Formaciones', texto: 'Para equipos docentes, gestores y empresas.', url: para('servicos', '#treinamentos') },
+      { nome: 'Minicursos y talleres', texto: 'Formación práctica.', url: para('servicos', '#minicursos') },
+      { nome: 'Solicitar propuesta', texto: 'Cuente lo que su institución necesita.', url: para('contratar') },
+    ],
+    dicas: [
+      { nome: 'Carreras de computación', texto: 'Grado en la Universidad SENAI CIMATEC.', url: para('dicas') },
+      { nome: 'Plataformas de formación', texto: 'Del primer curso a la certificación.', url: para('dicas', '#plataformas') },
+    ],
+  },
 });
+// O retrato já aparece no topo da página.
+const [retrato, ...galeria] = fotos;
 ---
 
 <Base idioma={idioma} pagina="inicio" titulo={i.titulo} descricao={i.descricao}>
-  <section class="conteudo secao abre">
-    <div class="coluna texto">
-      <h1>{i.chamada[0]} <em>{i.chamada[1]}</em></h1>
-      <p class="abertura">{i.resumo}</p>
-      {pronta('sobre') && <div class="linha"><a class="italico" href={para('sobre')}>{i.verTrajetoria}</a></div>}
-    </div>
-    <FotosAbertura idioma={idioma} legenda={i.credenciais.join(' | ')} />
-  </section>
-
-  <section id="sobre" class="conteudo secao sobre" aria-labelledby="sobre-titulo">
-    <div class="cabeca-secao"><h2 id="sobre-titulo">{sobre.titulo}</h2></div>
-    <div class="sobre-grade">
-      <div class="coluna">
-        <p class="abertura sobre-abertura">{sobre.abertura}</p>
-        <p>{sobre.trajetoria}</p>
-        <p>{sobre.impacto}</p>
-        <h3 class="rotulo destaque frentes-rotulo">{sobre.frentesRotulo}</h3>
-        <ul class="frentes">
-          {sobre.frentes.map((f) => <li><strong>{f.titulo}</strong><span>{f.texto}</span></li>)}
-        </ul>
-        <a class="italico" href={para('estudantes')}>{sobre.resultados}</a>
-      </div>
-      <aside class="coluna conheca" aria-labelledby="conheca-titulo">
-        <h3 id="conheca-titulo">{sobre.perfis}</h3>
-        <p class="apoio">{sobre.perfisTexto}</p>
-        <Perfis />
-      </aside>
-    </div>
-  </section>
-
-  <section class="conteudo secao" aria-labelledby="destaques">
-    <div class="cabeca-secao">
-      <p class="rotulo destaque">{i.destaquesRotulo}</p>
-      <h2 id="destaques">{i.destaquesTitulo}</h2>
-    </div>
-    <Carrossel idioma={idioma} rotulo={i.destaquesRotulo} automatico={7000}>
-      {destaques.map((d, n) => (
-        <li class="slide-destaque" aria-roledescription={tr(idioma, { pt: 'item', en: 'slide', es: 'diapositiva' })} aria-label={`${n + 1} / ${destaques.length}`}>
-          <figure class="figura">
-            {d.imagem
-              ? <img class="foto-evento" src={endereco(d.imagem.arquivo)} width={d.imagem.largura} height={d.imagem.altura} alt={d.imagem.alt[idioma]} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" />
-              : <div class="espaco-foto sem-foto" aria-hidden="true">{txt.site.fotoEmBreve}</div>}
-            {d.legenda && <figcaption>{d.legenda[idioma]}</figcaption>}
-          </figure>
-          <div class="coluna">
-            <p class="rotulo destaque">{d.quando[idioma]}</p>
-            <h3 class="titulo-destaque">{d.titulo[idioma]}</h3>
-            <p>{d.texto[idioma]}</p>
-            <div class="linha links">
-              {d.links.map((l) => <a class="italico" href={l.url} rel="noopener">{l.rotulo[idioma]}<span class="so-leitor">: {d.titulo[idioma]}</span> <span aria-hidden="true">↗</span></a>)}
-            </div>
-          </div>
-        </li>
-      ))}
-    </Carrossel>
-  </section>
-
-  {noticias.length > 0 && (
-    <section class="conteudo secao" aria-labelledby="noticias">
-      <div class="cabeca-secao">
-        <p class="rotulo destaque">{i.noticiasRotulo}</p>
-        <h2 id="noticias">{i.noticiasTitulo}</h2>
-        <p class="apoio nota">{i.noticiasTexto}</p>
-      </div>
-      <article class="universidade" aria-labelledby="uni-titulo">
-        <div class="uni-intro">
-          <p class="rotulo destaque">{uni.rotulo[idioma]}</p>
-          <h3 id="uni-titulo">{uni.titulo[idioma]} <span class="uni-recomendo">{uni.recomendo[idioma]}</span></h3>
-          <p class="uni-resumo">{uni.resumo[idioma]}</p>
-          <dl class="uni-indicadores">
-            {uni.indicadores.map((d) => <div><dt>{d.valor}</dt><dd>{d.texto[idioma]}</dd></div>)}
-          </dl>
-        </div>
-        <div class="uni-cursos">
-          <p class="apoio uni-nota">{uni.nota[idioma]}</p>
-          <ul>
-            {uni.cursos.map((c) => (
-              <li>
-                <a class="curso" href={c.url} rel="noopener" target="_blank">
-                  <span class="curso-nome">{c.nome[idioma]}</span>
-                  <span class="curso-dados">{c.formato[idioma]} · {c.duracao[idioma]}</span>
-                  <span class="curso-seta" aria-hidden="true">↗</span>
-                  <span class="so-leitor"> ({uni.botaoCurso[idioma]}, {tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' })})</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-          <p class="uni-outros">
-            {uni.outrosTitulo[idioma]}{' '}
-            {uni.outros.map((o, k) => <>{k > 0 && <span aria-hidden="true"> · </span>}<a href={o.url} rel="noopener" target="_blank">{o.rotulo[idioma]}<span class="so-leitor"> — {uni.nome} ({tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' })})</span></a></>)}
-          </p>
-        </div>
-      </article>
-
-      <Carrossel idioma={idioma} rotulo={i.noticiasTitulo} automatico={7000}>
-        {noticias.map((n, k) => (
-          <li class="nota-curadoria" aria-roledescription={tr(idioma, { pt: 'item', en: 'slide', es: 'diapositiva' })} aria-label={`${k + 1} / ${noticias.length}`}>
-            <div class="nota-plataforma">
-              <p class="nota-numero" aria-hidden="true">{String(k + 1).padStart(2, '0')}</p>
-              <p class="apoio">{n.fonte} · {categorias[n.categoria][idioma]}</p>
-              <h3>{n.titulo[idioma]}</h3>
-              {n.etiquetas && <p class="nota-etiquetas">{n.etiquetas.map((e) => e[idioma]).join(' · ')}</p>}
-            </div>
-            <blockquote class="nota-texto">
-              <p class="rotulo destaque">{tr(idioma, { pt: 'Por que recomendo', en: 'Why I recommend it', es: 'Por qué lo recomiendo' })}</p>
-              <p>{n.porque[idioma]}</p>
-              <a class="nota-link" href={n.url} rel="noopener" target="_blank">{i.noticiasElo} {n.titulo[idioma]}<span class="so-leitor"> ({tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' })})</span> <span aria-hidden="true">↗</span></a>
-            </blockquote>
+  <section class="portal conteudo">
+    <img class="retrato" src={endereco(retrato.arquivo)} width="84" height="84" alt={retrato.alt[idioma]} />
+    <p class="quem">{p.quem}</p>
+    <h1>{i.chamada[0]} <span class="risco">{i.chamada[1]}<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 7C22 2 60 1 99 5 70 5 40 7 22 11" /></svg></span></h1>
+    <nav class="caminhos" aria-label={p.caminhos} data-caminhos>
+      <ul>
+        {menu.map((m) => (
+          <li>
+            <button type="button" class:list={['caminho', { foco: m === 'professores' }]} aria-expanded="true" aria-controls={`produtos-${m}`} data-caminho>
+              <strong>{txt.menu[m]}</strong>
+              <span>{p.linhas[m]}</span>
+              <svg class="seta" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
+            <ul class="produtos" id={`produtos-${m}`}>
+              {produtos[m].map((x) => (
+                <li class:list={[{ vitrine: x.frase }]}>
+                  <a href={x.url}>
+                    <strong>{x.nome}</strong>
+                    {x.frase && <span class="mao">{x.frase}</span>}
+                    <span>{x.texto}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </li>
         ))}
-      </Carrossel>
-    </section>
-  )}
+      </ul>
+    </nav>
+    <script is:inline>
+      // Fecha os submenus antes de a página ser desenhada.
+      (() => {
+        const nav = document.querySelector('[data-caminhos]');
+        nav.classList.add('com-script');
+        nav.querySelectorAll('[data-caminho]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+      })();
+    </script>
+  </section>
+
+  <section class="conteudo galeria">
+    <Carrossel idioma={idioma} rotulo={p.fotos} modo="cartoes" automatico={5000}>
+      {galeria.map((f) => <li><img src={endereco(f.arquivo)} width={f.largura} height={f.altura} alt={f.alt[idioma]} style={`object-position: ${f.foco}`} loading="lazy" decoding="async" /></li>)}
+    </Carrossel>
+  </section>
 </Base>
 
+<script>
+  // Um submenu aberto por vez. Esc fecha e devolve o foco ao botão.
+  const nav = document.querySelector<HTMLElement>('[data-caminhos]');
+  if (nav) {
+    const botoes = [...nav.querySelectorAll<HTMLButtonElement>('[data-caminho]')];
+    const abrir = (alvo: HTMLButtonElement | null) => botoes.forEach((b) => b.setAttribute('aria-expanded', String(b === alvo)));
+    const aberto = () => botoes.find((b) => b.getAttribute('aria-expanded') === 'true');
+    botoes.forEach((b) => b.addEventListener('click', () => {
+      abrir(aberto() === b ? null : b);
+      // No celular, a lista abre abaixo do botão: garante que ela apareça na tela.
+      if (aberto() === b) document.getElementById(b.getAttribute('aria-controls')!)?.scrollIntoView({ block: 'nearest' });
+    }));
+    nav.addEventListener('keydown', (e) => {
+      const b = aberto();
+      if (e.key === 'Escape' && b) { abrir(null); b.focus(); }
+    });
+  }
+</script>
+
 <style>
-  .abre {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 48px;
-    position: relative;
-    isolation: isolate;
+  .portal { min-height: calc(82svh - 92px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-block: 28px 36px; }
+  .retrato { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid var(--marca); }
+  .quem { margin-top: 14px; font-size: 17px; color: var(--m-100); }
+  h1 { max-width: none; margin-top: 10px; font-size: clamp(34px, 4vw, 56px); line-height: 1.12; text-wrap: balance; }
+  .risco { position: relative; display: inline-block; white-space: nowrap; }
+  .risco svg { position: absolute; left: -2%; bottom: -.16em; width: 104%; height: .24em; overflow: visible; }
+  .risco path { fill: none; stroke: var(--marca); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+  .caminhos { width: 100%; margin-top: 40px; text-align: left; }
+  .caminhos ul { list-style: none; margin: 0; padding: 0; }
+  /* Os cinco botões formam a primeira linha; o submenu aberto ocupa a linha de baixo, inteira. */
+  .caminhos > ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+  .caminhos > ul > li { display: contents; }
+  .caminho { order: 1; position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 44px; border-radius: 18px; background: var(--m-800); border: 1px solid var(--m-700); color: #fff; font: inherit; text-align: left; cursor: pointer; transition: background-color .2s, border-color .2s; }
+  .caminho:hover, .caminho[aria-expanded='true'] { background: var(--m-700); border-color: var(--marca); }
+  .caminho strong { font-size: 18px; line-height: 1.25; }
+  .caminho span { font-size: 15px; line-height: 1.4; color: var(--m-100); }
+  .caminho .seta { position: absolute; right: 16px; bottom: 14px; color: var(--marca); transition: transform .2s; }
+  .caminho[aria-expanded='true'] .seta { transform: rotate(180deg); }
+  .caminho.foco { background: var(--marca); border-color: var(--marca); color: var(--m-950); }
+  .caminho.foco span, .caminho.foco .seta { color: var(--m-900); }
+  .caminho.foco:hover, .caminho.foco[aria-expanded='true'] { background: var(--marca-clara); }
+
+  .caminhos .produtos { order: 2; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; border: 1px solid var(--m-700); border-radius: 22px; background: var(--m-950); }
+  .com-script .caminho[aria-expanded='false'] + .produtos { display: none; }
+  .produtos li { flex: 1 1 220px; min-width: 0; }
+  .produtos .vitrine { flex-grow: 2; }
+  .produtos a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px; border-radius: 14px; background: var(--m-900); border: 1px solid transparent; text-decoration: none; color: #fff; transition: background-color .2s, border-color .2s; }
+  .produtos a:hover, .produtos a:focus-visible { background: var(--m-800); border-color: var(--marca); color: #fff; }
+  .produtos strong { font-size: 19px; line-height: 1.25; }
+  .produtos span { font-size: 16px; line-height: 1.45; color: var(--m-100); }
+  .produtos .mao { font: 600 28px/1.1 'Caveat Variable', cursive; color: var(--marca); text-wrap: balance; }
+
+  .galeria { padding-block: 8px 56px; }
+  .galeria img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; }
+
+  @media (max-width: 960px) {
+    .portal { justify-content: flex-start; min-height: 0; padding-block: 24px 32px; }
+    .quem { font-size: 16px; }
+    .caminhos { margin-top: 28px; }
+    .caminhos > ul { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    /* Em uma coluna, cada submenu abre logo abaixo do próprio botão. */
+    .caminho, .caminhos .produtos { order: 0; }
+    .caminho { padding: 14px 52px 14px 18px; gap: 2px; }
+    .caminho .seta { top: 50%; bottom: auto; margin-top: -9px; }
+    .caminhos .produtos { flex-direction: column; padding: 8px; gap: 8px; }
+    .produtos li { flex: none; }
+    .produtos a { padding: 14px 16px; }
   }
-
-  .abre::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(ellipse at var(--luz-x, 78%) var(--luz-y, 42%), rgba(34,115,194,.2), transparent 65%); }
-  .texto h1 { max-width: 14ch; }
-  .texto {
-    flex: 999 1 480px;
-    min-width: 0;
-    gap: 24px;
-  }
-
-
-
-  .sobre-grade { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; }
-  .sobre-abertura { font-size: clamp(21px, 2vw, 26px); line-height: 1.45; color: var(--papel); font-weight: 500; }
-  .frentes-rotulo { margin-top: 12px; }
-  .frentes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .frentes li {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 16px 18px;
-    border: 1px solid var(--fio);
-    border-left: 3px solid var(--ciano);
-    border-radius: 12px;
-    background: rgba(12, 23, 41, .6);
-  }
-  .frentes strong { font-size: 17px; font-weight: 650; }
-  .frentes span { font-size: 15px; line-height: 1.5; color: #d4dfed; }
-  @media (max-width: 560px) { .frentes { grid-template-columns: 1fr; } }
-  .conheca {
-    align-self: start;
-    padding: clamp(22px, 2.4vw, 30px);
-    border: 1px solid rgba(130, 232, 242, .3);
-    border-radius: 20px;
-    background: linear-gradient(160deg, rgba(20, 40, 68, .9), rgba(9, 19, 35, .95));
-  }
-  @media (min-width: 761px) { .conheca { position: sticky; top: 24px; } }
-  @media (max-width: 760px) { .sobre-grade { grid-template-columns: 1fr; } }
-
-  .slide-destaque {
-    display: grid;
-    gap: 40px;
-    grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
-    align-items: start;
-  }
-  .sem-foto { aspect-ratio: 3 / 2; border-radius: 16px; border-color: rgba(139,188,255,.3); }
-  .titulo-destaque { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.15; }
-  .links { gap: 4px 24px; }
-
-  .nota { max-width: 40em; }
-
-  .universidade {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 28px clamp(32px, 5vw, 72px);
-    margin-bottom: clamp(48px, 6vw, 72px);
-    padding-bottom: clamp(40px, 5vw, 56px);
-    border-bottom: 1px solid var(--fio);
-  }
-  .uni-intro { display: flex; flex-direction: column; gap: 16px; }
-  .universidade h3 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -.02em; }
-  .uni-resumo { color: #d4dfed; font-size: 17px; line-height: 1.65; max-width: 34em; }
-  .uni-recomendo { display: block; color: var(--ciano); }
-  .uni-indicadores { margin: 8px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-  .uni-indicadores div { padding-top: 14px; border-top: 1px solid rgba(130, 232, 242, .35); }
-  .uni-indicadores dt { font-size: clamp(30px, 3vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--papel); }
-  .uni-indicadores dd { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--nevoa); }
-  @media (max-width: 480px) { .uni-indicadores { grid-template-columns: 1fr; } }
-  .uni-cursos { display: flex; flex-direction: column; gap: 6px; }
-  .uni-nota { text-transform: uppercase; letter-spacing: .12em; font-size: 11px; }
-  .uni-cursos ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid rgba(130, 232, 242, .35); }
-  .curso {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "nome seta" "dados seta";
-    gap: 6px 16px;
-    align-items: center;
-    padding: 20px 0;
-    border-bottom: 1px solid var(--fio);
-    text-decoration: none;
-  }
-  .curso-nome { grid-area: nome; font-size: clamp(21px, 2.1vw, 27px); font-weight: 650; line-height: 1.2; letter-spacing: -.01em; transition: color .2s ease; }
-  .curso-dados { grid-area: dados; font-family: var(--mono); font-size: 12px; color: var(--nevoa); }
-  .curso-seta { grid-area: seta; font-size: 22px; color: var(--ciano); transition: transform .2s ease; }
-  .curso:hover { color: var(--papel); }
-  .curso:hover .curso-nome { color: var(--ciano); }
-  .curso:hover .curso-seta { transform: translate(3px, -3px); }
-  .uni-outros { margin-top: 14px; color: #d4dfed; font-size: 15px; line-height: 1.7; }
-  .uni-outros a { color: var(--ciano); text-underline-offset: .2em; }
-  @media (max-width: 860px) { .universidade { grid-template-columns: 1fr; } }
-
-  .nota-curadoria {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
-    gap: 28px clamp(32px, 5vw, 72px);
-    align-items: start;
-  }
-  .nota-plataforma { display: flex; flex-direction: column; gap: 10px; }
-  .nota-numero { font-family: var(--mono); font-size: 13px; color: var(--ciano); letter-spacing: .1em; }
-  .nota-plataforma h3 { font-size: clamp(34px, 4.4vw, 58px); line-height: 1.02; letter-spacing: -.035em; }
-  .nota-etiquetas { font-family: var(--mono); font-size: 12px; color: var(--nevoa); letter-spacing: .04em; }
-  .nota-texto { margin: 0; padding: 4px 0 4px clamp(20px, 2.4vw, 32px); border-left: 2px solid var(--ciano); display: flex; flex-direction: column; gap: 14px; }
-  .nota-texto p:not(.rotulo) { font-size: clamp(19px, 1.8vw, 23px); line-height: 1.55; color: var(--papel); }
-  .nota-link { align-self: flex-start; font-family: var(--mono); font-size: 13px; color: var(--ciano); text-underline-offset: .25em; padding: 10px 0; }
-  .nota-link:hover { color: var(--papel); }
-  @media (max-width: 760px) { .nota-curadoria { grid-template-columns: 1fr; } }
-
-  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .caminho, .caminho .seta, .produtos a { transition: none; } }
 </style>

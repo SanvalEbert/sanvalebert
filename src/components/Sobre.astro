@@ -1,0 +1,185 @@
+---
+// Sobre mim: apresentação, trajetória, frentes de atuação, perfis e destaques.
+import { tr } from '../i18n/tr';
+import Base from '../layouts/Base.astro';
+import { endereco, link, type Idioma } from '../data/site';
+import { destaques } from '../data/destaques';
+import Carrossel from './Carrossel.astro';
+import Perfis from './Perfis.astro';
+import FotosAbertura from './FotosAbertura.astro';
+import { t } from '../i18n/textos';
+
+interface Props { idioma: Idioma }
+
+const { idioma } = Astro.props;
+const txt = t(idioma);
+const i = txt.inicio;
+const sobre = tr(idioma, {
+  pt: {
+  titulo: 'Sobre mim',
+  trajetoriaTitulo: 'Trajetória',
+  abertura: 'Conecto tecnologias emergentes a projetos educacionais que levam instituições, salas de aula e carreiras à transformação digital.',
+  trajetoria: 'Sou professor, pesquisador e doutor em Difusão do Conhecimento. Na Universidade SENAI CIMATEC, coordeno os cursos de Engenharia de Computação e de Ciência de Dados e Inteligência Artificial e respondo pela coordenação técnica de programas de pós-graduação.',
+  impacto: 'Desenvolvo produtos tecnológicos e educacionais que tiram a inovação do laboratório e a colocam em uso. Como mentor, acompanho equipes de estudantes da ideia ao pódio: em 2026, o Engage-Agent conquistou o 2º lugar mundial no HackaStone, em Amsterdã, e recebi o Mentor Award, um dos 19 concedidos no mundo.',
+  resultados: 'Ver resultados dos estudantes',
+  frentesRotulo: 'Onde atuo',
+  frentes: [
+    { titulo: 'Gestão acadêmica', texto: 'Cursos de graduação e programas de pós-graduação conectados à indústria.' },
+    { titulo: 'Pesquisa aplicada', texto: 'IA na educação, agentes inteligentes e tecnologias imersivas.' },
+    { titulo: 'Produtos e inovação', texto: 'Soluções tecnológicas e educacionais, do conceito à adoção.' },
+    { titulo: 'Mentoria', texto: 'Equipes premiadas em competições internacionais de inovação.' },
+  ],
+  perfis: 'Conheça meu trabalho',
+  perfisTexto: 'Publicações, projetos, entrevistas e bastidores da sala de aula estão nos links a seguir.',
+},
+  en: {
+  titulo: 'About me',
+  trajetoriaTitulo: 'My path',
+  abertura: 'I connect emerging technologies to education projects that move institutions, classrooms and careers through digital transformation.',
+  trajetoria: 'I am a professor, researcher and PhD in Knowledge Diffusion. At SENAI CIMATEC University, I coordinate the Computer Engineering and Data Science and Artificial Intelligence programs and lead the technical coordination of graduate programs.',
+  impacto: 'I develop technology and education products that take innovation out of the lab and into use. As a mentor, I guide student teams from idea to podium: in 2026, Engage-Agent took 2nd place worldwide at HackaStone in Amsterdam, and I received the Mentor Award, one of 19 granted worldwide.',
+  resultados: 'See student results',
+  frentesRotulo: 'What I do',
+  frentes: [
+    { titulo: 'Academic leadership', texto: 'Undergraduate and graduate programs connected to industry.' },
+    { titulo: 'Applied research', texto: 'AI in education, intelligent agents and immersive technologies.' },
+    { titulo: 'Products and innovation', texto: 'Technology and education solutions, from concept to adoption.' },
+    { titulo: 'Mentoring', texto: 'Award-winning teams in international innovation competitions.' },
+  ],
+  perfis: 'Get to know my work',
+  perfisTexto: 'Publications, projects, interviews and behind-the-scenes from the classroom are in the links below.',
+},
+  es: {
+  titulo: 'Sobre mí',
+  trajetoriaTitulo: 'Trayectoria',
+  abertura: 'Conecto tecnologías emergentes con proyectos educativos que llevan a instituciones, aulas y carreras hacia la transformación digital.',
+  trajetoria: 'Soy profesor, investigador y doctor en Difusión del Conocimiento. En la Universidad SENAI CIMATEC coordino las carreras de Ingeniería de Computación y de Ciencia de Datos e Inteligencia Artificial, y soy responsable de la coordinación técnica de programas de posgrado.',
+  impacto: 'Desarrollo productos tecnológicos y educativos que sacan la innovación del laboratorio y la ponen en uso. Como mentor, acompaño a equipos de estudiantes de la idea al podio: en 2026, Engage-Agent obtuvo el 2.º lugar mundial en el HackaStone, en Ámsterdam, y recibí el Mentor Award, uno de los 19 otorgados en el mundo.',
+  resultados: 'Ver resultados de los estudiantes',
+  frentesRotulo: 'Dónde actúo',
+  frentes: [
+    { titulo: 'Gestión académica', texto: 'Carreras de grado y programas de posgrado conectados con la industria.' },
+    { titulo: 'Investigación aplicada', texto: 'IA en la educación, agentes inteligentes y tecnologías inmersivas.' },
+    { titulo: 'Productos e innovación', texto: 'Soluciones tecnológicas y educativas, del concepto a la adopción.' },
+    { titulo: 'Mentoría', texto: 'Equipos premiados en competencias internacionales de innovación.' },
+  ],
+  perfis: 'Conozca mi trabajo',
+  perfisTexto: 'Publicaciones, proyectos, entrevistas y el día a día en el aula están en los siguientes enlaces.',
+},
+});
+---
+
+<Base idioma={idioma} pagina="sobre" titulo={`${sobre.titulo} · Sanval Ebert`} descricao={i.descricao}>
+  <section class="conteudo secao abre">
+    <div class="coluna texto">
+      <h1>{sobre.titulo}</h1>
+      <p class="sobre-abertura">{sobre.abertura}</p>
+      <p class="abertura">{i.resumo}</p>
+    </div>
+    <FotosAbertura idioma={idioma} legenda={i.credenciais.join(' | ')} />
+  </section>
+
+  <section id="sobre" class="conteudo secao sobre" aria-labelledby="sobre-titulo">
+    <div class="cabeca-secao"><h2 id="sobre-titulo">{sobre.trajetoriaTitulo}</h2></div>
+    <div class="sobre-grade">
+      <div class="coluna">
+        <p>{sobre.trajetoria}</p>
+        <p>{sobre.impacto}</p>
+        <h3 class="rotulo destaque frentes-rotulo">{sobre.frentesRotulo}</h3>
+        <ul class="frentes">
+          {sobre.frentes.map((f) => <li><strong>{f.titulo}</strong><span>{f.texto}</span></li>)}
+        </ul>
+        <a class="italico" href={link('estudantes', idioma)}>{sobre.resultados}</a>
+      </div>
+      <aside class="coluna conheca" aria-labelledby="conheca-titulo">
+        <h3 id="conheca-titulo">{sobre.perfis}</h3>
+        <p class="apoio">{sobre.perfisTexto}</p>
+        <Perfis />
+      </aside>
+    </div>
+  </section>
+
+  <section id="destaques" class="conteudo secao" aria-labelledby="destaques-titulo">
+    <div class="cabeca-secao">
+      <p class="rotulo destaque">{i.destaquesRotulo}</p>
+      <h2 id="destaques-titulo">{i.destaquesTitulo}</h2>
+    </div>
+    <Carrossel idioma={idioma} rotulo={i.destaquesRotulo} automatico={7000}>
+      {destaques.map((d, n) => (
+        <li class="slide-destaque" aria-roledescription={tr(idioma, { pt: 'item', en: 'slide', es: 'diapositiva' })} aria-label={`${n + 1} / ${destaques.length}`}>
+          <figure class="figura">
+            {d.imagem
+              ? <img class="foto-evento" src={endereco(d.imagem.arquivo)} width={d.imagem.largura} height={d.imagem.altura} alt={d.imagem.alt[idioma]} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" />
+              : <div class="espaco-foto sem-foto" aria-hidden="true">{txt.site.fotoEmBreve}</div>}
+            {d.legenda && <figcaption>{d.legenda[idioma]}</figcaption>}
+          </figure>
+          <div class="coluna">
+            <p class="rotulo destaque">{d.quando[idioma]}</p>
+            <h3 class="titulo-destaque">{d.titulo[idioma]}</h3>
+            <p>{d.texto[idioma]}</p>
+            <div class="linha links">
+              {d.links.map((l) => <a class="italico" href={l.url} rel="noopener">{l.rotulo[idioma]}<span class="so-leitor">: {d.titulo[idioma]}</span> <span aria-hidden="true">↗</span></a>)}
+            </div>
+          </div>
+        </li>
+      ))}
+    </Carrossel>
+  </section>
+</Base>
+
+<style>
+  .abre {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 48px;
+    position: relative;
+    isolation: isolate;
+  }
+
+  .texto h1 { max-width: 14ch; }
+  .texto {
+    flex: 999 1 480px;
+    min-width: 0;
+    gap: 24px;
+  }
+
+  .sobre-grade { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; }
+  .sobre-abertura { font-size: clamp(21px, 2vw, 26px); line-height: 1.45; color: var(--papel); font-weight: 500; }
+  .frentes-rotulo { margin-top: 12px; }
+  .frentes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .frentes li {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 16px 18px;
+    border: 1px solid var(--fio);
+    border-left: 3px solid var(--ciano);
+    border-radius: 12px;
+    background: rgba(8, 27, 45, .6);
+  }
+  .frentes strong { font-size: 17px; font-weight: 650; }
+  .frentes span { font-size: 15px; line-height: 1.5; color: #cfe0ec; }
+  @media (max-width: 560px) { .frentes { grid-template-columns: 1fr; } }
+  .conheca {
+    align-self: start;
+    padding: clamp(22px, 2.4vw, 30px);
+    border: 1px solid rgba(33, 196, 206, .3);
+    border-radius: 20px;
+    background: linear-gradient(160deg, rgba(12, 42, 67, .9), rgba(8, 27, 45, .95));
+  }
+  @media (min-width: 761px) { .conheca { position: sticky; top: 24px; } }
+  @media (max-width: 760px) { .sobre-grade { grid-template-columns: 1fr; } }
+
+  .slide-destaque {
+    display: grid;
+    gap: 40px;
+    grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+    align-items: start;
+  }
+  .sem-foto { aspect-ratio: 3 / 2; border-radius: 16px; border-color: rgba(33, 196, 206,.3); }
+  .titulo-destaque { font-size: clamp(26px, 2.6vw, 34px); line-height: 1.15; }
+  .links { gap: 4px 24px; }
+
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+</style>

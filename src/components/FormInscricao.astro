@@ -245,7 +245,7 @@ const t = tr(idioma, {
 </script>
 
 <style>
-  .inscricao { background: linear-gradient(160deg, rgba(20, 40, 68, .95), rgba(9, 19, 35, .97)); border: 1px solid rgba(130, 232, 242, .35); border-radius: 22px; padding: clamp(22px, 3vw, 34px); }
+  .inscricao { background: linear-gradient(160deg, rgba(12, 42, 67, .95), rgba(8, 27, 45, .97)); border: 1px solid rgba(33, 196, 206, .35); border-radius: 22px; padding: clamp(22px, 3vw, 34px); }
   .formulario, .sucesso { display: flex; flex-direction: column; gap: 16px; }
   .formulario[hidden], .sucesso[hidden] { display: none; }
   .formulario h3, .sucesso h3 { font-size: clamp(22px, 2vw, 26px); }
@@ -257,9 +257,9 @@ const t = tr(idioma, {
   input[type='text'], input[type='tel'], input[type='email'], select {
     width: 100%; min-width: 0; box-sizing: border-box;
     font: inherit; font-weight: 400; font-size: 16px; min-height: 48px; padding: 10px 14px;
-    color: var(--papel); background: rgba(6, 12, 24, .7); border: 1px solid rgba(139, 188, 255, .6); border-radius: 12px;
+    color: var(--papel); background: rgba(5, 18, 31, .7); border: 1px solid rgba(33, 196, 206, .6); border-radius: 12px;
   }
-  input::placeholder { color: rgba(179, 194, 216, .8); }
+  input::placeholder { color: rgba(169, 192, 208, .8); }
   input:focus-visible, select:focus-visible { outline: 2px solid var(--ciano); outline-offset: 2px; border-color: var(--ciano); }
   [aria-invalid] { border-color: #ff9a9a !important; }
   .nivel:has([aria-invalid]) { border-color: #ff9a9a; }
@@ -267,10 +267,10 @@ const t = tr(idioma, {
   fieldset { border: 0; margin: 0; padding: 0; }
   legend { padding: 0; font-size: 16px; font-weight: 600; margin-bottom: 8px; }
   .niveis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-  .nivel { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; border: 1px solid rgba(139, 188, 255, .6); border-radius: 12px; font-weight: 500; cursor: pointer; }
-  .nivel:has(input:checked) { border-color: var(--ciano); background: rgba(130, 232, 242, .1); }
+  .nivel { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 10px; border: 1px solid rgba(33, 196, 206, .6); border-radius: 12px; font-weight: 500; cursor: pointer; }
+  .nivel:has(input:checked) { border-color: var(--ciano); background: rgba(33, 196, 206, .1); }
   .nivel input, .consentimento input { accent-color: var(--ciano); width: 18px; height: 18px; flex: none; }
-  .consentimento { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; font-size: 16px; line-height: 1.55; color: #d4dfed; }
+  .consentimento { display: flex; align-items: flex-start; gap: 10px; font-weight: 400; font-size: 16px; line-height: 1.55; color: #cfe0ec; }
   .consentimento a { color: var(--ciano); }
   .mensagem-erro a { color: #fff; }
   .mensagem-erro { padding: 10px 14px; border-radius: 12px; background: rgba(255, 120, 120, .12); border: 1px solid rgba(255, 154, 154, .45); color: #ffd4d4; font-size: 16px; }
@@ -279,13 +279,13 @@ const t = tr(idioma, {
   .isca { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .sucesso { align-items: flex-start; }
   .sucesso [hidden] { display: none; }
-  .sucesso p:not(.rotulo) { color: #d4dfed; }
+  .sucesso p:not(.rotulo) { color: #cfe0ec; }
   .sucesso .rotulo { font-size: 28px; }
   .sucesso .passo { margin: -6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ciano); }
-  .sucesso .aviso { font-size: 16px; color: #b3c2d8; }
+  .sucesso .aviso { font-size: 16px; color: #a9c0d0; }
   .botao.whatsapp { display: inline-flex; align-items: center; gap: 10px; background: #25d366; color: #062b16; border-color: #25d366; font-size: 16px; padding: 14px 22px; }
   .botao.whatsapp:hover, .botao.whatsapp:focus-visible { background: #1fb457; border-color: #1fb457; color: #031a0d; }
-  .etapas, .apoio { font-family: var(--sans); font-size: 16px; line-height: 1.5; color: #d4dfed; margin: 0; }
+  .etapas, .apoio { font-family: var(--sans); font-size: 16px; line-height: 1.5; color: #cfe0ec; margin: 0; }
   @media (max-width: 560px) { .duas { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 370px) { .niveis { grid-template-columns: minmax(0, 1fr); } }
   .inscricao { min-width: 0; }
