@@ -2,7 +2,7 @@
 // Formulário de inscrição da imersão. Envia para /api/inscricoes (servidor), que grava no Supabase.
 // Sem JavaScript, o botão fica desativado e a página orienta o contato (method="post" impede que os dados
 // apareçam no endereço). Com JavaScript, envia e mostra o resultado na própria página, com o link do grupo.
-import { contatoWhatsApp, endereco, link, type Idioma } from '../data/site';
+import { contatoWhatsApp, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
 
 interface Props { idioma: Idioma }
@@ -24,9 +24,7 @@ const t = tr(idioma, {
     semGrupo: 'Sua inscrição está gravada. Para receber o convite do grupo da imersão, fale com Sanval pelo WhatsApp.',
     pedirGrupo: 'Pedir o convite pelo WhatsApp',
     grupo: 'Entrar no grupo de WhatsApp',
-    agenda: 'Adicionar as três aulas à agenda',
     passo: 'Último passo',
-    aviso: 'O grupo abre no WhatsApp. Lá, seu número fica visível aos participantes.',
     etapas: 'Ao confirmar, você recebe o convite do grupo de WhatsApp.',
     semScript: 'Para se inscrever nesta página, ative o JavaScript do navegador ou',
     semScriptElo: 'fale com Sanval pelo WhatsApp',
@@ -53,9 +51,7 @@ const t = tr(idioma, {
     semGrupo: 'Your registration is saved. To get the invitation to the immersion’s group, message Sanval on WhatsApp.',
     pedirGrupo: 'Ask for the invitation on WhatsApp',
     grupo: 'Join the WhatsApp group',
-    agenda: 'Add the three classes to your calendar',
     passo: 'Final step',
-    aviso: 'The group opens in WhatsApp, where your number is visible to its members.',
     etapas: 'When you confirm, you get the invitation to the WhatsApp group.',
     semScript: 'To register on this page, turn on JavaScript in your browser or',
     semScriptElo: 'message Sanval on WhatsApp',
@@ -82,9 +78,7 @@ const t = tr(idioma, {
     semGrupo: 'Su inscripción está guardada. Para recibir la invitación al grupo de la inmersión, escriba a Sanval por WhatsApp.',
     pedirGrupo: 'Pedir la invitación por WhatsApp',
     grupo: 'Entrar al grupo de WhatsApp',
-    agenda: 'Añadir las tres clases a la agenda',
     passo: 'Último paso',
-    aviso: 'El grupo se abre en WhatsApp. Allí, su número es visible para los participantes.',
     etapas: 'Al confirmar, usted recibe la invitación al grupo de WhatsApp.',
     semScript: 'Para inscribirse en esta página, active JavaScript en el navegador o',
     semScriptElo: 'escriba a Sanval por WhatsApp',
@@ -144,10 +138,8 @@ const t = tr(idioma, {
     <p class="passo">{t.passo}</p>
     <p data-com-grupo>{t.sucessoTexto}</p>
     <a class="botao whatsapp" href={contatoWhatsApp} data-grupo data-com-grupo target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2l-.6-.3Z"/></svg> {t.grupo} <span aria-hidden="true">↗</span></a>
-    <p class="aviso" data-com-grupo>{t.aviso}</p>
     <p data-sem-grupo hidden>{t.semGrupo}</p>
     <a class="botao" data-sem-grupo hidden href={contatoWhatsApp}>{t.pedirGrupo} <span aria-hidden="true">↗</span></a>
-    <a class="italico" href={endereco('agenda/imersao-ia-fevereiro-2027.ics')} download>{t.agenda}</a>
   </div>
 </div>
 
@@ -200,7 +192,9 @@ const t = tr(idioma, {
       for (const el of raiz.querySelectorAll<HTMLElement>('[data-sem-grupo]')) el.hidden = Boolean(convite);
       form.hidden = true;
       sucesso.hidden = false;
-      sucesso.focus();
+      // A confirmação é mais baixa que o formulário: sem isto, a página pararia nas dúvidas, abaixo dela.
+      sucesso.focus({ preventScroll: true });
+      sucesso.scrollIntoView({ block: 'center', behavior: 'instant' });
     };
 
     const mostrarErro = (codigo: string) => {
@@ -286,7 +280,6 @@ const t = tr(idioma, {
   .sucesso p:not(.rotulo) { color: #cfe0ec; }
   .sucesso .rotulo { font-size: 28px; }
   .sucesso .passo { margin: -6px 0 0; font-size: 16px; font-weight: 700; color: var(--ciano); }
-  .sucesso .aviso { font-size: 16px; color: #a9c0d0; }
   .botao.whatsapp { display: inline-flex; align-items: center; gap: 10px; background: #25d366; color: #062b16; border-color: #25d366; font-size: 16px; padding: 14px 22px; }
   .botao.whatsapp:hover, .botao.whatsapp:focus-visible { background: #1fb457; border-color: #1fb457; color: #031a0d; }
   .etapas, .apoio { font-family: var(--sans); font-size: 16px; line-height: 1.5; color: #cfe0ec; margin: 0; }

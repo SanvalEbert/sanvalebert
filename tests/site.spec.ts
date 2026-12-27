@@ -140,7 +140,9 @@ test('inscrição na própria página: valida, envia e mostra o link do grupo', 
   const sucesso = page.locator('[data-sucesso]');
   await expect(sucesso).toBeVisible();
   await expect(sucesso).toContainText('Inscrição confirmada!');
-  await expect(sucesso.getByRole('link', { name: 'Adicionar as três aulas à agenda' })).toHaveAttribute('href', '/agenda/imersao-ia-fevereiro-2027.ics');
+  await expect(sucesso.getByRole('link')).toHaveCount(1);
+  // Quem acabou de se inscrever precisa ver a confirmação inteira, sem rolar a página.
+  await expect(sucesso).toBeInViewport({ ratio: 1 });
   await expect(sucesso.getByRole('link', { name: /Entrar no grupo de WhatsApp/ })).toHaveAttribute('href', 'https://chat.whatsapp.com/teste');
   expect(enviado).toMatchObject({ email: 'maria@escola.edu.br', estado: 'BA', experiencia_ia: 'Iniciante', consentimento_lgpd: true });
 });
