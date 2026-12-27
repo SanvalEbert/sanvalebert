@@ -18,7 +18,7 @@ const modalidades = tr(idioma, {
 ---
 
 <Base idioma={idioma} pagina="servicos" titulo={texto.titulo} descricao={texto.descricao}>
-  <CapaPagina idioma={idioma} pagina="servicos" atalhos={texto.frentes.map((f) => ({ nome: f.nome, url: `#${f.id}`, especial: f.id === 'radar-startups' }))}>
+  <CapaPagina idioma={idioma} pagina="servicos">
     <h1>{texto.titulo1} <em>{texto.titulo2}</em></h1>
     <p class="abertura">{texto.resumo}</p>
   </CapaPagina>

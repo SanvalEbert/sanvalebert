@@ -13,7 +13,7 @@ const casos: [string, string, string, string, RegExp, string][] = [
   ['pt', '/', 'Pergunte ao San', 'Qual é o programa das aulas?', /Terça, 23/, '/ia-para-professores/imersao/'],
   ['pt', '/', 'Pergunte ao San', 'O que é o Radar de Fomento?', /acompanha as chamadas de fomento/, '/pesquisa/'],
   ['pt', '/', 'Pergunte ao San', 'E o Radar de Startups?', /Em breve/, '/servicos/#radar-startups'],
-  ['pt', '/', 'Pergunte ao San', 'O que é a Consultoria e Negócios?', /Negócios/, '/servicos/'],
+  ['pt', '/', 'Pergunte ao San', 'O que é a Consultoria e Negócios?', /Radar de Startups/, '/servicos/'],
   ['pt', '/', 'Pergunte ao San', 'Que curso de graduação você recomenda?', /Ciência de Dados e Inteligência Artificial \(EAD e semipresencial, 4 anos\)/, '/dicas/'],
   ['pt', '/', 'Pergunte ao San', 'Tem treinamento gratuito em nuvem?', /AWS Skill Builder/, '/dicas/#plataformas'],
   ['pt', '/', 'Pergunte ao San', 'O que foi a entrevista no BATV?', /TV Bahia/, '/sobre/#destaques'],

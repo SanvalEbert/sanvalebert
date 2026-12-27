@@ -613,7 +613,8 @@ test('abertura: os submenus levam à imersão, ao Radar de Fomento e às seçõe
   await expect(caminhos.getByRole('link')).toHaveCount(1);
   await expect(caminhos.getByRole('link')).toContainText('Radar de Fomento');
   await caminhos.getByRole('button', { name: /^Consultoria e Negócios/ }).click();
-  await expect(caminhos.getByRole('link')).toHaveText([/^Negócios/, /^Serviços/]);
+  await expect(caminhos.getByRole('link')).toHaveCount(0);
+  await expect(caminhos.locator('.produto:visible')).toHaveCount(1);
   await expect(caminhos.locator('.reservado:visible')).toHaveText(/Radar de Startups\s*Editais de investimento\. Em breve/);
   // Toda âncora dos submenus existe na página de destino.
   const destinos = await page.locator('.produtos a[href*="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
@@ -895,23 +896,23 @@ test('ícones da marca estão publicados', async ({ page }) => {
   }
 });
 
-test('Consultoria e Negócios apresenta negócios, serviços e o radar de startups, sem proposta nem contato comercial', async ({ page }) => {
+test('Consultoria e Negócios apresenta só o Radar de Startups, sem proposta nem contato comercial', async ({ page }) => {
   await abrir(page, '/servicos/');
   const main = page.locator('main');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('a tecnologia.');
-  await expect(main.locator('.frente h2')).toHaveText(['Negócios', 'Serviços', 'Radar de Startups']);
+  await expect(main.locator('.frente h2')).toHaveText(['Radar de Startups']);
   await expect(main.locator('#radar-startups')).toContainText('Em breve');
   await expect(main).not.toContainText(/proposta/i);
   await expect(main.locator('a[href*="wa.me"], a[href="/contratar/"]')).toHaveCount(0);
   await expect(page.locator('input[type="email"], input[type="password"]')).toHaveCount(0);
 });
 
-test('Consultoria e Negócios mantém as três frentes em inglês', async ({ page }) => {
+test('Consultoria e Negócios mantém só o radar em inglês', async ({ page }) => {
   await abrir(page, '/servicos/');
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/services\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('technology.');
-  await expect(page.locator('.frente')).toHaveCount(3);
+  await expect(page.locator('.frente h2')).toHaveText(['Radar for Startups']);
 });
 test('política de privacidade está acessível pelo rodapé nas duas línguas', async ({ page }) => {
   await abrir(page, '/servicos/');

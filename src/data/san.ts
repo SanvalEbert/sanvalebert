@@ -86,7 +86,7 @@ export function conhecimentoSan(idioma: Idioma): Entrada[] {
     },
     {
       titulo: tr(idioma, { pt: 'Consultoria e Negócios', en: 'Consulting and Business', es: 'Consultoría y Negocios' }), url: link('servicos', idioma),
-      termos: 'consultoria consulting negocio negocios business empresa empresas company companies instituicao servico servicos service services servicio servicios treinamento treinamentos training minicurso minicursos workshop workshops formaciones talleres',
+      termos: 'consultoria consulting negocio negocios business empresa empresas company companies',
       resumo: cn.frentes.map((f) => `${f.nome} (${f.rotulo}): ${f.texto}`).join(' '),
     },
     {
