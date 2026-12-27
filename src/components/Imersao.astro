@@ -3,7 +3,6 @@
 // Ordem: abertura, cenas do professor, a virada, trilhas (crie, transforme, cresça), três noites,
 // quem conduz, inscrição (api/inscricoes.js) e dúvidas. A letra manuscrita marca a voz do professor.
 import '@fontsource-variable/caveat/wght.css';
-import '@fontsource-variable/inter/wght.css';
 import Base from '../layouts/Base.astro';
 import { endereco, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
@@ -270,7 +269,6 @@ const tracos = [
 </script>
 
 <style>
-  :global(:root) { --sans: 'Inter Variable', 'Inter', 'Aptos', 'Segoe UI', Arial, sans-serif; }
   .acoes .botao { font-family: var(--sans); font-size: 17px; }
   section { padding-block: clamp(48px, 6vw, 88px); }
   h2 { font-size: clamp(30px, 3.2vw, 42px); line-height: 1.1; }

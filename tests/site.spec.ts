@@ -243,16 +243,55 @@ test('página da imersão tem imagem de compartilhamento e dados do evento nos t
   }
 });
 
-test('menu leva o professor à página IA para Professores nos três idiomas', async ({ page }) => {
-  for (const [rota, menu, nome, destino] of [
-    ['/', 'Menu principal', 'IA para Professores', '/ia-para-professores/'],
-    ['/en/', 'Main menu', 'AI for Teachers', '/en/ai-for-teachers/'],
-    ['/es/', 'Menú principal', 'IA para Docentes', '/es/ia-para-docentes/'],
-  ]) {
+// Em telas estreitas os itens ficam atrás do botão Menu.
+async function abrirMenu(page: Page) {
+  const botao = page.locator('[data-menu-botao]');
+  if (await botao.isVisible()) await botao.click();
+}
+
+test('menu tem os cinco itens na ordem definida e leva a páginas existentes, nos três idiomas', async ({ page }) => {
+  for (const [rota, menu, itens] of [
+    ['/', 'Menu principal', [['Sobre mim', '/#sobre'], ['Para professores', '/ia-para-professores/'], ['Para pesquisadores', '/pesquisa/'], ['Consultoria e Negócios', '/servicos/'], ['Dicas e Treinamentos', '/#noticias']]],
+    ['/en/', 'Main menu', [['About me', '/en/#sobre'], ['For teachers', '/en/ai-for-teachers/'], ['For researchers', '/en/research/'], ['Consulting and Business', '/en/services/'], ['Tips and Training', '/en/#noticias']]],
+    ['/es/', 'Menú principal', [['Sobre mí', '/es/#sobre'], ['Para docentes', '/es/ia-para-docentes/'], ['Para investigadores', '/es/investigacion/'], ['Consultoría y Negocios', '/es/servicios/'], ['Consejos y Formación', '/es/#noticias']]],
+  ] as [string, string, string[][]][]) {
     await abrir(page, rota);
-    const item = page.getByRole('navigation', { name: menu }).getByRole('link', { name: nome, exact: true });
-    await expect(item).toHaveAttribute('href', destino);
-    await expect(page.getByRole('navigation', { name: menu })).not.toContainText('Tech Services');
+    await abrirMenu(page);
+    const links = page.getByRole('navigation', { name: menu }).getByRole('link');
+    await expect(links).toHaveText(itens.map(([nome]) => nome));
+    for (const [k, [, destino]] of itens.entries()) await expect(links.nth(k)).toHaveAttribute('href', destino);
+  }
+});
+
+test('botão Menu abre, fecha com Esc e devolve o foco', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await abrir(page, '/');
+  const botao = page.getByRole('button', { name: 'Menu', exact: true });
+  const lista = page.locator('#menu-principal');
+  await expect(lista).toBeHidden();
+  await botao.click();
+  await expect(botao).toHaveAttribute('aria-expanded', 'true');
+  await expect(lista).toBeVisible();
+  const resultado = await new AxeBuilder({ page }).include('.portal-header').analyze();
+  expect(resultado.violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(lista).toBeHidden();
+  await expect(botao).toBeFocused();
+  await botao.click();
+  await page.getByRole('link', { name: 'Dicas e Treinamentos', exact: true }).click();
+  await expect(lista).toBeHidden();
+  await expect(page.locator('#noticias')).toBeInViewport();
+});
+
+test('menu cabe em uma linha a partir de 1241 px, com a marca legível', async ({ page }) => {
+  await page.setViewportSize({ width: 1241, height: 800 });
+  for (const rota of ['/', '/en/', '/es/']) {
+    await abrir(page, rota);
+    const marca = (await page.locator('.identidade').boundingBox())!;
+    const menu = (await page.locator('.menu').boundingBox())!;
+    expect(marca.width).toBeGreaterThan(150);
+    expect(marca.x + marca.width).toBeLessThanOrEqual(menu.x);
+    expect(menu.height).toBeLessThan(60);
   }
 });
 
@@ -636,7 +675,8 @@ test('fotos da abertura se alternam, sem moldura, com controles acessíveis', as
 
 test('apresentação leva aos perfis', async ({ page }) => {
   await abrir(page, '/');
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: /Sobre/ }).click();
+  await abrirMenu(page);
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Sobre mim' }).click();
   await expect(page.locator('#sobre')).toBeInViewport();
   await expect(page.locator('#sobre')).not.toContainText('CPC 5');
   await expect(page.locator('#sobre')).not.toContainText('IGC 5');
@@ -645,7 +685,8 @@ test('apresentação leva aos perfis', async ({ page }) => {
 
 test('Pesquisa permite encontrar publicações por assunto e área', async ({ page }) => {
  await abrir(page, '/');
- await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: /Pesquisa/ }).click();
+ await abrirMenu(page);
+ await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Para pesquisadores' }).click();
  await expect(page).toHaveURL(/\/pesquisa\/$/);
  await expect(page.locator('[data-publicacao]:visible')).toHaveCount(13);
  await page.getByRole('searchbox').fill('Parkinson');
@@ -670,7 +711,8 @@ test('Pesquisa mantém o contexto ao trocar de idioma e identifica a fonte da m�
 test('Resultados apresenta conquistas sem oferta comercial no conteúdo e rodapé', async ({ page }) => {
  await abrir(page, '/estudantes/');
  await expect(page.getByRole('heading',{level:1})).toContainText('educação, pesquisa e tecnologia.');
- await expect(page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Resultados', exact: true })).toHaveAttribute('aria-current', 'page');
+ await abrirMenu(page);
+ await expect(page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Sobre mim', exact: true })).toHaveAttribute('aria-current', 'page');
  await expect(page.locator('main')).toContainText('CPC 5');
  await expect(page.locator('main')).toContainText('IGC 5');
  await expect(page.locator('main')).toContainText('4º do Brasil');

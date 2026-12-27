@@ -28,6 +28,7 @@ const sobre = tr(idioma, {
   abertura: 'Conecto tecnologias emergentes a projetos educacionais que levam instituições, salas de aula e carreiras à transformação digital.',
   trajetoria: 'Sou professor, pesquisador e doutor em Difusão do Conhecimento. Na Universidade SENAI CIMATEC, coordeno os cursos de Engenharia de Computação e de Ciência de Dados e Inteligência Artificial e respondo pela coordenação técnica de programas de pós-graduação.',
   impacto: 'Desenvolvo produtos tecnológicos e educacionais que tiram a inovação do laboratório e a colocam em uso. Como mentor, acompanho equipes de estudantes da ideia ao pódio: em 2026, o Engage-Agent conquistou o 2º lugar mundial no HackaStone, em Amsterdã, e recebi o Mentor Award, um dos 19 concedidos no mundo.',
+  resultados: 'Ver resultados dos estudantes',
   frentesRotulo: 'Onde atuo',
   frentes: [
     { titulo: 'Gestão acadêmica', texto: 'Cursos de graduação e programas de pós-graduação conectados à indústria.' },
@@ -43,6 +44,7 @@ const sobre = tr(idioma, {
   abertura: 'I connect emerging technologies to education projects that move institutions, classrooms and careers through digital transformation.',
   trajetoria: 'I am a professor, researcher and PhD in Knowledge Diffusion. At SENAI CIMATEC University, I coordinate the Computer Engineering and Data Science and Artificial Intelligence programs and lead the technical coordination of graduate programs.',
   impacto: 'I develop technology and education products that take innovation out of the lab and into use. As a mentor, I guide student teams from idea to podium: in 2026, Engage-Agent took 2nd place worldwide at HackaStone in Amsterdam, and I received the Mentor Award, one of 19 granted worldwide.',
+  resultados: 'See student results',
   frentesRotulo: 'What I do',
   frentes: [
     { titulo: 'Academic leadership', texto: 'Undergraduate and graduate programs connected to industry.' },
@@ -58,6 +60,7 @@ const sobre = tr(idioma, {
   abertura: 'Conecto tecnologías emergentes con proyectos educativos que llevan a instituciones, aulas y carreras hacia la transformación digital.',
   trajetoria: 'Soy profesor, investigador y doctor en Difusión del Conocimiento. En la Universidad SENAI CIMATEC coordino las carreras de Ingeniería de Computación y de Ciencia de Datos e Inteligencia Artificial, y soy responsable de la coordinación técnica de programas de posgrado.',
   impacto: 'Desarrollo productos tecnológicos y educativos que sacan la innovación del laboratorio y la ponen en uso. Como mentor, acompaño a equipos de estudiantes de la idea al podio: en 2026, Engage-Agent obtuvo el 2.º lugar mundial en el HackaStone, en Ámsterdam, y recibí el Mentor Award, uno de los 19 otorgados en el mundo.',
+  resultados: 'Ver resultados de los estudiantes',
   frentesRotulo: 'Dónde actúo',
   frentes: [
     { titulo: 'Gestión académica', texto: 'Carreras de grado y programas de posgrado conectados con la industria.' },
@@ -92,6 +95,7 @@ const sobre = tr(idioma, {
         <ul class="frentes">
           {sobre.frentes.map((f) => <li><strong>{f.titulo}</strong><span>{f.texto}</span></li>)}
         </ul>
+        <a class="italico" href={para('estudantes')}>{sobre.resultados}</a>
       </div>
       <aside class="coluna conheca" aria-labelledby="conheca-titulo">
         <h3 id="conheca-titulo">{sobre.perfis}</h3>

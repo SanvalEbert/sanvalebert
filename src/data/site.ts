@@ -21,13 +21,14 @@ export const paginas = {
   pesquisa: { rota: { pt: 'pesquisa/', en: 'en/research/', es: 'es/investigacion/' }, pronta: true },
   estudantes: { rota: { pt: 'estudantes/', en: 'en/students/', es: 'es/resultados/' }, pronta: true },
   palestras: { rota: { pt: 'palestras/', en: 'en/talks/', es: 'es/charlas/' }, pronta: true },
-  servicos: { rota: { pt: 'servicos/', en: 'en/services/', es: 'es/servicios/' }, pronta: false },
+  servicos: { rota: { pt: 'servicos/', en: 'en/services/', es: 'es/servicios/' }, pronta: true },
   professores: { rota: { pt: 'ia-para-professores/', en: 'en/ai-for-teachers/', es: 'es/ia-para-docentes/' }, pronta: true },
   planejamento: { rota: { pt: 'ia-para-professores/planejamento/', en: 'en/ai-for-teachers/planning/', es: 'es/ia-para-docentes/planificacion/' }, pronta: true },
   planejamentoTeste: { rota: { pt: 'ia-para-professores/planejamento/teste/', en: 'en/ai-for-teachers/planning/pilot/', es: 'es/ia-para-docentes/planificacion/prueba/' }, pronta: true },
   imersao: { rota: { pt: 'ia-para-professores/imersao/', en: 'en/ai-for-teachers/immersion/', es: 'es/ia-para-docentes/inmersion/' }, pronta: true },
   privacidade: { rota: { pt: 'privacidade/', en: 'en/privacy/', es: 'es/privacidad/' }, pronta: true },
   cursos: { rota: { pt: 'cursos/', en: 'en/courses/', es: 'es/cursos/' }, pronta: false },
+  dicas: { rota: { pt: 'dicas/', en: 'en/tips/', es: 'es/consejos/' }, pronta: false },
   radar: { rota: { pt: 'radar/', en: 'en/radar/', es: 'es/radar/' }, pronta: false },
   contratar: { rota: { pt: 'contratar/', en: 'en/hire/', es: 'es/contratar/' }, pronta: true },
 } as const;
@@ -35,10 +36,17 @@ export const paginas = {
 export type Pagina = keyof typeof paginas;
 
 /** Ordem e numeração do menu, iguais em todos os canais. */
-export const menu: Pagina[] = ['sobre', 'pesquisa', 'estudantes', 'professores'];
+export const menu: Pagina[] = ['sobre', 'professores', 'pesquisa', 'servicos', 'dicas'];
 
-/** Páginas que pertencem ao painel de serviços para professores (destacam o item do menu). */
-export const grupoProfessores: Pagina[] = ['professores', 'planejamento', 'planejamentoTeste', 'imersao'];
+/** Itens que ainda são seções da página inicial: enquanto não tiverem página própria, o link leva à seção. */
+const secoes: Partial<Record<Pagina, string>> = { sobre: '#sobre', dicas: '#noticias' };
+
+/** Páginas que pertencem a um item do menu (destacam o item quando estão abertas). */
+export const grupos: Partial<Record<Pagina, Pagina[]>> = {
+  sobre: ['estudantes'],
+  professores: ['planejamento', 'planejamentoTeste', 'imersao'],
+  servicos: ['palestras', 'contratar'],
+};
 
 
 
@@ -69,7 +77,7 @@ export function endereco(rota: string): string {
 /** Endereço de uma página em um idioma, ou o contato provisório se ela ainda não existe. */
 export function link(pagina: Pagina, idioma: Idioma): string {
   const p = paginas[pagina];
-  if (pagina === 'sobre' && !p.pronta) return endereco(paginas.inicio.rota[idioma]) + '#sobre';
+  if (secoes[pagina] && !p.pronta) return endereco(paginas.inicio.rota[idioma]) + secoes[pagina];
   if (!p.pronta && pagina === 'contratar') return contatoWhatsApp;
   return endereco(p.rota[idioma]);
 }
