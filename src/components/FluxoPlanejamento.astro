@@ -34,6 +34,7 @@ const t = tr(idioma, {
     assistida: 'Produção assistida', assistidaTexto: 'Sua solicitação e seus documentos chegam à equipe, que produz o material completo, com simuladores e recursos feitos para a disciplina, e entra em contato com você.',
     automatica: 'Geração automática', automaticaTexto: 'O ambiente lê os documentos agora, monta o cronograma e o alinhamento e gera o material de cada aula que você escolher. Os documentos não ficam guardados.',
     consentimento: 'Autorizo o uso dos meus dados e documentos para este teste, conforme a política de privacidade.', privacidade: 'Ver a política de privacidade',
+    usoDados: 'Guardamos nome, e-mail, instituição, WhatsApp (se informado), o contexto da turma e o plano gerado. Na geração automática, os documentos passam por um serviço de inteligência artificial contratado e não ficam guardados. Na produção assistida, ficam em armazenamento privado, acessível só à equipe. Da conta Google, usamos nome, e-mail e identificador; não acessamos Gmail, Drive nem contatos.',
     semDadosAlunos: 'Não envie dados de estudantes.',
     voltarEtapa: 'Voltar', avancar: 'Continuar', enviarAssistida: 'Enviar para a equipe', enviarAutomatica: 'Gerar plano das aulas',
     revise: 'Revise os campos destacados.', arquivoInvalido: 'O arquivo {n} não é aceito. Use PDF, Word (.docx), texto ou imagem.', muitoGrande: 'Os arquivos passam de 3,5 MB. Reduza o tamanho ou envie menos documentos.',
@@ -77,6 +78,7 @@ const t = tr(idioma, {
     assistida: 'Assisted production', assistidaTexto: 'Your request and documents go to the team, which produces the full material, with simulators and resources made for the course, and contacts you.',
     automatica: 'Automatic generation', automaticaTexto: 'The platform reads the documents now, builds the schedule and alignment and generates the material for each class you choose. Documents are not stored.',
     consentimento: 'I authorise the use of my data and documents for this pilot, as described in the privacy policy.', privacidade: 'See the privacy policy',
+    usoDados: 'We store your name, email, institution, WhatsApp number (if given), class context and the generated plan. In automatic generation, documents go through a contracted artificial intelligence service and are not stored. In assisted production, they are kept in private storage, accessible only to the team. From your Google account we use the name, email and identifier; we do not access Gmail, Drive or contacts.',
     semDadosAlunos: 'Do not upload student data.',
     voltarEtapa: 'Back', avancar: 'Continue', enviarAssistida: 'Send to the team', enviarAutomatica: 'Build the lesson plans',
     revise: 'Please check the highlighted fields.', arquivoInvalido: 'The file {n} is not accepted. Use PDF, Word (.docx), text or an image.', muitoGrande: 'The files exceed 3.5 MB. Reduce their size or send fewer documents.',
@@ -120,6 +122,7 @@ const t = tr(idioma, {
     assistida: 'Producción asistida', assistidaTexto: 'Su solicitud y sus documentos llegan al equipo, que produce el material completo, con simuladores y recursos hechos para la asignatura, y se comunica con usted.',
     automatica: 'Generación automática', automaticaTexto: 'La plataforma lee los documentos ahora, arma el cronograma y la alineación y genera el material de cada clase que usted elija. Los documentos no se guardan.',
     consentimento: 'Autorizo el uso de mis datos y documentos para esta prueba, según la política de privacidad.', privacidade: 'Ver la política de privacidad',
+    usoDados: 'Guardamos nombre, correo, institución, WhatsApp (si lo informa), el contexto del grupo y el plan generado. En la generación automática, los documentos pasan por un servicio de inteligencia artificial contratado y no se guardan. En la producción asistida, quedan en un almacenamiento privado, accesible solo al equipo. De la cuenta de Google usamos nombre, correo e identificador; no accedemos a Gmail, Drive ni contactos.',
     semDadosAlunos: 'No envíe datos de estudiantes.',
     voltarEtapa: 'Volver', avancar: 'Continuar', enviarAssistida: 'Enviar al equipo', enviarAutomatica: 'Generar plan de clases',
     revise: 'Revise los campos destacados.', arquivoInvalido: 'El archivo {n} no se acepta. Use PDF, Word (.docx), texto o imagen.', muitoGrande: 'Los archivos superan 3,5 MB. Reduzca el tamaño o envíe menos documentos.',
@@ -232,6 +235,7 @@ const config = JSON.stringify({ t, idioma });
             <label class="opcao"><input type="radio" name="modo" value="automatica" checked /><span><strong>{t.automatica}</strong><small>{t.automaticaTexto}</small></span></label>
             <label class="opcao"><input type="radio" name="modo" value="assistida" /><span><strong>{t.assistida}</strong><small>{t.assistidaTexto}</small></span></label>
           </div>
+          <p class="uso-dados">{t.usoDados}</p>
           <label class="consentimento"><input type="checkbox" name="consentimento" required /> <span>{t.consentimento} <a href={link('privacidade', idioma)} target="_blank" rel="noopener">{t.privacidade}</a></span></label>
           <label class="robo" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
         </fieldset>
@@ -753,6 +757,7 @@ const config = JSON.stringify({ t, idioma });
   .opcao span { display: flex; flex-direction: column; gap: 4px; }
   .opcao small { font-weight: 400; color: #cfe0ec; font-size: 15px; line-height: 1.5; }
   .opcao.desativada { opacity: .6; cursor: not-allowed; border-style: dashed; }
+  .uso-dados { font-size: 16px; line-height: 1.55; color: #cfe0ec; margin: 18px 0 0; max-width: 72ch; }
   .consentimento { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; margin-top: 18px; color: #cfe0ec; }
   .consentimento input { margin-top: 5px; width: 18px; height: 18px; accent-color: #21c4ce; flex: none; }
   .consentimento a { color: var(--ciano); }

@@ -413,7 +413,7 @@ test('teste do serviço: produção assistida envia os documentos e mostra o pro
     await rota.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true,"protocolo":"AB12CD34"}' });
   });
   const form = await preencherAteModo(page);
-  await form.getByText('Produção assistida').click();
+  await form.getByText('Produção assistida', { exact: true }).click();
   await form.getByRole('checkbox').check();
   await form.getByRole('button', { name: 'Enviar para a equipe' }).click();
   await expect(page.getByRole('heading', { name: 'Pedido recebido' })).toBeVisible();
@@ -914,8 +914,9 @@ test('política de privacidade está acessível pelo rodapé nas duas línguas',
   await page.locator('footer').getByRole('link', { name: 'Privacidade e Segurança' }).click();
   await expect(page).toHaveURL(/\/privacidade\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Seus dados');
-  await expect(page.locator('main')).toContainText('não exige login nem cadastro');
-  await expect(page.locator('main')).toContainText('O Google');
+  await expect(page.locator('main')).toContainText('sem login e sem cadastro');
+  await expect(page.locator('main')).toContainText('Quais são os seus direitos');
+  await expect(page.locator('main')).not.toContainText(/Vercel|Supabase|OpenAI|Radar de Fomento/);
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/privacy\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Your data');

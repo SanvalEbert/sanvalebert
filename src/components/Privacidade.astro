@@ -21,8 +21,7 @@ const contato = `${contatoWhatsApp}?text=${encodeURIComponent(mensagem)}`;
     <div class="texto-politica">
       {d.secoes.map((secao, i) => <section class="item-politica" aria-labelledby={`politica-${i}`}>
         <h2 id={`politica-${i}`}>{secao.titulo}</h2>
-        {secao.paragrafos?.map((p) => <p>{p}</p>)}
-        {secao.itens && <ul>{secao.itens.map((x) => <li>{x}</li>)}</ul>}
+        {secao.paragrafos.map((p) => <p>{p}</p>)}
       </section>)}
     </div>
   </section>
@@ -35,13 +34,10 @@ const contato = `${contatoWhatsApp}?text=${encodeURIComponent(mensagem)}`;
   </section>
 </Base>
 <style>
-.texto-politica{max-width:900px;display:grid;gap:40px;}
-.item-politica{border-bottom:1px solid var(--fio);padding-bottom:28px;}
-.item-politica h2{font-size:clamp(22px,2.4vw,29px);margin-bottom:17px;}
-.item-politica p,.item-politica li{color:var(--m-100);line-height:1.65;max-width:78ch;margin-bottom:15px;}
-.item-politica ul{margin:0;padding-left:1.2em;}
-.item-politica li{margin-bottom:10px;}
-.item-politica li::marker{color:var(--ciano);}
+.texto-politica{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 56px;}
+.item-politica{border-top:1px solid var(--fio);padding-top:24px;}
+.item-politica h2{font-size:clamp(22px,2.4vw,29px);margin-bottom:14px;}
+.item-politica p{color:var(--m-100);line-height:1.65;max-width:62ch;margin-bottom:12px;}
 .contato-privacidade{gap:17px;}
 .contato-privacidade p{max-width:65ch;}
 </style>
