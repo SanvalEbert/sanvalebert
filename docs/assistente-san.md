@@ -1,6 +1,10 @@
 # Assistente San com GPT-6 Luna
 
-O componente `src/components/San.astro` é exibido em todas as páginas do portal em português e inglês. Preserva o avatar 3D de `public/images/san-avatar-3d.webp`, a navegação acessível e os links oficiais do catálogo.
+O componente `src/components/San.astro` é exibido em todas as páginas do portal em português, inglês e espanhol. Preserva o avatar 3D de `public/images/san-avatar-3d.webp`, a navegação acessível e os links oficiais do catálogo.
+
+## O que o San sabe
+
+O San não lê as páginas sozinho: responde a partir de `src/data/san.ts`. Os textos vêm dos mesmos arquivos das páginas (`src/i18n` e `src/data`), então uma mudança na imersão, no Radar de Fomento, em Consultoria, nas Dicas ou na Privacidade chega ao San na publicação seguinte. Sobre, Resultados e Palestras têm um resumo escrito no próprio arquivo: ao mudar essas páginas, revise o resumo. Página nova pede uma entrada nova, e `tests/san-conhecimento.spec.ts` falha se um caminho da abertura ficar sem resposta.
 
 ## Arquitetura de baixo custo
 
@@ -16,7 +20,7 @@ O componente `src/components/San.astro` é exibido em todas as páginas do porta
 ## Configuração necessária (nunca commitar chave)
 
 1. Na plataforma OpenAI, crie uma chave de API no projeto destinado ao portal e ative o faturamento.
-2. Na **Vercel**, abra o projeto que realmente publica `sanvalebert.vercel.app` → **Settings → Environment Variables**.
+2. Na **Vercel**, abra o projeto que realmente publica `sanvalebert.com.br` → **Settings → Environment Variables**.
 3. Cadastre `OPENAI_API_KEY` como segredo do servidor, escolhendo os ambientes de Preview e Production desejados.
 4. Publique uma nova versão para carregar a variável. Nunca use prefixo `PUBLIC_` ou `VITE_` e nunca coloque a chave em HTML, JavaScript cliente, GitHub ou conversas.
 5. Configure notificações de consumo e orçamento na OpenAI; a cobrança é separada do ChatGPT Plus.
@@ -56,7 +60,7 @@ O registro de testes automatizados simula o provedor, portanto não substitui o 
 
 ## UX final: convite do San
 
-O launcher fixo agora fica no canto inferior direito, com avatar 3D em moldura circular e convite **“Pergunte ao San”** / **“Ask San”**. No desktop, a descrição curta diz “Pesquisas, publicações e contato”. Os controles de navegação da página ficam do lado esquerdo para evitar sobreposição. Em telas pequenas o convite se adapta e o diálogo de conversa cabe no viewport. Sem animações obrigatórias para quem prefere movimento reduzido.
+O launcher fixo agora fica no canto inferior direito, com avatar 3D em moldura circular e convite **“Pergunte ao San”** / **“Ask San”**. No desktop, a descrição curta diz “Imersão, pesquisas, cursos e contato”. Os controles de navegação da página ficam do lado esquerdo para evitar sobreposição. Em telas pequenas o convite se adapta e o diálogo de conversa cabe no viewport. Sem animações obrigatórias para quem prefere movimento reduzido.
 
 ## Estatísticas privadas de visitantes (Vercel Web Analytics)
 

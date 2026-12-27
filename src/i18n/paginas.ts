@@ -271,12 +271,12 @@ const es: Textos = {
       {
         publico: 'Universidades y eventos de innovación',
         titulo: 'Agentes de IA en la educación: del laboratorio al podio mundial',
-        texto: 'La historia del Engage-Agent y lo que enseña sobre cómo formar equipos de IA.',
+        texto: 'La historia de Engage-Agent y lo que enseña sobre cómo formar equipos de IA.',
       },
       {
         publico: 'Estudiantes y eventos de carrera',
         titulo: 'IA, innovación y las profesiones del presente y del futuro',
-        texto: 'Cómo la IA cambia el trabajo y qué estudiar para acompañar ese cambio.',
+        texto: 'Cómo la IA cambia el trabajo y qué estudiar para adaptarse a ese cambio.',
       },
     ],
     temaElo: 'Quiero esta charla',
@@ -333,7 +333,7 @@ const es: Textos = {
     time: 'Victor Barreto Andrade Gonçalves, Amanda Lins, Átila Mascarenhas, Lucca Torres Badaro Silvani y Rafael Cezimbra.',
     papelRotulo: 'Mi papel',
     papel: 'Mentor del equipo.',
-    fig1: 'Premiación del Engage-Agent por el 2.º lugar mundial, en Ámsterdam.',
+    fig1: 'Premiación de Engage-Agent por el 2.º lugar mundial, en Ámsterdam.',
     outrosRotulo: 'También en el HackaStone 2026',
     outrosTitulo: 'Tres equipos de la universidad en la final',
     outros: [

@@ -12,5 +12,45 @@
     "api/planejamento-pedido.js": {
       "maxDuration": 60
     }
-  }
+  },
+  "redirects": [
+    {
+      "source": "/ia-para-professores/",
+      "destination": "/ia-para-professores/imersao/",
+      "permanent": false
+    },
+    {
+      "source": "/en/ai-for-teachers/",
+      "destination": "/en/ai-for-teachers/immersion/",
+      "permanent": false
+    },
+    {
+      "source": "/es/ia-para-docentes/",
+      "destination": "/es/ia-para-docentes/inmersion/",
+      "permanent": false
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "SAMEORIGIN"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), geolocation=(), payment=()"
+        }
+      ]
+    }
+  ]
 }

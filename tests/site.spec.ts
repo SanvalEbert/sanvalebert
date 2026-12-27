@@ -18,6 +18,12 @@ const paginas = [
   { rota: '/en/students/', idioma: 'en' },
   { rota: '/es/', idioma: 'es' },
   { rota: '/es/investigacion/', idioma: 'es' },
+  { rota: '/sobre/', idioma: 'pt-BR' },
+  { rota: '/en/about/', idioma: 'en' },
+  { rota: '/es/sobre-mi/', idioma: 'es' },
+  { rota: '/dicas/', idioma: 'pt-BR' },
+  { rota: '/en/tips/', idioma: 'en' },
+  { rota: '/es/consejos/', idioma: 'es' },
   { rota: '/es/resultados/', idioma: 'es' },
   { rota: '/es/charlas/', idioma: 'es' },
   { rota: '/es/servicios/', idioma: 'es' },
@@ -97,15 +103,18 @@ test('seletor de idioma mostra as siglas PT, EN e ES com o idioma atual marcado'
   }
 });
 
-test('a versão em espanhol traduz a página inicial, os destaques e o San', async ({ page }) => {
+test('a versão em espanhol traduz a abertura, Sobre mí, Consejos e o San', async ({ page }) => {
   await abrir(page, '/es/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('quienes enseñan');
-  await expect(page.getByRole('heading', { level: 2, name: 'Sobre mí' })).toBeVisible();
-  await expect(page.getByRole('region', { name: 'Destacados' })).toContainText('BATV');
-  await expect(page.getByRole('heading', { level: 2, name: 'Consejos y formación' })).toBeVisible();
-  await expect(page.getByRole('article', { name: /Estudie en la Universidad SENAI CIMATEC/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /^Para investigadores/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Pregunte a San/ })).toBeVisible();
   await expect(page.locator('main')).not.toContainText(/Conheça|Pesquisa e publicações|Dicas e treinamentos/);
+  await abrir(page, '/es/sobre-mi/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Sobre mí' })).toBeVisible();
+  await expect(page.getByRole('region', { name: 'Destacados', exact: true })).toContainText('BATV');
+  await abrir(page, '/es/consejos/');
+  await expect(page.getByRole('heading', { level: 1, name: 'Consejos y formación' })).toBeVisible();
+  await expect(page.getByRole('article', { name: /Grado en computación en la Universidad SENAI CIMATEC/ })).toBeVisible();
 });
 
 test('inscrição na própria página: valida, envia e mostra o link do grupo', async ({ page }) => {
@@ -131,64 +140,205 @@ test('inscrição na própria página: valida, envia e mostra o link do grupo', 
   const sucesso = page.locator('[data-sucesso]');
   await expect(sucesso).toBeVisible();
   await expect(sucesso).toContainText('Inscrição confirmada!');
-  await expect(sucesso.getByRole('link', { name: /Entrar no grupo do WhatsApp/ })).toHaveAttribute('href', 'https://chat.whatsapp.com/teste');
+  await expect(sucesso.getByRole('link')).toHaveCount(1);
+  // Quem acabou de se inscrever precisa ver a confirmação inteira, sem rolar a página.
+  await expect(sucesso).toBeInViewport({ ratio: 1 });
+  await expect(sucesso.getByRole('link', { name: /Entrar no grupo de WhatsApp/ })).toHaveAttribute('href', 'https://chat.whatsapp.com/teste');
   expect(enviado).toMatchObject({ email: 'maria@escola.edu.br', estado: 'BA', experiencia_ia: 'Iniciante', consentimento_lgpd: true });
 });
 
-test('inscrição mostra mensagem clara quando o e-mail já está inscrito', async ({ page }) => {
-  await page.route('**/api/inscricoes', (rota) => rota.fulfill({ status: 409, contentType: 'application/json', body: '{"erro":"already_registered"}' }));
+test('quem já está inscrito também recebe o convite do grupo', async ({ page }) => {
+  await page.route('**/api/inscricoes', (rota) => rota.fulfill({ status: 409, contentType: 'application/json', body: '{"erro":"already_registered","grupo":"https://chat.whatsapp.com/teste"}' }));
   await abrir(page, '/es/ia-para-docentes/inmersion/');
   const form = page.locator('[data-formulario]');
   await form.getByLabel('Nombre completo').fill('María Pérez');
   await form.getByLabel('WhatsApp con código de área').fill('71999991234');
-  await form.getByLabel('Correo electrónico').fill('maria@escuela.edu');
+  await form.getByLabel('Correo electrónico', { exact: true }).fill('maria@escuela.edu');
   await form.getByLabel('Ciudad').fill('Salvador');
   await form.getByLabel('Estado (Brasil)').selectOption('BA');
   await form.getByLabel('Institución donde enseña').fill('Escuela');
   await form.getByLabel('Avanzada').check();
   await form.getByRole('checkbox').check();
   await form.getByRole('button', { name: 'Confirmar mi inscripción' }).click();
-  await expect(form.getByRole('alert')).toContainText('ya está inscrito');
+  const sucesso = page.locator('[data-sucesso]');
+  await expect(sucesso).toContainText('ya está inscrito');
+  await expect(sucesso.getByRole('link', { name: /Entrar al grupo de WhatsApp/ })).toHaveAttribute('href', 'https://chat.whatsapp.com/teste');
+  await expect(sucesso.locator('[data-sem-grupo]').first()).toBeHidden();
 });
 
-test('menu leva o professor à página IA para Professores nos três idiomas', async ({ page }) => {
-  for (const [rota, menu, nome, destino] of [
-    ['/', 'Menu principal', 'IA para Professores', '/ia-para-professores/'],
-    ['/en/', 'Main menu', 'AI for Teachers', '/en/ai-for-teachers/'],
-    ['/es/', 'Menú principal', 'IA para Docentes', '/es/ia-para-docentes/'],
-  ]) {
+async function preencher(page: Page) {
+  await page.locator('#i-nome').fill('Maria da Silva');
+  await page.locator('#i-whatsapp').fill('(71) 99999-1234');
+  await page.locator('#i-email').fill('maria@escola.edu.br');
+  await page.locator('#i-cidade').fill('Salvador');
+  await page.locator('#i-estado').selectOption('BA');
+  await page.locator('#i-instituicao').fill('Escola Estadual');
+  await page.getByLabel('Iniciante', { exact: true }).check();
+  await page.locator('[name="consentimento_lgpd"]').check();
+}
+
+test('inscrição aponta cada campo com erro e limpa o aviso quando é corrigido', async ({ page }) => {
+  await abrir(page, '/ia-para-professores/imersao/');
+  await page.getByRole('button', { name: 'Confirmar minha inscrição' }).click();
+  await expect(page.locator('.erro-campo:visible')).toHaveCount(8);
+  await expect(page.locator('#i-nome')).toBeFocused();
+  await expect(page.locator('#i-nome')).toHaveAccessibleDescription('Informe seu nome completo.');
+  const resultado = await new AxeBuilder({ page }).include('#inscricao').analyze();
+  expect(resultado.violations.map((v) => v.id)).toEqual([]);
+  await preencher(page);
+  await expect(page.locator('.erro-campo:visible')).toHaveCount(0);
+  await expect(page.locator('[data-erro]')).toBeHidden();
+  // Formatos que o navegador aceita e o servidor recusa.
+  await page.locator('#i-whatsapp').fill('((((----))))');
+  await page.locator('#i-email').fill('maria@escola');
+  await page.getByRole('button', { name: 'Confirmar minha inscrição' }).click();
+  await expect(page.locator('.erro-campo:visible')).toHaveCount(2);
+  await expect(page.locator('#i-whatsapp')).toBeFocused();
+});
+
+test('falha no envio mantém os dados preenchidos e permite tentar de novo', async ({ page }) => {
+  let tentativas = 0;
+  await page.route('**/api/inscricoes', (rota) => (++tentativas === 1
+    ? rota.abort()
+    : rota.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true,"grupo":null}' })));
+  await abrir(page, '/ia-para-professores/imersao/');
+  await preencher(page);
+  const enviar = page.getByRole('button', { name: 'Confirmar minha inscrição' });
+  await enviar.click();
+  await expect(page.locator('[data-erro]')).toContainText('Não foi possível concluir');
+  await expect(page.locator('#i-nome')).toHaveValue('Maria da Silva');
+  await enviar.click();
+  // Sem convite configurado, a página orienta a pedir o convite.
+  await expect(page.getByRole('link', { name: /Pedir o convite pelo WhatsApp/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Entrar no grupo de WhatsApp/ })).toBeHidden();
+});
+
+test.describe('sem JavaScript', () => {
+  test.use({ javaScriptEnabled: false });
+  test('inscrição orienta o contato e não envia dados pelo endereço', async ({ page }) => {
+    await page.goto('/ia-para-professores/imersao/');
+    await expect(page.locator('noscript p')).toBeVisible();
+    await expect(page.locator('noscript p')).toContainText('ative o JavaScript do navegador');
+    await expect(page.getByRole('button', { name: 'Confirmar minha inscrição' })).toBeDisabled();
+    await expect(page.locator('[data-formulario]')).toHaveAttribute('method', 'post');
+  });
+});
+
+test('página da imersão cabe em telas de 320 px, mesmo com os avisos de erro', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const rota of ['/ia-para-professores/imersao/', '/en/ai-for-teachers/immersion/', '/es/ia-para-docentes/inmersion/']) {
     await abrir(page, rota);
-    const item = page.getByRole('navigation', { name: menu }).getByRole('link', { name: nome, exact: true });
-    await expect(item).toHaveAttribute('href', destino);
-    await expect(page.getByRole('navigation', { name: menu })).not.toContainText('Tech Services');
+    await page.locator('.enviar').click();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   }
 });
 
-test('página da imersão traz as novas datas, a programação e a inscrição em nova aba', async ({ page }) => {
+test('no celular, o botão flutuante não cobre o convite nem o formulário', async ({ page }, info) => {
+  test.skip(info.project.name !== 'celular', 'comportamento só de tela estreita');
   await abrir(page, '/ia-para-professores/imersao/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Nunca foi tão interessante');
+  await expect(page.locator('.san-abrir')).toBeHidden();
+  await page.locator('#programacao').scrollIntoViewIfNeeded();
+  await page.locator('.noites').scrollIntoViewIfNeeded();
+  await expect(page.locator('.san-abrir')).toBeVisible();
+  await page.locator('#i-cidade').scrollIntoViewIfNeeded();
+  await expect(page.locator('.san-abrir')).toBeHidden();
+});
+
+test('página da imersão tem imagem de compartilhamento e dados do evento nos três idiomas', async ({ page }) => {
+  for (const rota of ['/ia-para-professores/imersao/', '/en/ai-for-teachers/immersion/', '/es/ia-para-docentes/inmersion/']) {
+    await abrir(page, rota);
+    const imagem = await page.locator('meta[property="og:image"]').getAttribute('content');
+    expect((await page.request.get(new URL(imagem!).pathname)).headers()['content-type']).toContain('image/jpeg');
+    const evento = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent())!);
+    expect(evento).toMatchObject({ '@type': 'EducationEvent', startDate: '2027-02-23T20:00-03:00', isAccessibleForFree: true });
+    expect(evento.subEvent).toHaveLength(3);
+  }
+});
+
+// Em telas estreitas os itens ficam atrás do botão Menu.
+async function abrirMenu(page: Page) {
+  const botao = page.locator('[data-menu-botao]');
+  if (await botao.isVisible()) await botao.click();
+}
+
+test('menu tem os cinco itens na ordem definida e leva a páginas existentes, nos três idiomas', async ({ page }) => {
+  for (const [rota, menu, itens] of [
+    ['/pesquisa/', 'Menu principal', [['Sobre mim', '/sobre/'], ['Para professores', '/ia-para-professores/imersao/'], ['Para pesquisadores', '/pesquisa/'], ['Dicas e Treinamentos', '/dicas/'], ['Consultoria e Negócios', '/servicos/']]],
+    ['/en/research/', 'Main menu', [['About me', '/en/about/'], ['For teachers', '/en/ai-for-teachers/immersion/'], ['For researchers', '/en/research/'], ['Tips and Training', '/en/tips/'], ['Consulting and Business', '/en/services/']]],
+    ['/es/investigacion/', 'Menú principal', [['Sobre mí', '/es/sobre-mi/'], ['Para docentes', '/es/ia-para-docentes/inmersion/'], ['Para investigadores', '/es/investigacion/'], ['Consejos y Formación', '/es/consejos/'], ['Consultoría y Negocios', '/es/servicios/']]],
+  ] as [string, string, string[][]][]) {
+    await abrir(page, rota);
+    await abrirMenu(page);
+    const links = page.getByRole('navigation', { name: menu }).getByRole('link');
+    await expect(links).toHaveText(itens.map(([nome]) => nome));
+    for (const [k, [, destino]] of itens.entries()) await expect(links.nth(k)).toHaveAttribute('href', destino);
+  }
+});
+
+test('página da imersão não repete o menu do portal e oferece a volta ao início', async ({ page }) => {
+  for (const [rota, nome, inicio] of [['/ia-para-professores/imersao/', 'Início', '/'], ['/en/ai-for-teachers/immersion/', 'Home', '/en/'], ['/es/ia-para-docentes/inmersion/', 'Inicio', '/es/']]) {
+    await abrir(page, rota);
+    await expect(page.locator('#menu-principal, [data-menu-botao]')).toHaveCount(0);
+    await expect(page.locator('.portal-header').getByRole('link', { name: nome, exact: true })).toHaveAttribute('href', inicio);
+  }
+});
+
+test('botão Menu abre, fecha com Esc e devolve o foco', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await abrir(page, '/pesquisa/');
+  const botao = page.getByRole('button', { name: 'Menu', exact: true });
+  const lista = page.locator('#menu-principal');
+  await expect(lista).toBeHidden();
+  await botao.click();
+  await expect(botao).toHaveAttribute('aria-expanded', 'true');
+  await expect(lista).toBeVisible();
+  const resultado = await new AxeBuilder({ page }).include('.portal-header').analyze();
+  expect(resultado.violations.map((v) => v.id)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await expect(lista).toBeHidden();
+  await expect(botao).toBeFocused();
+  await botao.click();
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Dicas e Treinamentos', exact: true }).click();
+  await expect(page).toHaveURL(/\/dicas\/$/);
+});
+
+test('menu cabe em uma linha a partir de 1241 px, com a marca legível', async ({ page }) => {
+  await page.setViewportSize({ width: 1241, height: 800 });
+  for (const rota of ['/pesquisa/', '/en/research/', '/es/investigacion/']) {
+    await abrir(page, rota);
+    const marca = (await page.locator('.identidade').boundingBox())!;
+    const menu = (await page.locator('.menu').boundingBox())!;
+    expect(marca.width).toBeGreaterThan(150);
+    expect(marca.x + marca.width).toBeLessThanOrEqual(menu.x);
+    expect(menu.height).toBeLessThan(60);
+  }
+});
+
+test('página da imersão traz o título aprovado, as datas, as três noites e a inscrição', async ({ page }) => {
+  await abrir(page, '/ia-para-professores/imersao/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Crie com IA\.\s+Transforme ensinando\.\s+Cresça como professor\./);
   await expect(page.locator('main')).toContainText('23, 24 e 25 de fevereiro de 2027');
   await expect(page.locator('main')).toContainText('20h às 21h');
   await expect(page.locator('main')).not.toContainText(/novembro|17\/11|2026-11/);
-  await expect(page.locator('.encontros li')).toHaveCount(3);
+  await expect(page.locator('.noites h3')).toHaveText(['Descubra', 'Crie', 'Multiplique']);
   for (const data of ['2027-02-23T20:00-03:00', '2027-02-24T20:00-03:00', '2027-02-25T20:00-03:00']) {
     await expect(page.locator(`time[datetime="${data}"]`)).toHaveCount(1);
   }
-  const inscricao = page.getByRole('link', { name: /Garantir minha vaga gratuita/ });
-  await expect(inscricao).toHaveCount(1);
-  await expect(inscricao).toHaveAttribute('href', '#inscricao');
-  // Chamada de urgência com contagem regressiva até o primeiro encontro.
-  await expect(page.getByRole('heading', { name: 'Fevereiro é logo ali.' })).toBeVisible();
-  await expect(page.locator('.botao-faixa')).toHaveAttribute('href', '#inscricao');
-  await expect(page.locator('.contagem')).toContainText(/Faltam \d+ dias para o primeiro encontro/);
-  // Destaque do item no menu.
-  await expect(page.locator('.portal-header .menu a.chamada')).toHaveAttribute('aria-current', 'page');
+  await page.getByRole('link', { name: 'Quero participar' }).click();
+  await expect(page.getByLabel('Nome completo', { exact: true })).toBeInViewport();
+  await expect(page.locator('.partes dt')).toHaveText(['Agentes de IA', 'Materiais didáticos', 'Sua aula', 'Sua carreira']);
+  // O convite do grupo só aparece depois da inscrição.
+  expect(await page.content()).not.toContain('chat.whatsapp.com');
+  await expect(page.locator('main')).not.toContainText(/mentoria/i);
   await expect(page.locator('main a[href*="professor-ia-eosin"]')).toHaveCount(0);
-  await expect(page.locator('main')).toContainText('algo ainda mais prazeroso');
-  await expect(page.getByRole('link', { name: 'Adicionar à agenda' })).toHaveAttribute('href', '/agenda/imersao-ia-fevereiro-2027.ics');
+  await expect(page.locator('main')).toContainText('Prêmio Innpulse Bahia 2026');
+  // A agenda é de quem já se inscreveu.
+  await expect(page.getByRole('link', { name: 'Adicionar as três aulas à agenda' })).toHaveCount(0);
+  await expect(page.locator('.duvidas')).not.toContainText('telefone');
   const ics = await (await page.request.get('/agenda/imersao-ia-fevereiro-2027.ics')).text();
   expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(3);
   expect(ics).toContain('DTSTART:20270223T230000Z');
+  expect(ics).not.toContain('professor-ia-eosin');
 });
 
 test('painel para professores lista os serviços e filtra por contexto', async ({ page }) => {
@@ -265,7 +415,7 @@ test('teste do serviço: produção assistida envia os documentos e mostra o pro
     await rota.fulfill({ status: 201, contentType: 'application/json', body: '{"ok":true,"protocolo":"AB12CD34"}' });
   });
   const form = await preencherAteModo(page);
-  await form.getByText('Produção assistida').click();
+  await form.getByText('Produção assistida', { exact: true }).click();
   await form.getByRole('checkbox').check();
   await form.getByRole('button', { name: 'Enviar para a equipe' }).click();
   await expect(page.getByRole('heading', { name: 'Pedido recebido' })).toBeVisible();
@@ -380,7 +530,7 @@ test('cabeçalho mostra a conta conectada e leva ao painel', async ({ page }) =>
 });
 
 test('o botão de voltar ao topo aparece ao rolar e leva ao início', async ({ page }) => {
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   const botao = page.getByRole('link', { name: 'Voltar ao topo' });
   await expect(botao).toBeHidden();
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
@@ -397,7 +547,7 @@ test('o VLibras está nas páginas em português e fora das páginas em inglês'
 });
 
 test('links externos abrem em nova aba com rel seguro; links internos ficam na mesma aba', async ({ page }) => {
-  for (const rota of ['/', '/pesquisa/', '/estudantes/', '/es/']) {
+  for (const rota of ['/sobre/', '/dicas/', '/pesquisa/', '/estudantes/', '/es/sobre-mi/']) {
     await abrir(page, rota);
     const externos = page.locator('a[href^="http"]:not([href^="http://localhost"])');
     expect(await externos.count()).toBeGreaterThan(3);
@@ -409,17 +559,135 @@ test('links externos abrem em nova aba com rel seguro; links internos ficam na m
   }
 });
 
-test('a página inicial não oferece contratação', async ({ page }) => {
-  for (const rota of ['/', '/en/']) {
+test('abertura: cinco botões abrem os produtos, um submenu por vez, sem campo de busca', async ({ page }) => {
+  for (const [rota, nav, nomes] of [
+    ['/', 'Caminhos do portal', ['Sobre mim', 'Para professores', 'Para pesquisadores', 'Dicas e Treinamentos', 'Consultoria e Negócios']],
+    ['/en/', 'Portal sections', ['About me', 'For teachers', 'For researchers', 'Tips and Training', 'Consulting and Business']],
+    ['/es/', 'Caminos del portal', ['Sobre mí', 'Para docentes', 'Para investigadores', 'Consejos y Formación', 'Consultoría y Negocios']],
+  ] as [string, string, string[]][]) {
     await abrir(page, rota);
-    await expect(page.locator('a[href*="wa.me"], a[href$="/contratar/"], a[href$="/en/hire/"]')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /Contratar|Hire me|proposta|proposal/ })).toHaveCount(0);
-    await expect(page.locator('main')).not.toContainText('Inteligência Artificial para Professores');
+    await expect(page.locator('main input')).toHaveCount(0);
+    // Os botões são a primeira coisa visível da página.
+    expect((await page.locator('[data-caminhos]').boundingBox())!.y).toBeLessThan(140);
+    await expect(page.locator('#menu-principal')).toHaveCount(0);
+    const caminhos = page.getByRole('navigation', { name: nav });
+    await expect(caminhos.getByRole('button')).toHaveCount(5);
+    // No computador, a imersão já aparece aberta; no celular, tudo começa fechado.
+    const largo = page.viewportSize()!.width >= 1200;
+    await expect(caminhos.locator('.produtos:visible')).toHaveCount(largo ? 1 : 0);
+    if (largo) await expect(caminhos.getByRole('button').nth(1)).toHaveAttribute('aria-expanded', 'true');
+    for (const nome of nomes) {
+      const botao = caminhos.getByRole('button', { name: new RegExp('^' + nome) });
+      await botao.click();
+      await expect(botao).toHaveAttribute('aria-expanded', 'true');
+      await expect(caminhos.locator('[aria-expanded="true"]')).toHaveCount(1);
+      await expect(caminhos.locator('.produtos:visible')).toHaveCount(1);
+      const largura = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(largura).toBeLessThanOrEqual(0);
+      // Nenhum título de painel fica cortado.
+      await expect.poll(() => caminhos.locator('.caminho strong').evaluateAll((e) => e.every((x) => x.scrollWidth <= x.clientWidth + 1))).toBe(true);
+    }
+    const resultado = await new AxeBuilder({ page }).include('main').analyze();
+    expect(resultado.violations.map((v) => v.id)).toEqual([]);
+    if (!largo) {
+      await page.keyboard.press('Escape');
+      await expect(caminhos.locator('.produtos:visible')).toHaveCount(0);
+      await expect(caminhos.getByRole('button').last()).toBeFocused();
+    }
+  }
+});
+
+test('abertura: os submenus levam à imersão, ao Radar de Fomento e às seções certas', async ({ page }) => {
+  await abrir(page, '/');
+  const caminhos = page.getByRole('navigation', { name: 'Caminhos do portal' });
+  await caminhos.getByRole('button', { name: /^Para professores/ }).click();
+  const imersao = caminhos.getByRole('link', { name: /Imersão gratuita/ });
+  await expect(imersao).toContainText('23, 24 e 25 de fevereiro');
+  // Mesmo desenho de link em todas as áreas.
+  const estilo = (e: Element) => { const s = getComputedStyle(e); return [s.backgroundColor, s.color, s.padding].join(); };
+  const cor = await imersao.evaluate(estilo);
+  expect(cor).toBe(await caminhos.locator('[data-painel="pesquisa"] a.produto').evaluate(estilo));
+  await expect(imersao).toHaveAttribute('href', '/ia-para-professores/imersao/');
+  await expect(caminhos.getByRole('link')).toHaveCount(1);
+  await caminhos.getByRole('button', { name: /^Para pesquisadores/ }).click();
+  await expect(caminhos.getByRole('link')).toHaveCount(1);
+  await expect(caminhos.getByRole('link')).toContainText('Radar de Fomento');
+  await caminhos.getByRole('button', { name: /^Consultoria e Negócios/ }).click();
+  await expect(caminhos.getByRole('link')).toHaveText([/^Negócios/, /^Serviços/]);
+  await expect(caminhos.locator('.reservado:visible')).toHaveText(/Radar de Startups\s*Editais de investimento\. Em breve/);
+  // Toda âncora dos submenus existe na página de destino.
+  const destinos = await page.locator('.produtos a[href*="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
+  expect(destinos.length).toBeGreaterThan(3);
+  for (const destino of destinos) {
+    const [rota, ancora] = destino.split('#');
+    const html = await (await page.request.get(rota)).text();
+    expect(html, destino).toContain(`id="${ancora}"`);
+  }
+});
+
+test('páginas internas têm caminho de volta, atalhos que funcionam e saída para as outras áreas', async ({ page }) => {
+  for (const [rota, area] of [['/sobre/', ''], ['/pesquisa/', ''], ['/servicos/', ''], ['/dicas/', ''], ['/palestras/', '/servicos/'], ['/contratar/', '/servicos/'], ['/estudantes/', '/sobre/']]) {
+    await abrir(page, rota);
+    const trilha = page.getByRole('navigation', { name: 'Você está aqui' });
+    await expect(trilha.getByRole('link', { name: 'Início' })).toHaveAttribute('href', '/');
+    if (area) await expect(trilha.getByRole('link').last()).toHaveAttribute('href', area);
+    for (const href of await page.locator('.atalhos a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) {
+      await expect(page.locator(href), `${rota}${href}`).toHaveCount(1);
+    }
+    await expect(page.getByRole('navigation', { name: 'Continue no portal' }).getByRole('listitem')).toHaveCount(4);
+  }
+});
+
+test('toda página interna termina com o menu de opções, nos três idiomas', async ({ page }) => {
+  for (const { rota } of paginas.filter((r) => !['/', '/en/', '/es/'].includes(r.rota))) {
+    await abrir(page, rota);
+    const continuar = page.locator('main nav.continue');
+    await expect(continuar, rota).toHaveCount(1);
+    await expect(continuar.locator('.todas'), rota).toHaveAttribute('href', rota.startsWith('/en/') ? '/en/' : rota.startsWith('/es/') ? '/es/' : '/');
+    await expect(continuar.locator('.todas'), rota).toHaveText(rota.startsWith('/en/') ? 'Back to the options menu' : rota.startsWith('/es/') ? 'Volver al menú de opciones' : 'Voltar ao menu de opções');
+    expect(await continuar.getByRole('listitem').count(), rota).toBeGreaterThanOrEqual(4);
+  }
+});
+
+test('abertura sem JavaScript mostra todos os produtos', async ({ browser }) => {
+  const contexto = await browser.newContext({ javaScriptEnabled: false });
+  const page = await contexto.newPage();
+  await page.goto('/');
+  await expect(page.locator('.produtos:visible')).toHaveCount(5);
+  await contexto.close();
+});
+
+test('abertura: no computador, passar o mouse abre o painel e sempre há um aberto', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await abrir(page, '/');
+  const caminhos = page.locator('[data-caminhos]');
+  await expect(caminhos.locator('.foto')).toHaveCount(5);
+  await caminhos.locator('[data-painel="servicos"]').hover();
+  const botao = caminhos.locator('[data-painel="servicos"] [data-caminho]');
+  await expect(botao).toHaveAttribute('aria-expanded', 'true');
+  await botao.click();
+  await expect(botao).toHaveAttribute('aria-expanded', 'true');
+  await expect(caminhos.locator('[aria-expanded="true"]')).toHaveCount(1);
+  // O foco em um link não rola o painel por dentro.
+  await caminhos.locator('[data-painel="sobre"]').hover();
+  await caminhos.getByRole('link', { name: /Resultados dos estudantes/ }).focus();
+  expect(await caminhos.locator('[data-painel="sobre"]').evaluate((e) => e.scrollLeft + e.scrollTop)).toBe(0);
+});
+
+test('Para pesquisadores abre com só o Radar de Fomento', async ({ page }) => {
+  for (const rota of ['/pesquisa/', '/en/research/', '/es/investigacion/']) {
+    await abrir(page, rota);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Radar de Fomento');
+    await expect(page.locator('main > section').first()).toHaveAttribute('id', 'radar');
+    await expect(page.locator('#radar .radar-etapas > li')).toHaveCount(5);
+    await expect(page.locator('#radar a.botao')).toHaveAttribute('href', 'https://fomento.sanvalebert.com.br/');
+    await expect(page.locator('main > section')).toHaveCount(1);
+    await expect(page.locator('[data-publicacao]')).toHaveCount(0);
   }
 });
 
 test('destaques ficam em carrossel com links para as redes', async ({ page }) => {
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   const carrossel = page.getByRole('region', { name: 'Destaques' });
   const slides = carrossel.locator('.faixa > li');
   await expect(slides).toHaveCount(2);
@@ -442,14 +710,14 @@ test('destaques ficam em carrossel com links para as redes', async ({ page }) =>
 
 test('carrossel de destaques passa sozinho e respeita quem pede menos movimento', async ({ page }) => {
   await page.clock.install();
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   const carrossel = page.getByRole('region', { name: 'Destaques' });
   await page.mouse.move(0, 0);
   await expect(carrossel.locator('[data-atual]')).toHaveText('1');
   await page.clock.runFor(7500);
   await expect(carrossel.locator('[data-atual]')).toHaveText('2');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   await page.clock.runFor(15000);
   await expect(page.getByRole('region', { name: 'Destaques' }).locator('[data-atual]')).toHaveText('1');
   await expect(page.getByRole('region', { name: 'Destaques' }).getByRole('button', { name: 'Pausar a passagem automática' })).toBeHidden();
@@ -457,7 +725,7 @@ test('carrossel de destaques passa sozinho e respeita quem pede menos movimento'
 
 test('dicas e treinamentos passam sozinhas em carrossel, com setas para voltar', async ({ page }) => {
   await page.clock.install();
-  await abrir(page, '/');
+  await abrir(page, '/dicas/');
   const carrossel = page.getByRole('region', { name: 'Dicas e treinamentos' });
   await page.mouse.move(0, 0);
   await expect(carrossel.locator('[data-atual]')).toHaveText('1');
@@ -469,9 +737,9 @@ test('dicas e treinamentos passam sozinhas em carrossel, com setas para voltar',
 });
 
 test('dicas e treinamentos mostram as quatro notas de curadoria com link de acesso', async ({ page }) => {
-  for (const [rota, titulo, botao] of [['/', 'Dicas e treinamentos', 'Acessar'], ['/en/', 'Tips and training', 'Visit']]) {
+  for (const [rota, titulo, botao] of [['/dicas/', 'Dicas e treinamentos', 'Acessar'], ['/en/tips/', 'Tips and training', 'Visit']]) {
     await abrir(page, rota);
-    const secao = page.locator('section', { has: page.getByRole('heading', { level: 2, name: titulo }) });
+    const secao = page.locator('section', { has: page.getByRole('heading', { level: 1, name: titulo }) });
     const cartoes = secao.locator('[data-carrossel] .nota-curadoria');
     await expect(cartoes).toHaveCount(4);
     for (const cartao of await cartoes.all()) {
@@ -483,23 +751,24 @@ test('dicas e treinamentos mostram as quatro notas de curadoria com link de aces
       await expect(link).toHaveAttribute('rel', /noopener/);
     }
   }
-  await abrir(page, '/');
+  await abrir(page, '/dicas/');
   for (const url of ['https://www.microsoft.com/pt-br/microsoft-learn', 'https://skillbuilder.aws/', 'https://training.fortinet.com/', 'https://aws.amazon.com/pt/startups/']) {
     await expect(page.locator(`a[href="${url}"]`)).toHaveCount(1);
   }
 });
 
 test('cartão da Universidade SENAI CIMATEC destaca os cursos de computação', async ({ page }) => {
-  await abrir(page, '/');
-  const uni = page.getByRole('article', { name: /Estude na Universidade SENAI CIMATEC/ });
+  await abrir(page, '/dicas/');
+  const uni = page.getByRole('article', { name: /Graduação em computação na Universidade SENAI CIMATEC/ });
   await expect(uni).toBeVisible();
-  await expect(uni).toContainText('Eu recomendo.');
+  await expect(uni).toContainText('Eu recomendo!');
   await expect(uni).toContainText('IGC 5');
   await expect(uni).toContainText('CPC 5');
   const cursos = uni.getByRole('link', { name: /Conhecer o curso/ });
   await expect(cursos).toHaveCount(2);
   await expect(cursos.nth(0)).toContainText('Engenharia de Computação');
   await expect(cursos.nth(1)).toContainText('Ciência de Dados e Inteligência Artificial');
+  await expect(cursos.nth(1)).toContainText('EAD e semipresencial');
   for (const nome of ['Todos os cursos', 'Pós-graduação', 'Extensão']) {
     await expect(uni.getByRole('link', { name: new RegExp(nome) })).toHaveAttribute('href', /^https:\/\/universidadesenaicimatec\.edu\.br\//);
   }
@@ -529,7 +798,7 @@ test('navega até o rodapé e retorna ao topo', async ({ page }) => {
 
 test('fotos da abertura se alternam, sem moldura, com controles acessíveis', async ({ page }) => {
   await page.clock.install();
-  await abrir(page, '/');
+  await abrir(page, '/sobre/');
   const fotos = page.getByRole('region', { name: 'Fotos de Sanval Ebert' });
   await expect(fotos.locator('img')).toHaveCount(5);
   for (const img of await fotos.locator('img').all()) await expect(img).toHaveAttribute('alt', /Sanval Ebert/);
@@ -543,19 +812,21 @@ test('fotos da abertura se alternam, sem moldura, com controles acessíveis', as
 });
 
 test('apresentação leva aos perfis', async ({ page }) => {
-  await abrir(page, '/');
-  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: /Sobre/ }).click();
-  await expect(page.locator('#sobre')).toBeInViewport();
+  await abrir(page, '/pesquisa/');
+  await abrirMenu(page);
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Sobre mim' }).click();
+  await expect(page).toHaveURL(/\/sobre\/$/);
   await expect(page.locator('#sobre')).not.toContainText('CPC 5');
   await expect(page.locator('#sobre')).not.toContainText('IGC 5');
+  await expect(page.locator('#pesquisa')).toHaveCount(1);
   await expect(page.locator('#sobre').getByRole('link', { name: 'LinkedIn', exact: true })).toHaveAttribute('href', 'https://www.linkedin.com/in/sanval-ebert/');
 });
 
 test('Pesquisa permite encontrar publicações por assunto e área', async ({ page }) => {
- await abrir(page, '/');
- await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: /Pesquisa/ }).click();
- await expect(page).toHaveURL(/\/pesquisa\/$/);
- await expect(page.locator('[data-publicacao]:visible')).toHaveCount(13);
+ await abrir(page, '/sobre/');
+ await expect(page.locator('[data-publicacao]:visible')).toHaveCount(5);
+ await page.getByRole('button', { name: 'Ver as 14 publicações' }).click();
+ await expect(page.locator('[data-publicacao]:visible')).toHaveCount(14);
  await page.getByRole('searchbox').fill('Parkinson');
  await expect(page.locator('[data-publicacao]:visible')).toHaveCount(1);
  await expect(page.locator('[data-publicacao]:visible').getByRole('link', { name: /Publicação e DOI/ })).toHaveAttribute('href','https://doi.org/10.1038/s41598-025-94252-2');
@@ -563,22 +834,23 @@ test('Pesquisa permite encontrar publicações por assunto e área', async ({ pa
  await expect(page.locator('[data-vazio]')).toBeVisible();
  await page.getByRole('searchbox').fill('');
  await page.getByLabel('Área',{exact:true}).selectOption('');
- await expect(page.locator('[data-publicacao]:visible')).toHaveCount(13);
+ await expect(page.locator('[data-publicacao]:visible')).toHaveCount(14);
 });
 
 test('Pesquisa mantém o contexto ao trocar de idioma e identifica a fonte da métrica', async ({ page }) => {
- await abrir(page, '/pesquisa/');
+ await abrir(page, '/sobre/');
  await expect(page.locator('.alcance')).toContainText('34');
  await expect(page.locator('.alcance')).toContainText('ResearchGate');
  await page.getByRole('link',{name:'English',exact:true}).click();
- await expect(page).toHaveURL(/\/en\/research\/$/);
- await expect(page.locator('[data-publicacao]')).toHaveCount(13);
+ await expect(page).toHaveURL(/\/en\/about\/$/);
+ await expect(page.locator('[data-publicacao]')).toHaveCount(14);
 });
 
 test('Resultados apresenta conquistas sem oferta comercial no conteúdo e rodapé', async ({ page }) => {
  await abrir(page, '/estudantes/');
  await expect(page.getByRole('heading',{level:1})).toContainText('educação, pesquisa e tecnologia.');
- await expect(page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Resultados', exact: true })).toHaveAttribute('aria-current', 'page');
+ await abrirMenu(page);
+ await expect(page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Sobre mim', exact: true })).toHaveAttribute('aria-current', 'page');
  await expect(page.locator('main')).toContainText('CPC 5');
  await expect(page.locator('main')).toContainText('IGC 5');
  await expect(page.locator('main')).toContainText('4º do Brasil');
@@ -599,7 +871,7 @@ test('cabeçalho exibe a marca oficial (arquivos de produção) com nome e descr
   const marca = identidade.locator('img');
   await expect(marca).toBeVisible();
   await expect(marca).toHaveAttribute('src', '/brand/logo-horizontal-escuro.svg');
-  await expect(marca).toHaveAttribute('alt', 'Sanval Ebert — Educação, pesquisa e tecnologia');
+  await expect(marca).toHaveAttribute('alt', 'Sanval Ebert — Educação, pesquisa, tecnologia e negócios');
   await expect(identidade).toHaveAttribute('href', '/');
   const altura = await marca.evaluate(el => el.getBoundingClientRect().height);
   expect(altura).toBeGreaterThanOrEqual(30);
@@ -612,7 +884,7 @@ test('cabeçalho exibe a marca oficial (arquivos de produção) com nome e descr
 test('cabeçalho preserva identidade e idioma em inglês', async ({ page }) => {
   await abrir(page, '/en/');
   const marca = page.locator('.portal-header .identidade img');
-  await expect(marca).toHaveAttribute('alt', 'Sanval Ebert — Education, research and technology');
+  await expect(marca).toHaveAttribute('alt', 'Sanval Ebert — Education, research, technology and business');
 });
 
 test('ícones da marca estão publicados', async ({ page }) => {
@@ -623,51 +895,37 @@ test('ícones da marca estão publicados', async ({ page }) => {
   }
 });
 
-test('Serviços exibe quatro modalidades e preserva a página de palestras', async ({ page }) => {
+test('Consultoria e Negócios apresenta negócios, serviços e o radar de startups, sem proposta nem contato comercial', async ({ page }) => {
   await abrir(page, '/servicos/');
-  const cards = page.locator('.grade-servicos article');
-  await expect(cards).toHaveCount(4);
-  for (const nome of ['Palestras', 'Treinamentos', 'Minicursos', 'Workshops']) {
-    await expect(cards.getByRole('heading', { name: nome, exact: true })).toHaveCount(1);
-  }
-  await cards.first().getByRole('link', { name: 'Conhecer temas e palestras' }).click();
-  await expect(page).toHaveURL(/\/palestras\/$/);
-});
-
-test('interesse é contato explícito e não formulário de coleta de dados', async ({ page }) => {
-  await abrir(page, '/servicos/');
-  const interesse = page.getByRole('link', { name: 'Tenho interesse em minicurso' });
-  await expect(interesse).toHaveAttribute('href', /^https:\/\/wa\.me\/5571985558490\?text=/);
+  const main = page.locator('main');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('a tecnologia.');
+  await expect(main.locator('.frente h2')).toHaveText(['Negócios', 'Serviços', 'Radar de Startups']);
+  await expect(main.locator('#radar-startups')).toContainText('Em breve');
+  await expect(main).not.toContainText(/proposta/i);
+  await expect(main.locator('a[href*="wa.me"], a[href="/contratar/"]')).toHaveCount(0);
   await expect(page.locator('input[type="email"], input[type="password"]')).toHaveCount(0);
-  await expect(page.locator('main')).toContainText('não coleta seus dados de cadastro automaticamente');
 });
 
-test('Serviços mantém idioma, modalidades e navegação em inglês', async ({ page }) => {
+test('Consultoria e Negócios mantém as três frentes em inglês', async ({ page }) => {
   await abrir(page, '/servicos/');
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/services\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('education and technology.');
-  await expect(page.locator('.grade-servicos article')).toHaveCount(4);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('technology.');
+  await expect(page.locator('.frente')).toHaveCount(3);
 });
 test('política de privacidade está acessível pelo rodapé nas duas línguas', async ({ page }) => {
   await abrir(page, '/servicos/');
   await page.locator('footer').getByRole('link', { name: 'Privacidade e Segurança' }).click();
   await expect(page).toHaveURL(/\/privacidade\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Seus dados');
-  await expect(page.locator('main')).toContainText('não exige login nem cadastro');
-  await expect(page.locator('main')).toContainText('O Google');
+  await expect(page.locator('main')).toContainText('sem login e sem cadastro');
+  await expect(page.locator('main')).toContainText('Quais são os seus direitos');
+  await expect(page.locator('main')).not.toContainText(/Vercel|Supabase|OpenAI|Radar de Fomento/);
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/privacy\/$/);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Your data');
   await expect(page.locator('footer').getByRole('link', { name: 'Privacy and Security' })).toBeVisible();
 });
-
-test('catálogo informa privacidade antes do futuro cadastro Google', async ({ page }) => {
-  await abrir(page, '/servicos/');
-  await expect(page.locator('main').getByRole('link', { name: 'Leia a Política de Privacidade e Segurança.' })).toHaveAttribute('href', '/privacidade/');
-  await expect(page.locator('input[type="email"], input[type="password"]')).toHaveCount(0);
-});
-
 
 test('a captação Google é restrita ao piloto e informa dados mínimos antes do login', async ({ page }) => {
   let chamados = 0;

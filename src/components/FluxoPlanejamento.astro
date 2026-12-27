@@ -4,6 +4,7 @@
 // Produção assistida grava o pedido (api/planejamento-pedido); geração automática chama api/planejamento-gerar.
 // O material gerado é montado no navegador com textContent (nada do modelo vira HTML).
 import Base from '../layouts/Base.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import { endereco, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
 
@@ -34,6 +35,7 @@ const t = tr(idioma, {
     assistida: 'Produção assistida', assistidaTexto: 'Sua solicitação e seus documentos chegam à equipe, que produz o material completo, com simuladores e recursos feitos para a disciplina, e entra em contato com você.',
     automatica: 'Geração automática', automaticaTexto: 'O ambiente lê os documentos agora, monta o cronograma e o alinhamento e gera o material de cada aula que você escolher. Os documentos não ficam guardados.',
     consentimento: 'Autorizo o uso dos meus dados e documentos para este teste, conforme a política de privacidade.', privacidade: 'Ver a política de privacidade',
+    usoDados: 'Guardamos nome, e-mail, instituição, WhatsApp (se informado), o contexto da turma e o plano gerado. Na geração automática, os documentos passam por um serviço de inteligência artificial contratado e não ficam guardados. Na produção assistida, ficam em armazenamento privado, acessível só à equipe. Da conta Google, usamos nome, e-mail e identificador; não acessamos Gmail, Drive nem contatos.',
     semDadosAlunos: 'Não envie dados de estudantes.',
     voltarEtapa: 'Voltar', avancar: 'Continuar', enviarAssistida: 'Enviar para a equipe', enviarAutomatica: 'Gerar plano das aulas',
     revise: 'Revise os campos destacados.', arquivoInvalido: 'O arquivo {n} não é aceito. Use PDF, Word (.docx), texto ou imagem.', muitoGrande: 'Os arquivos passam de 3,5 MB. Reduza o tamanho ou envie menos documentos.',
@@ -64,19 +66,20 @@ const t = tr(idioma, {
     etapas: ['You and your class', 'Documents', 'Delivery', 'Result'],
     etapaDe: 'Step {n} of 4',
     dados: 'Your details', nome: 'Full name', email: 'Email', whatsapp: 'WhatsApp with area code (optional)', instituicao: 'Institution where you teach',
-    contexto: 'Where you teach', basica: 'School education', basicaTexto: 'Lower and upper secondary (Brazilian system).', superior: 'Higher education', superiorTexto: 'Undergraduate programmes.', profissional: 'Vocational education', profissionalTexto: 'In preparation.',
+    contexto: 'Where you teach', basica: 'School education', basicaTexto: 'Lower and upper secondary (Brazilian system).', superior: 'Higher education', superiorTexto: 'Undergraduate programs.', profissional: 'Vocational education', profissionalTexto: 'In preparation.',
     etapa: 'Grade', etapasOpcoes: ['6th grade', '7th grade', '8th grade', '9th grade', '1st year of upper secondary', '2nd year of upper secondary', '3rd year of upper secondary'],
     componente: 'Subject', rede: 'School network (e.g. Bahia state network)', livro: 'Textbook (optional)',
-    curso: 'Programme you teach in', disciplina: 'Course', semestre: 'Semester (optional)', carga: 'Workload (optional)',
+    curso: 'Program you teach in', disciplina: 'Course', semestre: 'Semester (optional)', carga: 'Workload (optional)',
     documentos: 'Documents', docsTexto: 'PDF, Word (.docx), text or photo. Up to 3.5 MB in total.',
     plano: 'Course plan', calendario: 'School or academic calendar', projeto: 'School pedagogical project (PPP) — optional', outros: 'Other documents: lesson plans, assessments, school rules — optional',
-    horarios: 'Class times', horariosAjuda: 'E.g. Tuesdays and Thursdays, 7:00–8:40 pm, from 2 February to 26 June.',
-    observacoes: 'Notes (optional)', observacoesAjuda: 'Class profile, preferences, what you want to prioritise.',
+    horarios: 'Class times', horariosAjuda: 'E.g. Tuesdays and Thursdays, 7:00–8:40 pm, from February 2 to June 26.',
+    observacoes: 'Notes (optional)', observacoesAjuda: 'Class profile, preferences, what you want to prioritize.',
     tamanho: '{t} of 3.5 MB used',
     modo: 'How you want to receive the material',
     assistida: 'Assisted production', assistidaTexto: 'Your request and documents go to the team, which produces the full material, with simulators and resources made for the course, and contacts you.',
     automatica: 'Automatic generation', automaticaTexto: 'The platform reads the documents now, builds the schedule and alignment and generates the material for each class you choose. Documents are not stored.',
-    consentimento: 'I authorise the use of my data and documents for this pilot, as described in the privacy policy.', privacidade: 'See the privacy policy',
+    consentimento: 'I authorize the use of my data and documents for this pilot, as described in the privacy policy.', privacidade: 'See the privacy policy',
+    usoDados: 'We store your name, email, institution, WhatsApp number (if given), class context and the generated plan. In automatic generation, documents go through a contracted artificial intelligence service and are not stored. In assisted production, they are kept in private storage, accessible only to the team. From your Google account we use the name, email and identifier; we do not access Gmail, Drive or contacts.',
     semDadosAlunos: 'Do not upload student data.',
     voltarEtapa: 'Back', avancar: 'Continue', enviarAssistida: 'Send to the team', enviarAutomatica: 'Build the lesson plans',
     revise: 'Please check the highlighted fields.', arquivoInvalido: 'The file {n} is not accepted. Use PDF, Word (.docx), text or an image.', muitoGrande: 'The files exceed 3.5 MB. Reduce their size or send fewer documents.',
@@ -85,9 +88,9 @@ const t = tr(idioma, {
     novoPedido: 'Make another request',
     entrarTitulo: 'Sign in with your Google account', entrarTexto: 'With an account, your plans and generated resources stay in your workspace, and you can come back to them at any time without generating again.', entrarBotao: 'Sign in with Google', conectado: 'Signed in as', sair: 'Sign out', meusPlanos: 'My plans', nenhumPlano: 'You have not generated any plans yet.', meusPedidos: 'Assisted production requests', statusPedido: { novo: 'received', em_producao: 'in production', entregue: 'delivered', cancelado: 'cancelled' }, novoPlano: 'Generate a new plan', erroLogin: 'Google sign-in failed. Please try again.',
     erros: { login_required: 'Sign in with your Google account to continue.', not_owner: 'This plan belongs to another account. Sign in with the account that generated it.', invalid_fields: 'A field was not accepted. Check your details and documents.', too_many_requests: 'Too many attempts in a short time. Please wait a few minutes.', daily_limit: 'The pilot’s daily generation limit for your email has been reached. Try tomorrow or choose assisted production.', ai_not_configured: 'Automatic generation is unavailable right now. Choose assisted production.', generation_failed: 'Generation failed. Please try again shortly.', storage_unavailable: 'The documents could not be stored right now. Please try again shortly.', requests_not_configured: 'Requests are unavailable right now.', rede: 'Could not reach the server. Check your connection and try again.' },
-    mapaTitulo: 'Lesson plans and alignment', mapaTexto: 'One row per class, with objectives, moments and assessment. Generate each class’s digital book when you need it; books already generated stay in your workspace.',
+    mapaTitulo: 'Lesson plans and alignment', mapaTexto: 'One row per class, with objectives, stages and assessment. Generate each class’s digital book when you need it; books already generated stay in your workspace.',
     diretrizes: 'Guidelines considered', avisos: 'Points to check', cronograma: 'Class plans', alinhamento: 'Plan alignment',
-    colAula: 'Class', colData: 'Date', colTema: 'Topic', colDuracao: 'Length', colAcao: 'Material', gerarMaterial: 'Generate digital book', colObjetivos: 'Topic and objectives', colMomentos: 'Class moments', colAvaliacao: 'Assessment', colLivro: 'Digital book', livroPronto: 'generated', livroPendente: 'to generate', livrosGerados: '{a} of {b} digital books generated', momentosT: 'Class moments', competenciasT: 'Competences', avaliacaoT: 'How to assess', recursoT: 'Resource', roteiro: 'Class outline', semData: 'to be set',
+    colAula: 'Class', colData: 'Date', colTema: 'Topic', colDuracao: 'Length', colAcao: 'Material', gerarMaterial: 'Generate digital book', colObjetivos: 'Topic and objectives', colMomentos: 'Class stages', colAvaliacao: 'Assessment', colLivro: 'Digital book', livroPronto: 'generated', livroPendente: 'to generate', livrosGerados: '{a} of {b} digital books generated', momentosT: 'Class stages', competenciasT: 'Competences', avaliacaoT: 'How to assess', recursoT: 'Resource', roteiro: 'Class outline', semData: 'to be set',
     tipos: { aula: 'Class', avaliacao: 'Assessment', revisao: 'Review' }, situacao: { alinhada: 'Aligned', revisar: 'Check' },
     materialDe: 'Material for class {n}', minutos: '{m} min', objetivos: 'Objectives', referencias: 'Plan references',
     secoes: { leitura: 'Reading', flashcards: 'Cards', classificacao: 'Sort', cenario: 'Scenario', quiz: 'Quiz', aprofundamento: 'Go further' },
@@ -113,13 +116,14 @@ const t = tr(idioma, {
     curso: 'Carrera en la que enseña', disciplina: 'Asignatura', semestre: 'Semestre (opcional)', carga: 'Carga horaria (opcional)',
     documentos: 'Documentos', docsTexto: 'PDF, Word (.docx), texto o foto. Hasta 3,5 MB en total.',
     plano: 'Plan de enseñanza de la asignatura', calendario: 'Calendario escolar o académico', projeto: 'Proyecto político-pedagógico de la escuela (PPP) — opcional', outros: 'Otros documentos: planes de clase, evaluaciones, reglamento — opcional',
-    horarios: 'Horario de clases', horariosAjuda: 'Ej.: martes y jueves, de 19 h a 20:40 h, del 2 de febrero al 26 de junio.',
+    horarios: 'Horario de clases', horariosAjuda: 'Ej.: martes y jueves, de 19:00 a 20:40 h, del 2 de febrero al 26 de junio.',
     observacoes: 'Observaciones (opcional)', observacoesAjuda: 'Perfil del grupo, preferencias, qué quiere priorizar.',
     tamanho: '{t} de 3,5 MB usados',
     modo: 'Cómo quiere recibir el material',
     assistida: 'Producción asistida', assistidaTexto: 'Su solicitud y sus documentos llegan al equipo, que produce el material completo, con simuladores y recursos hechos para la asignatura, y se comunica con usted.',
     automatica: 'Generación automática', automaticaTexto: 'La plataforma lee los documentos ahora, arma el cronograma y la alineación y genera el material de cada clase que usted elija. Los documentos no se guardan.',
     consentimento: 'Autorizo el uso de mis datos y documentos para esta prueba, según la política de privacidad.', privacidade: 'Ver la política de privacidad',
+    usoDados: 'Guardamos nombre, correo, institución, WhatsApp (si lo informa), el contexto del grupo y el plan generado. En la generación automática, los documentos pasan por un servicio de inteligencia artificial contratado y no se guardan. En la producción asistida, quedan en un almacenamiento privado, accesible solo al equipo. De la cuenta de Google usamos nombre, correo e identificador; no accedemos a Gmail, Drive ni contactos.',
     semDadosAlunos: 'No envíe datos de estudiantes.',
     voltarEtapa: 'Volver', avancar: 'Continuar', enviarAssistida: 'Enviar al equipo', enviarAutomatica: 'Generar plan de clases',
     revise: 'Revise los campos destacados.', arquivoInvalido: 'El archivo {n} no se acepta. Use PDF, Word (.docx), texto o imagen.', muitoGrande: 'Los archivos superan 3,5 MB. Reduzca el tamaño o envíe menos documentos.',
@@ -232,6 +236,7 @@ const config = JSON.stringify({ t, idioma });
             <label class="opcao"><input type="radio" name="modo" value="automatica" checked /><span><strong>{t.automatica}</strong><small>{t.automaticaTexto}</small></span></label>
             <label class="opcao"><input type="radio" name="modo" value="assistida" /><span><strong>{t.assistida}</strong><small>{t.assistidaTexto}</small></span></label>
           </div>
+          <p class="uso-dados">{t.usoDados}</p>
           <label class="consentimento"><input type="checkbox" name="consentimento" required /> <span>{t.consentimento} <a href={link('privacidade', idioma)} target="_blank" rel="noopener">{t.privacidade}</a></span></label>
           <label class="robo" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
         </fieldset>
@@ -279,6 +284,7 @@ const config = JSON.stringify({ t, idioma });
 
     <div class="resultado" data-material hidden tabindex="-1"></div>
   </section>
+  <ContinuePortal idioma={idioma} pagina="planejamentoTeste" discreto />
 </Base>
 
 <script>
@@ -723,37 +729,38 @@ const config = JSON.stringify({ t, idioma });
 
 <style>
   .topo-fluxo { display: flex; flex-direction: column; gap: 16px; }
-  .voltar { align-self: flex-start; padding: 6px 0; font-family: var(--mono); font-size: 13px; color: var(--nevoa); text-decoration: none; }
+  .voltar { align-self: flex-start; padding: 6px 0; font-size: 13px; color: var(--nevoa); text-decoration: none; }
   .voltar:hover { color: var(--ciano); }
   .etapas { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .etapas li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--fio); color: var(--nevoa); font-size: 15px; }
-  .etapas li[aria-current] { background: #21c4ce; border-color: #21c4ce; color: #081423; font-weight: 650; }
-  .etapa-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(130, 232, 242, .14); font-family: var(--mono); font-size: 12px; }
-  .etapas li[aria-current] .etapa-num { background: #081423; color: #f2f4f8; }
+  .etapas li[aria-current] { background: #21c4ce; border-color: #21c4ce; color: #05121f; font-weight: 650; }
+  .etapa-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(33, 196, 206, .14); font-size: 12px; }
+  .etapas li[aria-current] .etapa-num { background: #05121f; color: #f1f7fa; }
 
   .fluxo { display: flex; flex-direction: column; gap: 24px; max-width: 900px; }
   .fluxo[hidden] { display: none; }
-  .passo-rotulo { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ciano); margin-bottom: 8px; }
-  fieldset { border: 1px solid var(--fio); border-radius: 18px; padding: clamp(18px, 2.4vw, 28px); margin: 0 0 20px; background: rgba(12, 23, 41, .7); min-width: 0; }
+  .passo-rotulo { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ciano); margin-bottom: 8px; }
+  fieldset { border: 1px solid var(--fio); border-radius: 18px; padding: clamp(18px, 2.4vw, 28px); margin: 0 0 20px; background: rgba(8, 27, 45, .7); min-width: 0; }
   legend { font-size: 21px; font-weight: 650; padding: 0 8px; }
   .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; margin-top: 12px; }
   .campos.uma { grid-template-columns: 1fr; }
   .campos[hidden], label[hidden] { display: none; }
   label { display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600; }
-  input:not([type='radio']):not([type='checkbox']), select, textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--papel); background: #081324; border: 1px solid rgba(139, 188, 255, .4); border-radius: 10px; padding: 12px; min-height: 46px; }
+  input:not([type='radio']):not([type='checkbox']), select, textarea { font: inherit; font-size: 16px; font-weight: 400; color: var(--papel); background: #05121f; border: 1px solid rgba(33, 196, 206, .4); border-radius: 10px; padding: 12px; min-height: 46px; }
   input[type='file'] { padding: 10px; }
   input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--ciano); outline-offset: 1px; }
   [aria-invalid='true'] { border-color: #ff9a8a !important; }
   .ajuda { font-family: var(--sans); font-size: 14px; font-weight: 400; color: var(--nevoa); }
   .cartoes-opcao { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; margin-top: 8px; }
   .cartoes-opcao.duas { grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); }
-  .opcao { flex-direction: row; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 14px; border: 1px solid var(--fio); cursor: pointer; background: rgba(8, 19, 36, .8); }
+  .opcao { flex-direction: row; align-items: flex-start; gap: 12px; padding: 16px; border-radius: 14px; border: 1px solid var(--fio); cursor: pointer; background: rgba(5, 18, 31, .8); }
   .opcao:has(input:checked) { border-color: #21c4ce; box-shadow: inset 0 0 0 1px #21c4ce; }
   .opcao input { margin-top: 4px; accent-color: #21c4ce; width: 18px; height: 18px; flex: none; }
   .opcao span { display: flex; flex-direction: column; gap: 4px; }
-  .opcao small { font-weight: 400; color: #d4dfed; font-size: 15px; line-height: 1.5; }
+  .opcao small { font-weight: 400; color: #cfe0ec; font-size: 15px; line-height: 1.5; }
   .opcao.desativada { opacity: .6; cursor: not-allowed; border-style: dashed; }
-  .consentimento { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; margin-top: 18px; color: #d4dfed; }
+  .uso-dados { font-size: 16px; line-height: 1.55; color: #cfe0ec; margin: 18px 0 0; max-width: 72ch; }
+  .consentimento { flex-direction: row; align-items: flex-start; gap: 10px; font-weight: 400; margin-top: 18px; color: #cfe0ec; }
   .consentimento input { margin-top: 5px; width: 18px; height: 18px; accent-color: #21c4ce; flex: none; }
   .consentimento a { color: var(--ciano); }
   .robo { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -761,14 +768,14 @@ const config = JSON.stringify({ t, idioma });
   .acoes [hidden] { display: none; }
   button.botao { cursor: pointer; }
   button:disabled { opacity: .55; cursor: wait; }
-  .secundario { font: inherit; font-family: var(--mono); font-size: 13px; color: var(--papel); background: transparent; border: 1px solid rgba(139, 188, 255, .45); border-radius: 10px; padding: 14px 20px; cursor: pointer; }
+  .secundario { font: inherit; font-size: 13px; color: var(--papel); background: transparent; border: 1px solid rgba(33, 196, 206, .45); border-radius: 10px; padding: 14px 20px; cursor: pointer; }
   .secundario:hover { border-color: var(--ciano); color: var(--ciano); }
   .pequeno { padding: 9px 12px; font-size: 12px; }
   .aviso-erro { padding: 14px 18px; border-radius: 12px; background: rgba(255, 120, 100, .14); border: 1px solid rgba(255, 154, 138, .6); color: #ffd9d2; }
   .aviso-erro[hidden] { display: none; }
-  .carregando { display: flex; align-items: center; gap: 12px; margin-top: 20px; color: #d4dfed; }
+  .carregando { display: flex; align-items: center; gap: 12px; margin-top: 20px; color: #cfe0ec; }
   .carregando[hidden] { display: none; }
-  .giro { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(130, 232, 242, .25); border-top-color: var(--ciano); animation: girar 1s linear infinite; }
+  .giro { width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(33, 196, 206, .25); border-top-color: var(--ciano); animation: girar 1s linear infinite; }
   @keyframes girar { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .giro { animation: none; } }
 
@@ -776,89 +783,89 @@ const config = JSON.stringify({ t, idioma });
   .resultado[hidden] { display: none; }
   .resultado:focus { outline: none; }
   .resultado h3 { font-size: 22px; margin-top: 12px; }
-  .revisao { font-size: 15px; color: #081423; background: #82e8f2; border-radius: 10px; padding: 10px 14px; align-self: flex-start; }
-  .mapa-resumo { color: #d4dfed; }
-  .caixa { padding: 18px 22px; border-radius: 16px; background: rgba(36, 82, 223, .16); border: 1px solid rgba(130, 232, 242, .3); }
+  .revisao { font-size: 15px; color: #05121f; background: #21c4ce; border-radius: 10px; padding: 10px 14px; align-self: flex-start; }
+  .mapa-resumo { color: #cfe0ec; }
+  .caixa { padding: 18px 22px; border-radius: 16px; background: rgba(33, 196, 206, .16); border: 1px solid rgba(33, 196, 206, .3); }
   .caixa[hidden] { display: none; }
   .salvos, .conta { margin-bottom: 24px; max-width: 900px; display: flex; flex-direction: column; gap: 10px; }
   .conta h2 { font-size: 22px; }
-  .conta p { color: #d4dfed; }
+  .conta p { color: #cfe0ec; }
   .conta .botao { align-self: flex-start; }
   .conta-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   .meus { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .meus small { display: block; color: var(--nevoa); font-family: var(--mono); font-size: 12px; }
+  .meus small { display: block; color: var(--nevoa); font-size: 12px; }
   .meus li { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--fio); }
   .meus li.plano-atual { border-color: #21c4ce; }
   .meus a, .conta a { color: var(--ciano); }
   [data-sem-login][hidden], [data-com-login][hidden], [data-meus-pedidos-caixa][hidden] { display: none; }
   .salvos h2 { font-size: 20px; }
   .salvos ul { list-style: none; padding: 0; display: grid; gap: 8px; }
-  .salvos small { color: var(--nevoa); font-family: var(--mono); font-size: 12px; }
+  .salvos small { color: var(--nevoa); font-size: 12px; }
   .salvos a, .link-plano a { color: var(--ciano); overflow-wrap: anywhere; }
-  .caixa ul { margin: 8px 0 0; padding-left: 20px; color: #d4dfed; }
+  .caixa ul { margin: 8px 0 0; padding-left: 20px; color: #cfe0ec; }
   .aulas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .progresso-livros { font-family: var(--mono); font-size: 13px; color: var(--ciano); }
+  .progresso-livros { font-size: 13px; color: var(--ciano); }
   .tabela-rolagem { overflow-x: auto; border: 1px solid var(--fio); border-radius: 14px; }
   .tabela-aulas { width: 100%; min-width: 1040px; border-collapse: collapse; font-size: 14px; }
-  .tabela-aulas th { text-align: left; font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--nevoa); padding: 12px 14px; border-bottom: 1px solid var(--fio); background: rgba(8, 19, 36, .9); position: sticky; top: 0; }
-  .tabela-aulas td { padding: 14px; border-bottom: 1px solid rgba(139, 188, 255, .12); vertical-align: top; color: #d4dfed; }
+  .tabela-aulas th { text-align: left; font-size: 12px; font-weight: 500; color: var(--nevoa); padding: 12px 14px; border-bottom: 1px solid var(--fio); background: rgba(5, 18, 31, .9); position: sticky; top: 0; }
+  .tabela-aulas td { padding: 14px; border-bottom: 1px solid rgba(33, 196, 206, .12); vertical-align: top; color: #cfe0ec; }
   .tabela-aulas td small { display: block; color: var(--nevoa); margin-top: 4px; font-size: 12px; }
   .tabela-aulas td strong { color: var(--papel); }
   .tabela-aulas td:nth-child(3) { width: 26%; }
   .tabela-aulas td:nth-child(4) { width: 30%; }
   .linha-avaliacao td { background: rgba(255, 211, 138, .06); }
   .objetivos-aula { margin: 6px 0 0; padding-left: 18px; }
-  .unidade { margin: 0 0 2px !important; font-family: var(--mono); }
+  .unidade { margin: 0 0 2px !important; }
   .descricao-momento { display: block; font-size: 13px; }
   .celula-livro div { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  .estado-livro { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--fio); color: var(--nevoa); }
-  .estado-livro.pronto { background: #21c4ce; border-color: #21c4ce; color: #081423; font-weight: 700; }
+  .estado-livro { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--fio); color: var(--nevoa); }
+  .estado-livro.pronto { background: #21c4ce; border-color: #21c4ce; color: #05121f; font-weight: 700; }
   .pequeno-botao { padding: 10px 14px; font-size: 13px; white-space: nowrap; }
-  .momentos { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: #d4dfed; }
-  .momentos .tempo { font-family: var(--mono); font-size: 12px; color: var(--ciano); }
+  .momentos { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: #cfe0ec; }
+  .momentos .tempo { font-size: 12px; color: var(--ciano); }
   .recurso { font-size: 14px; color: var(--azul-claro); }
   .obs { font-size: 14px; color: var(--nevoa); }
   .num-aula { display: block; font-size: 22px; font-weight: 700; color: var(--ciano); }
-  .tipo { font-family: var(--mono); font-size: 11px; color: var(--azul-claro); }
+  .tipo { font-size: 11px; color: var(--azul-claro); }
   .tipo-avaliacao { color: #ffd38a; }
   .alinhamento { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .alinhamento li { padding: 14px 16px; border: 1px solid var(--fio); border-radius: 12px; display: flex; flex-direction: column; gap: 4px; }
-  .situacao { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
-  .situacao.alinhada { background: #21c4ce; color: #081423; }
+  .situacao { font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .situacao.alinhada { background: #21c4ce; color: #05121f; }
   .situacao.revisar { background: #ffd38a; color: #2b1a00; }
-  .codigos { font-family: var(--mono); font-size: 13px; color: var(--azul-claro); }
-  .comentario { color: #d4dfed; font-size: 15px; }
-  .lista-simples { margin: 0; padding-left: 20px; color: #d4dfed; font-size: 15px; }
+  .codigos { font-size: 13px; color: var(--azul-claro); }
+  .comentario { color: #cfe0ec; font-size: 15px; }
+  .lista-simples { margin: 0; padding-left: 20px; color: #cfe0ec; font-size: 15px; }
 
-  .objetivos ul { margin: 6px 0; padding-left: 20px; color: #d4dfed; }
+  .objetivos ul { margin: 6px 0; padding-left: 20px; color: #cfe0ec; }
   progress { width: 100%; height: 8px; accent-color: #21c4ce; }
   .abas { display: flex; flex-wrap: wrap; gap: 8px; }
-  .abas button { font: inherit; font-size: 15px; color: var(--papel); background: rgba(12, 23, 41, .9); border: 1px solid var(--fio); border-radius: 12px; padding: 10px 14px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; min-height: 44px; }
-  .abas button small { font-family: var(--mono); font-size: 11px; color: var(--nevoa); }
-  .abas button[aria-pressed='true'] { background: #21c4ce; border-color: #21c4ce; color: #081423; font-weight: 650; }
-  .abas button[aria-pressed='true'] small { color: #081423; }
-  .painel-secao { padding: clamp(18px, 2.6vw, 30px); border-radius: 18px; border: 1px solid var(--fio); border-top: 1px solid rgba(130, 232, 242, .45); background: linear-gradient(145deg, rgba(18, 35, 59, .94), rgba(9, 19, 35, .96)); }
-  .painel-secao p { color: #d4dfed; }
+  .abas button { font: inherit; font-size: 15px; color: var(--papel); background: rgba(8, 27, 45, .9); border: 1px solid var(--fio); border-radius: 12px; padding: 10px 14px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; min-height: 44px; }
+  .abas button small { font-size: 11px; color: var(--nevoa); }
+  .abas button[aria-pressed='true'] { background: #21c4ce; border-color: #21c4ce; color: #05121f; font-weight: 650; }
+  .abas button[aria-pressed='true'] small { color: #05121f; }
+  .painel-secao { padding: clamp(18px, 2.6vw, 30px); border-radius: 18px; border: 1px solid var(--fio); border-top: 1px solid rgba(33, 196, 206, .45); background: linear-gradient(145deg, rgba(12, 42, 67, .94), rgba(8, 27, 45, .96)); }
+  .painel-secao p { color: #cfe0ec; }
   .cartao-leitura { min-height: 200px; display: flex; flex-direction: column; gap: 12px; }
   .cartao-leitura p { font-size: 19px; line-height: 1.7; }
   .navegacao-cartoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
-  .contador { font-family: var(--mono); font-size: 13px; color: var(--nevoa); }
+  .contador { font-size: 13px; color: var(--nevoa); }
   .grade-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
-  .flashcard { font: inherit; text-align: left; min-height: 130px; padding: 16px; border-radius: 14px; border: 1px solid var(--fio); background: #081324; color: var(--papel); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-  .flashcard small { font-family: var(--mono); font-size: 11px; color: var(--nevoa); }
-  .flashcard[aria-pressed='true'] { background: #0f2a4a; border-color: #21c4ce; }
+  .flashcard { font: inherit; text-align: left; min-height: 130px; padding: 16px; border-radius: 14px; border: 1px solid var(--fio); background: #05121f; color: var(--papel); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .flashcard small { font-size: 11px; color: var(--nevoa); }
+  .flashcard[aria-pressed='true'] { background: #0c2a43; border-color: #21c4ce; }
   .classificacao { list-style: none; margin: 12px 0 16px; padding: 0; display: grid; gap: 10px; }
   .classificacao li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 6px 14px; align-items: center; }
   .classificacao label { font-weight: 400; }
   .marca-resultado { grid-column: 1 / -1; font-size: 14px; }
   .ok { color: #8ef0b4; }
   .nao { color: #ffb4a6; }
-  .placar { font-family: var(--mono); font-size: 14px; margin-top: 12px; }
+  .placar { font-size: 14px; margin-top: 12px; }
   .situacao-cenario { font-size: 18px; line-height: 1.6; }
   .opcoes-cenario { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
   .opcoes-cenario button { text-align: left; font-family: var(--sans); font-size: 16px; }
   .quiz { margin: 0; padding-left: 0; list-style: none; display: grid; gap: 14px; }
-  .quiz fieldset { margin: 0; background: #081324; }
+  .quiz fieldset { margin: 0; background: #05121f; }
   .quiz legend { font-size: 17px; }
   .alternativa { flex-direction: row; align-items: center; gap: 10px; font-weight: 400; padding: 6px 0; }
   .alternativa input { width: 18px; height: 18px; accent-color: #21c4ce; }

@@ -1,0 +1,55 @@
+// Textos do Radar de Fomento, na página Para pesquisadores.
+// A página e o assistente San leem daqui: ao mudar o texto, os dois mudam juntos.
+export const radarTextos = {
+  pt: {
+    rotulo: 'Para pesquisadores',
+    chamada: 'Do edital aberto à proposta submetida.',
+    texto: 'O Radar de Fomento acompanha as chamadas de fomento à pesquisa, lê cada edital e indica quem da sua base de pesquisadores pode compor a equipe.',
+    acessar: 'Acessar o Radar de Fomento',
+    aviso: '',
+    novaAba: 'abre em nova aba',
+    tela: 'Tela inicial do Radar de Fomento, com chamadas abertas, filtros por agência e as cinco etapas no topo',
+    etapasTitulo: 'O que a plataforma faz',
+    etapas: [
+      ['Radar diário', 'Chamadas abertas de agências nacionais, FAPs e programas internacionais, com triagem pela base de pesquisadores.'],
+      ['Análise de editais', 'Resumo, requisitos, anexos e produtos da pesquisa extraídos do edital.'],
+      ['Pesquisadores candidatos', 'Regras de equipe do edital e time sugerido a partir das competências da base.'],
+      ['Minutas de submissão', 'Roteiro da proposta em Word, seção por seção, conforme o formulário do edital.'],
+      ['Cronograma e alertas', 'Plano interno de preparação, agenda .ics e avisos diários por e-mail.'],
+    ],
+  },
+  en: {
+    rotulo: 'For researchers',
+    chamada: 'From open call to submitted proposal.',
+    texto: 'Radar de Fomento tracks research funding calls, reads each call document and suggests who in your researcher base can join the team.',
+    acessar: 'Open Radar de Fomento',
+    aviso: 'The platform is in Portuguese.',
+    novaAba: 'opens in a new tab',
+    tela: 'Radar de Fomento home screen, in Portuguese, with open calls, filters by agency and the five steps at the top',
+    etapasTitulo: 'What the platform does',
+    etapas: [
+      ['Daily radar', 'Open calls from Brazilian national agencies, state foundations and international programs, screened against the researcher base.'],
+      ['Call analysis', 'Summary, requirements, annexes and research outputs extracted from the call document.'],
+      ['Candidate researchers', 'Team rules in the call and a team suggested from the skills in the base.'],
+      ['Submission drafts', 'Proposal outline in Word, section by section, following the call form.'],
+      ['Schedule and alerts', 'Internal preparation plan, .ics calendar and daily email notices.'],
+    ],
+  },
+  es: {
+    rotulo: 'Para investigadores',
+    chamada: 'De la convocatoria abierta a la propuesta enviada.',
+    texto: 'Radar de Fomento sigue las convocatorias de financiación de la investigación, lee cada convocatoria e indica quién de su base de investigadores puede integrar el equipo.',
+    acessar: 'Abrir Radar de Fomento',
+    aviso: 'La plataforma está en portugués.',
+    novaAba: 'se abre en una pestaña nueva',
+    tela: 'Pantalla inicial de Radar de Fomento, en portugués, con convocatorias abiertas, filtros por agencia y las cinco etapas arriba',
+    etapasTitulo: 'Qué hace la plataforma',
+    etapas: [
+      ['Radar diario', 'Convocatorias abiertas de agencias nacionales de Brasil, fundaciones estatales y programas internacionales, con selección según la base de investigadores.'],
+      ['Análisis de convocatorias', 'Resumen, requisitos, anexos y productos de la investigación extraídos de la convocatoria.'],
+      ['Investigadores candidatos', 'Reglas de equipo de la convocatoria y equipo sugerido a partir de las competencias de la base.'],
+      ['Borradores de envío', 'Guion de la propuesta en Word, sección por sección, según el formulario de la convocatoria.'],
+      ['Cronograma y alertas', 'Plan interno de preparación, agenda .ics y avisos diarios por correo electrónico.'],
+    ],
+  },
+};

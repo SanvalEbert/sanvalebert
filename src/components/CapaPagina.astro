@@ -1,0 +1,105 @@
+---
+// Capa das páginas internas: caminho de volta, título, texto e as fotos inclinadas da abertura.
+// O conteúdo do título vai no slot; o slot "foto" troca as fotos padrão da página.
+import { endereco, grupos, link, menu, type Idioma, type Pagina } from '../data/site';
+import { fotosCapa } from '../data/paineis';
+import { tr } from '../i18n/tr';
+import { t } from '../i18n/textos';
+
+interface Props {
+  idioma: Idioma;
+  pagina: Pagina;
+  /** Atalhos para as partes da página. */
+  atalhos?: { nome: string; url: string; /** Destaca o atalho na cor da marca. */ especial?: boolean }[];
+}
+
+const { idioma, pagina, atalhos = [] } = Astro.props;
+const nomes = t(idioma).menu as Record<string, string>;
+const area = menu.find((m) => grupos[m]?.includes(pagina));
+const fotos = fotosCapa[pagina];
+const comFoto = Boolean(fotos) || Astro.slots.has('foto');
+const rotulos = tr(idioma, {
+  pt: { trilha: 'Você está aqui', inicio: 'Início', atalhos: 'Nesta página' },
+  en: { trilha: 'You are here', inicio: 'Home', atalhos: 'On this page' },
+  es: { trilha: 'Usted está aquí', inicio: 'Inicio', atalhos: 'En esta página' },
+});
+---
+
+<div class:list={['capa', { 'com-foto': comFoto }]}>
+  <div class="capa-topo">
+  <div class="capa-texto">
+    <nav class="trilha" aria-label={rotulos.trilha}>
+      <ol>
+        <li><a href={link('inicio', idioma)}>{rotulos.inicio}</a></li>
+        {area && <li><a href={link(area, idioma)}>{nomes[area]}</a></li>}
+        <li><span aria-current="page">{nomes[pagina]}</span></li>
+      </ol>
+    </nav>
+    <slot />
+  </div>
+  {comFoto && (
+    <div class="capa-fotos">
+      <slot name="foto">
+        {fotos?.map((f, n) => (
+          <div class:list={['quadro']}>
+            <img src={endereco(`images/${f.arquivo}`)} width="760" height="950" alt="" decoding="async" fetchpriority={n === 0 ? 'high' : undefined} style={`object-position: ${f.foco}`} />
+          </div>
+        ))}
+      </slot>
+    </div>
+  )}
+  </div>
+  {atalhos.length > 0 && (
+    <nav class="atalhos" aria-label={rotulos.atalhos}>
+      <ul>{atalhos.map((a) => <li><a href={a.url} class:list={{ especial: a.especial }}><span>{a.nome}</span></a></li>)}</ul>
+    </nav>
+  )}
+</div>
+
+<style>
+  .capa { --g: 7deg; padding: 28px var(--margem) clamp(40px, 5vw, 64px); overflow-x: clip; }
+  .capa-texto { display: flex; flex-direction: column; align-items: flex-start; gap: 22px; min-width: 0; max-width: 820px; }
+  .capa-texto :global(h1) { font-size: clamp(38px, 4.4vw, 62px); line-height: 1.06; max-width: 16em; }
+
+  .trilha ol { display: flex; flex-wrap: wrap; gap: 0 10px; list-style: none; margin: 0; padding: 0; font-size: 15px; color: var(--nevoa); }
+  .trilha li { display: flex; align-items: center; gap: 10px; }
+  .trilha li + li::before { content: ""; width: 3px; height: 15px; background: var(--marca); transform: skewX(calc(var(--g) * -2)); }
+  .trilha a { color: var(--m-100); text-decoration: none; padding: 8px 0; }
+  .trilha a:hover { color: var(--marca-clara); text-decoration: underline; }
+
+  /* Atalhos abaixo das fotos: trapézios conectados, em uma faixa só. */
+  .atalhos { margin-top: clamp(28px, 3vw, 44px); padding-inline: 12px; }
+  .atalhos ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; list-style: none; margin: 0; padding: 0; }
+  .atalhos li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .atalhos a { display: flex; align-items: center; justify-content: center; min-height: 60px; height: 100%; padding: 8px 10px; background: var(--m-700); color: #fff; font-size: 17px; font-weight: 650; line-height: 1.2; text-align: center; text-decoration: none; transform: skewX(-18deg); transition: background-color .2s, color .2s; }
+  .atalhos span { transform: skewX(18deg); }
+  .atalhos a:hover, .atalhos a.especial { background: var(--marca); color: var(--m-950); }
+  .atalhos a.especial:hover { background: var(--marca-clara); }
+
+  /* As duas fotos têm o mesmo tamanho e a proporção original: nada fica fora da tela. */
+  .capa-fotos { display: flex; gap: 12px; min-width: 0; padding-inline: 14px; }
+  .quadro { position: relative; flex: 1 1 0; min-width: 0; aspect-ratio: 4 / 5; overflow: hidden; isolation: isolate; border-radius: 16px; background: var(--m-800); transform: skewX(calc(var(--g) * -1)); }
+  /* A foto passa das bordas para cobrir os cantos depois de desfazer a inclinação. */
+  .quadro img { position: absolute; left: 50%; top: 0; width: 116%; max-width: none; height: 100%; object-fit: cover; transform: translateX(-50%) skewX(var(--g)); }
+
+  @media (max-width: 899px) {
+    .capa { padding-top: 14px; }
+    .com-foto .capa-topo { display: flex; flex-direction: column; gap: 26px; }
+  }
+  @media (min-width: 541px) and (max-width: 1400px) { .capa { padding-inline: calc(max(0px, (100vw - var(--largura)) / 2) + max(var(--margem), 76px)) calc(max(0px, (100vw - var(--largura)) / 2) + max(var(--margem), 112px)); } }
+  @media (min-width: 1401px) { .capa { padding-inline: calc((100vw - var(--largura)) / 2 + var(--margem)); } }
+  @media (min-width: 900px) {
+    .com-foto .capa-topo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: clamp(32px, 4vw, 56px); align-items: center; }
+    .quadro { border-radius: 20px; }
+    .atalhos ul { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .atalhos li:last-child:nth-child(odd) { grid-column: auto; }
+    .atalhos li:first-child a { border-radius: 12px 0 0 12px; }
+    .atalhos li:last-child a { border-radius: 0 12px 12px 0; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .quadro { animation: chegar .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .quadro + .quadro { animation-delay: .1s; }
+    @keyframes chegar { from { opacity: 0; transform: translateX(50px) skewX(calc(var(--g) * -1)); } }
+  }
+</style>

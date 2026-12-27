@@ -1,284 +1,28 @@
 ---
 import { tr } from '../i18n/tr';
+import { politica } from '../i18n/privacidade';
+import CapaPagina from './CapaPagina.astro';
 import Base from '../layouts/Base.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import { contatoWhatsApp, type Idioma } from '../data/site';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
-const d = tr(idioma, {
-  pt: {
-  titulo: 'Privacidade e Segurança · TechEdu · Sanval Ebert',
-  descricao: 'Saiba como o TechEdu protege dados de visitantes, mensagens ao assistente San e registros experimentais de interesse via Google, conforme a LGPD.',
-  rotulo: 'TechEdu · Transparência',
-  chamada: 'Seus dados,',
-  destaque: 'seu controle.',
-  resumo: 'Coletamos somente o que é necessário para atender você. Explicamos de forma simples como o portal funciona hoje e o que ainda será implementado.',
-  revisao: 'Versão de 15 de novembro de 2026',
-  secoes: [
-    {
-      titulo: '1. Quem é responsável pelo portal',
-      paragrafos: [
-        'O TechEdu é o portal profissional de Sanval Ebert. Para questões de privacidade e solicitações relacionadas a informações compartilhadas por este site, entre em contato pelo canal indicado ao final desta página.',
-      ],
-    },
-    {
-      titulo: '2. Quais informações utilizamos atualmente',
-      paragrafos: [
-        'A navegação pelo catálogo de Serviços não exige login nem cadastro. Não solicitamos CPF, endereço, telefone, data de nascimento, cargo ou instituição para explorar as ofertas.',
-        'O site utiliza o Vercel Web Analytics para estatísticas agregadas, como páginas acessadas, origem aproximada das visitas e desempenho do portal. Essa ferramenta não usa cookies de identificação próprios para contar visitantes. O provedor de hospedagem também processa dados técnicos necessários para operar e proteger o serviço.',
-        'Quando você conversa com o assistente San, sua pergunta e um contexto limitado da conversa são enviados ao serviço de IA da OpenAI para produzir uma resposta. O endereço IP pode ser tratado temporariamente para limitar abusos no assistente, sem integrar a base de interessados. Não inclua senhas, documentos pessoais ou informações sensíveis nas perguntas.',
-        'Quando você escolhe conversar pelo WhatsApp, sai do portal e decide quais dados e mensagens compartilhar. O tratamento nesse aplicativo também está sujeito às condições e políticas do WhatsApp.',
-      ],
-    },
-    {
-      titulo: '3. Para que os dados são usados',
-      paragrafos: [
-        'Os dados de navegação ajudam a compreender o uso do portal. As perguntas ao assistente são processadas para responder ao visitante. As mensagens de contato servem para esclarecer dúvidas e preparar propostas solicitadas.',
-        'O catálogo público não exige login. O cadastro Google funciona apenas em acesso experimental para participantes autorizados como usuários de teste. Não vendemos nem comercializamos bases de dados de visitantes.',
-      ],
-    },
-    {
-      titulo: '4. Cadastro com Google: acesso experimental',
-      paragrafos: [
-        'No piloto, o Google fornece dados de identificação como nome, e-mail e identificador de conta ao Supabase Auth; o registro de interesse contém somente o identificador técnico do usuário, o serviço escolhido e a data. O Google pode fornecer metadados básicos de perfil, sujeitos às condições dos provedores.',
-        'Não solicitamos acesso ao conteúdo do Gmail, Google Drive ou contatos. O registro somente é criado após a escolha da modalidade e confirmação expressa do visitante. O piloto não cadastra pessoas em campanhas promocionais e o WhatsApp continua sendo o canal público de contato.',
-      ],
-    },
-    {
-      titulo: '5. Proteção e acesso às informações',
-      paragrafos: [
-        'O site utiliza HTTPS. A chave de acesso à IA permanece exclusivamente no servidor. A base separada TechEdu, hospedada no Supabase na região de São Paulo, utiliza regras de isolamento por usuário (RLS). Cada pessoa autenticada pode consultar e excluir seus próprios interesses; a área administrativa ainda não está ativada.',
-        'Adotaremos processos para prevenir acesso indevido, revisar permissões e responder a possíveis incidentes. Nenhuma medida tecnológica elimina completamente os riscos; por isso, evitamos coletar informações desnecessárias.',
-      ],
-    },
-    {
-      titulo: '6. Fornecedores e armazenamento',
-      paragrafos: [
-        'A Vercel hospeda o site e fornece estatísticas de acesso. A OpenAI processa mensagens enviadas ao assistente San. No piloto de cadastro, o Google fornece autenticação e o Supabase armazena a identidade e os registros de interesse. A biblioteca de autenticação é carregada sob demanda a partir de um serviço de distribuição de código (jsDelivr), que pode processar dados técnicos da conexão. O WhatsApp é utilizado quando o visitante inicia o contato.',
-        'Esses fornecedores podem realizar operações técnicas fora do Brasil, conforme condições e salvaguardas legais aplicáveis. O banco do TechEdu é independente das bases de outros cursos; o prazo de retenção será detalhado antes da abertura do cadastro ao público em geral.',
-      ],
-    },
-    {
-      titulo: '7. Retenção e direitos do titular',
-      paragrafos: [
-        'As informações são mantidas apenas pelo período necessário ao atendimento das solicitações e às obrigações legais. No piloto, o participante pode consultar e excluir seus registros de interesse diretamente na página de Serviços; para solicitar a exclusão da identidade mantida no provedor de autenticação, utilize o canal de contato. Os registros do piloto serão revisados antes da abertura ao público.',
-        'Você poderá solicitar informações sobre o tratamento de seus dados, acesso, correção, oposição ou exclusão, quando cabível, conforme a Lei Geral de Proteção de Dados Pessoais (LGPD). Para fazer uma solicitação, utilize nosso canal de contato.',
-      ],
-    },
-    {
-      titulo: '8. Inscrição na imersão IA na Prática Docente',
-      paragrafos: [
-        'Para se inscrever na imersão, você informa nome completo, WhatsApp, e-mail, cidade, estado, instituição onde ensina e sua experiência com IA, além de autorizar o uso desses dados. Também registramos a origem da visita (por exemplo, o link de campanha), o navegador utilizado e a edição da imersão.',
-        'Esses dados servem para confirmar a inscrição, organizar a participação, enviar links, materiais e avisos da imersão e compreender, de forma agregada, de onde vêm as inscrições. O envio passa por uma função no servidor, sem expor credenciais no navegador, e os dados ficam no Supabase, com acesso restrito. Você pode pedir acesso, correção ou exclusão dos seus dados e deixar de receber as comunicações da imersão pelo canal de contato desta página.',
-      ],
-    },
-    {
-      titulo: '9. Teste do serviço Planejamento e materiais da disciplina',
-      paragrafos: [
-        'Para participar do teste, você entra com a sua conta Google, da qual recebemos apenas nome e e-mail para identificar você e guardar seus planos no painel, e informa instituição, WhatsApp (opcional) e o contexto da turma, envia o plano de ensino, o calendário e, se quiser, outros documentos institucionais, e autoriza o uso desses dados para o teste. Não é preciso enviar dados de estudantes.',
-        'Na produção assistida, os documentos ficam em um armazenamento privado no Supabase, acessível só à equipe, para a produção do material. Na geração automática, os documentos são enviados à Anthropic (modelos Claude) apenas para gerar o cronograma e o material e não ficam guardados no portal; registramos o contexto, o resultado e o seu e-mail, para acompanhar o teste, aplicar o limite diário de uso e permitir que você volte ao plano pelo link privado que o portal mostra. Você pode pedir acesso, correção ou exclusão desses dados pelo canal de contato desta página.',
-      ],
-    },
-    {
-      titulo: '10. Mudanças nesta política',
-      paragrafos: [
-        'Esta política será atualizada antes da abertura geral do cadastro e quando forem lançadas novas funcionalidades, como matrículas, pagamentos ou Ambiente Virtual de Aprendizagem. Alterações relevantes serão comunicadas antes de ampliar a coleta.',
-      ],
-    },
-  ],
-  contatoTitulo: 'Dúvidas sobre privacidade?',
-  contatoTexto: 'Fale diretamente para solicitar informações ou exercer seus direitos relacionados aos dados compartilhados com o TechEdu.',
-  contatoBotao: 'Entrar em contato pelo WhatsApp',
-  linkResponsavel: 'Contato de privacidade',
-},
-  en: {
-  titulo: 'Privacy and Security · TechEdu · Sanval Ebert',
-  descricao: 'How TechEdu uses visitor information, questions sent to San and Google-based pilot interest registration, in accordance with Brazilian data protection law.',
-  rotulo: 'TechEdu · Transparency',
-  chamada: 'Your data,',
-  destaque: 'your choice.',
-  resumo: 'We collect only what is necessary to assist you. We explain how the portal operates today and which features have yet to be implemented.',
-  revisao: 'Version dated November 15, 2026',
-  secoes: [
-    {
-      titulo: '1. Who is responsible for the portal',
-      paragrafos: [
-        'TechEdu is Sanval Ebert’s professional portal. For privacy questions and requests concerning information shared through this website, please use the contact channel provided at the end of this page.',
-      ],
-    },
-    {
-      titulo: '2. Information used today',
-      paragrafos: [
-        'Browsing the Services catalog does not require an account. You do not have to provide a national ID, address, phone number, birth date, job title or institution to explore offers.',
-        'The website uses Vercel Web Analytics for aggregated statistics such as page views, approximate traffic sources and performance. The tool does not use identifying cookies of its own to count visitors. Our hosting provider also processes technical data needed to operate and protect the website.',
-        'When you ask San a question, your message and limited conversation context are submitted to OpenAI’s AI service to produce a reply. Your IP address may be processed temporarily to limit assistant abuse, but is not added to an interest database. Please avoid sending passwords, identity documents or sensitive information.',
-        'When you choose WhatsApp, you leave the website and decide what information and messages to share. WhatsApp’s own terms and privacy policy also apply.',
-      ],
-    },
-    {
-      titulo: '3. Purposes',
-      paragrafos: [
-        'Traffic data helps us understand how the portal is used. Questions to San are processed to provide answers. Contact messages help address requests and prepare proposals requested by visitors.',
-        'Public browsing does not require an account. Google sign-in is available as a limited pilot for authorized test users only. We do not sell or trade visitor lists.',
-      ],
-    },
-    {
-      titulo: '4. Google sign-in: limited pilot',
-      paragrafos: [
-        'During the pilot, Google supplies identity details such as name, email and account identifier to Supabase Auth. The interest database stores only the user ID, selected service and registration date. Google may also provide basic profile metadata, subject to provider terms.',
-        'We do not request Gmail messages, Drive files or contacts. An interest is created only after the visitor chooses a service and explicitly confirms registration. The pilot does not enroll visitors in marketing campaigns; public enquiries remain available over WhatsApp.',
-      ],
-    },
-    {
-      titulo: '5. Security and access',
-      paragrafos: [
-        'The website uses HTTPS. The AI API key remains on the server. The separate TechEdu database, hosted in São Paulo, uses Row Level Security (RLS) to isolate records. Signed-in users can view and delete only their own interests; administrative access has not yet been enabled.',
-        'We plan to review access permissions, prevent unauthorized access and respond to security incidents. No system can eliminate risk entirely, which is why we avoid collecting unnecessary information.',
-      ],
-    },
-    {
-      titulo: '6. Service providers and storage',
-      paragrafos: [
-        'Vercel hosts the website and provides usage analytics. OpenAI processes questions submitted to San. During the pilot, Google provides sign-in and Supabase stores user identities and interests. The sign-in SDK loads only for pilot users through jsDelivr, which may process technical connection information. WhatsApp is used when visitors initiate contact.',
-        'These providers may perform technical operations outside Brazil, subject to applicable legal and contractual safeguards. TechEdu uses a separate database from other educational initiatives. We will publish a defined retention period before general availability.',
-      ],
-    },
-    {
-      titulo: '7. Retention and individual rights',
-      paragrafos: [
-        'Information is kept only as long as needed to address requests, subject to legal obligations. In the pilot, participants can view and delete their own interests on the Services page. Requests to remove identity records held by the authentication provider can be made through the contact channel. Pilot records will be reviewed before public release.',
-        'Under Brazil’s General Personal Data Protection Law (LGPD), you can request information about how data is used and, where applicable, access, correction, objection or deletion. Use our contact channel to make a request.',
-      ],
-    },
-    {
-      titulo: '8. Registration for the AI in Teaching Practice immersion',
-      paragrafos: [
-        'To register for the immersion, you provide your full name, WhatsApp number, email, city, state, the institution where you teach and your experience with AI, and authorize the use of this data. We also record the visit source (such as a campaign link), the browser used and the immersion edition.',
-        'This data is used to confirm your registration, organize participation, send links, materials and announcements, and understand in aggregate where registrations come from. Submissions go through a server function, without exposing credentials in the browser, and the data is stored in Supabase with restricted access. You may request access, correction or deletion of your data and stop receiving immersion communications through the contact channel on this page.',
-      ],
-    },
-    {
-      titulo: '9. Course planning and materials pilot',
-      paragrafos: [
-        'To join the pilot, you sign in with your Google account, from which we receive only your name and email to identify you and keep your plans in your workspace, and you provide your institution, WhatsApp (optional) and class context, upload the course plan, the calendar and, if you wish, other institutional documents, and authorise the use of this data for the pilot. No student data is needed.',
-        'In assisted production, the documents are kept in private Supabase storage, accessible only to the team, to produce the material. In automatic generation, the documents are sent to Anthropic (Claude models) only to generate the schedule and material and are not stored by the portal; we record the context, the result and your email to follow the pilot, apply the daily usage limit and let you return to the plan through the private link the portal shows. You may request access, correction or deletion of this data through the contact channel on this page.',
-      ],
-    },
-    {
-      titulo: '10. Updates',
-      paragrafos: [
-        'This notice will be updated before general sign-in availability and when new features launch, including enrollments, payments and learning management. Material changes will be communicated before collection expands.',
-      ],
-    },
-  ],
-  contatoTitulo: 'Questions about privacy?',
-  contatoTexto: 'Contact us to request information or exercise your rights regarding data shared with TechEdu.',
-  contatoBotao: 'Contact us on WhatsApp',
-  linkResponsavel: 'Privacy contact',
-},
-  es: {
-  titulo: 'Privacidad y Seguridad · TechEdu · Sanval Ebert',
-  descricao: 'Conozca cómo TechEdu protege los datos de los visitantes, los mensajes al asistente San y los registros experimentales de interés mediante Google, de acuerdo con la LGPD brasileña.',
-  rotulo: 'TechEdu · Transparencia',
-  chamada: 'Sus datos,',
-  destaque: 'su control.',
-  resumo: 'Recopilamos solo lo necesario para atenderle. Explicamos de forma sencilla cómo funciona el portal hoy y qué se implementará más adelante.',
-  revisao: 'Versión del 15 de noviembre de 2026',
-  secoes: [
-    {
-      titulo: '1. Quién es responsable del portal',
-      paragrafos: [
-        'TechEdu es el portal profesional de Sanval Ebert. Para cuestiones de privacidad y solicitudes relacionadas con la información compartida a través de este sitio, utilice el canal de contacto indicado al final de esta página.',
-      ],
-    },
-    {
-      titulo: '2. Qué información utilizamos actualmente',
-      paragrafos: [
-        'La navegación por el catálogo de Servicios no exige iniciar sesión ni registrarse. No solicitamos documento de identidad, dirección, teléfono, fecha de nacimiento, cargo ni institución para explorar las ofertas.',
-        'El sitio utiliza Vercel Web Analytics para estadísticas agregadas, como páginas visitadas, origen aproximado de las visitas y rendimiento del portal. Esta herramienta no usa cookies de identificación propias para contar visitantes. El proveedor de alojamiento también procesa los datos técnicos necesarios para operar y proteger el servicio.',
-        'Cuando usted conversa con el asistente San, su pregunta y un contexto limitado de la conversación se envían al servicio de IA de OpenAI para generar una respuesta. La dirección IP puede tratarse temporalmente para limitar abusos del asistente, sin integrarse a la base de interesados. No incluya contraseñas, documentos personales ni información sensible en sus preguntas.',
-        'Cuando usted elige conversar por WhatsApp, sale del portal y decide qué datos y mensajes compartir. El tratamiento en esa aplicación también está sujeto a las condiciones y políticas de WhatsApp.',
-      ],
-    },
-    {
-      titulo: '3. Para qué se usan los datos',
-      paragrafos: [
-        'Los datos de navegación ayudan a comprender el uso del portal. Las preguntas al asistente se procesan para responder al visitante. Los mensajes de contacto sirven para aclarar dudas y preparar las propuestas solicitadas.',
-        'El catálogo público no exige iniciar sesión. El registro con Google funciona solo en acceso experimental para participantes autorizados como usuarios de prueba. No vendemos ni comercializamos bases de datos de visitantes.',
-      ],
-    },
-    {
-      titulo: '4. Registro con Google: acceso experimental',
-      paragrafos: [
-        'En el piloto, Google proporciona datos de identificación como nombre, correo electrónico e identificador de cuenta a Supabase Auth; el registro de interés contiene solo el identificador técnico del usuario, el servicio elegido y la fecha. Google puede proporcionar metadatos básicos de perfil, sujetos a las condiciones de los proveedores.',
-        'No solicitamos acceso al contenido de Gmail, Google Drive ni contactos. El registro solo se crea después de elegir la modalidad y de la confirmación expresa del visitante. El piloto no inscribe a nadie en campañas promocionales y WhatsApp sigue siendo el canal público de contacto.',
-      ],
-    },
-    {
-      titulo: '5. Protección y acceso a la información',
-      paragrafos: [
-        'El sitio utiliza HTTPS. La clave de acceso a la IA permanece exclusivamente en el servidor. La base separada de TechEdu, alojada en Supabase en la región de São Paulo, utiliza reglas de aislamiento por usuario (RLS). Cada persona autenticada puede consultar y eliminar sus propios intereses; el área administrativa aún no está activada.',
-        'Adoptaremos procesos para prevenir accesos indebidos, revisar permisos y responder a posibles incidentes. Ninguna medida tecnológica elimina por completo los riesgos; por eso evitamos recopilar información innecesaria.',
-      ],
-    },
-    {
-      titulo: '6. Proveedores y almacenamiento',
-      paragrafos: [
-        'Vercel aloja el sitio y proporciona estadísticas de acceso. OpenAI procesa los mensajes enviados al asistente San. En el piloto de registro, Google proporciona la autenticación y Supabase almacena la identidad y los registros de interés. La biblioteca de autenticación se carga bajo demanda desde un servicio de distribución de código (jsDelivr), que puede procesar datos técnicos de la conexión. WhatsApp se utiliza cuando el visitante inicia el contacto.',
-        'Estos proveedores pueden realizar operaciones técnicas fuera de Brasil, conforme a las condiciones y salvaguardas legales aplicables. La base de TechEdu es independiente de las bases de otros cursos; el plazo de conservación se detallará antes de abrir el registro al público en general.',
-      ],
-    },
-    {
-      titulo: '7. Conservación y derechos del titular',
-      paragrafos: [
-        'La información se conserva solo durante el período necesario para atender las solicitudes y cumplir las obligaciones legales. En el piloto, el participante puede consultar y eliminar sus registros de interés directamente en la página de Servicios; para solicitar la eliminación de la identidad guardada en el proveedor de autenticación, utilice el canal de contacto. Los registros del piloto se revisarán antes de la apertura al público.',
-        'Usted puede solicitar información sobre el tratamiento de sus datos, acceso, corrección, oposición o eliminación, cuando corresponda, conforme a la Ley General de Protección de Datos Personales de Brasil (LGPD). Para hacer una solicitud, utilice nuestro canal de contacto.',
-      ],
-    },
-    {
-      titulo: '8. Inscripción en la inmersión IA en la Práctica Docente',
-      paragrafos: [
-        'Para inscribirse en la inmersión, usted informa nombre completo, WhatsApp, correo electrónico, ciudad, estado, institución donde enseña y su experiencia con IA, y autoriza el uso de esos datos. También registramos el origen de la visita (por ejemplo, el enlace de una campaña), el navegador utilizado y la edición de la inmersión.',
-        'Estos datos sirven para confirmar la inscripción, organizar la participación, enviar enlaces, materiales y avisos de la inmersión y comprender, de forma agregada, de dónde vienen las inscripciones. El envío pasa por una función en el servidor, sin exponer credenciales en el navegador, y los datos se guardan en Supabase, con acceso restringido. Usted puede solicitar acceso, corrección o eliminación de sus datos y dejar de recibir las comunicaciones de la inmersión por el canal de contacto de esta página.',
-      ],
-    },
-    {
-      titulo: '9. Prueba del servicio Planificación y materiales de la asignatura',
-      paragrafos: [
-        'Para participar en la prueba, usted ingresa con su cuenta de Google, de la que recibimos solo nombre y correo electrónico para identificarlo y guardar sus planes en su panel, e informa institución, WhatsApp (opcional) y el contexto del grupo, envía el plan de enseñanza, el calendario y, si lo desea, otros documentos institucionales, y autoriza el uso de esos datos para la prueba. No es necesario enviar datos de estudiantes.',
-        'En la producción asistida, los documentos se guardan en un almacenamiento privado en Supabase, accesible solo al equipo, para producir el material. En la generación automática, los documentos se envían a Anthropic (modelos Claude) solo para generar el cronograma y el material y no se guardan en el portal; registramos el contexto, el resultado y su correo para acompañar la prueba, aplicar el límite diario de uso y permitirle volver al plan por el enlace privado que muestra el portal. Usted puede solicitar acceso, corrección o eliminación de estos datos por el canal de contacto de esta página.',
-      ],
-    },
-    {
-      titulo: '10. Cambios en esta política',
-      paragrafos: [
-        'Esta política se actualizará antes de la apertura general del registro y cuando se lancen nuevas funcionalidades, como inscripciones, pagos o un Entorno Virtual de Aprendizaje. Los cambios relevantes se comunicarán antes de ampliar la recopilación de datos.',
-      ],
-    },
-  ],
-  contatoTitulo: '¿Dudas sobre privacidad?',
-  contatoTexto: 'Escriba directamente para solicitar información o ejercer sus derechos sobre los datos compartidos con TechEdu.',
-  contatoBotao: 'Contactar por WhatsApp',
-  linkResponsavel: 'Contacto de privacidad',
-},
-});
-const mensagem = tr(idioma, { pt: 'Olá, gostaria de falar sobre privacidade e dados pessoais no TechEdu.', en: 'Hello, I would like to ask about personal data and privacy at TechEdu.', es: 'Hola, me gustaría consultar sobre datos personales y privacidad en TechEdu.' });
+const d = politica[idioma];
+const mensagem = tr(idioma, { pt: 'Olá, gostaria de falar sobre privacidade e dados pessoais neste portal.', en: 'Hello, I would like to ask about personal data and privacy on this portal.', es: 'Hola, me gustaría consultar sobre datos personales y privacidad en este portal.' });
 const contato = `${contatoWhatsApp}?text=${encodeURIComponent(mensagem)}`;
 ---
 <Base idioma={idioma} pagina="privacidade" titulo={d.titulo} descricao={d.descricao}>
-  <section class="conteudo secao abertura-privacidade">
-    <div class="coluna">
-      <p class="rotulo destaque">{d.rotulo}</p>
-      <h1 class="titulo-pagina">{d.chamada} <em>{d.destaque}</em></h1>
-      <p class="abertura">{d.resumo}</p>
-      <p class="apoio">{d.revisao}</p>
-    </div>
-  </section>
+  <CapaPagina idioma={idioma} pagina="privacidade">
+    <h1>{d.chamada} <em>{d.destaque}</em></h1>
+    <p class="abertura">{d.resumo}</p>
+    <p class="apoio">{d.revisao}</p>
+  </CapaPagina>
   <section class="conteudo secao" aria-label={tr(idioma, { pt: 'Informações sobre privacidade', en: 'Privacy information', es: 'Información de privacidad' })}>
     <div class="texto-politica">
       {d.secoes.map((secao, i) => <section class="item-politica" aria-labelledby={`politica-${i}`}>
         <h2 id={`politica-${i}`}>{secao.titulo}</h2>
-        {secao.paragrafos.map(paragrafo => <p>{paragrafo}</p>)}
+        {secao.paragrafos.map((p) => <p>{p}</p>)}
       </section>)}
     </div>
   </section>
@@ -289,15 +33,13 @@ const contato = `${contatoWhatsApp}?text=${encodeURIComponent(mensagem)}`;
       <div><a class="botao botao-noite" href={contato}>{d.contatoBotao}</a></div>
     </div>
   </section>
+  <ContinuePortal idioma={idioma} pagina="privacidade" discreto />
 </Base>
 <style>
-.abertura-privacidade{background:radial-gradient(ellipse at 78% 18%,rgba(36,82,223,.16),transparent 65%);}
-.abertura-privacidade .coluna{max-width:850px;gap:22px;}
-.abertura-privacidade h1{max-width:20ch;}
-.texto-politica{max-width:900px;display:grid;gap:40px;}
-.item-politica{border-bottom:1px solid var(--fio);padding-bottom:28px;}
-.item-politica h2{font-size:clamp(22px,2.4vw,29px);margin-bottom:17px;}
-.item-politica p{color:var(--nevoa);line-height:1.85;max-width:78ch;margin-bottom:15px;}
+.texto-politica{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 56px;}
+.item-politica{border-top:1px solid var(--fio);padding-top:24px;}
+.item-politica h2{font-size:clamp(22px,2.4vw,29px);margin-bottom:14px;}
+.item-politica p{color:var(--m-100);line-height:1.65;max-width:62ch;margin-bottom:12px;}
 .contato-privacidade{gap:17px;}
 .contato-privacidade p{max-width:65ch;}
 </style>

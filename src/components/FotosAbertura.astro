@@ -1,36 +1,14 @@
 ---
 // Fotos da abertura: retrato e registros em palco e em sala, alternando com transição suave.
-// Sem moldura: as fotos se fundem ao fundo pela borda inferior.
 // A primeira foto carrega com prioridade; as demais só depois. A troca para quando o visitante
 // passa o mouse, foca os controles ou troca de aba, e não acontece com prefers-reduced-motion.
 import { endereco, type Idioma } from '../data/site';
+import { fotos } from '../data/fotos';
 import { tr } from '../i18n/tr';
 
 interface Props { idioma: Idioma; legenda: string }
 const { idioma, legenda } = Astro.props;
 
-const fotos = [
-  {
-    arquivo: 'images/sanval-ebert.png', largura: 322, altura: 357, foco: '50% 30%',
-    alt: { pt: 'Retrato de Sanval Ebert, com óculos e blazer preto', en: 'Portrait of Sanval Ebert wearing glasses and a black blazer', es: 'Retrato de Sanval Ebert, con gafas y blazer negro' },
-  },
-  {
-    arquivo: 'images/conversa-jaqueta-jeans.jpg', largura: 760, altura: 950, foco: '50% 30%',
-    alt: { pt: 'Sanval Ebert conversa sorrindo, sentado, de jaqueta jeans', en: 'Sanval Ebert smiling during a conversation, seated, wearing a denim jacket', es: 'Sanval Ebert conversa sonriendo, sentado, con chaqueta de jean' },
-  },
-  {
-    arquivo: 'images/palco-cimatec-microfone.jpg', largura: 760, altura: 950, foco: '50% 40%',
-    alt: { pt: 'Sanval Ebert fala ao microfone, sentado no palco de um evento do SENAI CIMATEC', en: 'Sanval Ebert speaking into a microphone, seated on stage at a SENAI CIMATEC event', es: 'Sanval Ebert habla al micrófono, sentado en el escenario de un evento del SENAI CIMATEC' },
-  },
-  {
-    arquivo: 'images/sala-de-aula.jpg', largura: 760, altura: 950, foco: '50% 35%',
-    alt: { pt: 'Sanval Ebert explica um conteúdo em sala de aula', en: 'Sanval Ebert explaining a topic in a classroom', es: 'Sanval Ebert explica un contenido en el aula' },
-  },
-  {
-    arquivo: 'images/palco-cimatec-aplausos.jpg', largura: 760, altura: 950, foco: '50% 40%',
-    alt: { pt: 'Sanval Ebert aplaude, sentado no palco, diante do painel Educação, Ciência, Tecnologia, Inovação e Negócios', en: 'Sanval Ebert applauding on stage in front of the Education, Science, Technology, Innovation and Business banner', es: 'Sanval Ebert aplaude en el escenario, frente al panel Educación, Ciencia, Tecnología, Innovación y Negocios' },
-  },
-];
 const rotulos = {
   regiao: tr(idioma, { pt: 'Fotos de Sanval Ebert', en: 'Photos of Sanval Ebert', es: 'Fotos de Sanval Ebert' }),
   foto: tr(idioma, { pt: 'Mostrar foto', en: 'Show photo', es: 'Mostrar foto' }),
@@ -118,37 +96,38 @@ const rotulos = {
 
 <style>
   .fotos {
-    flex: 1 1 340px;
-    max-width: 400px;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 14px;
     margin: 0;
+    max-width: 380px;
+    margin-inline: auto;
   }
+  /* Quadro reto, na proporção das fotos, para nenhuma aparecer cortada. */
   .palco {
     position: relative;
     aspect-ratio: 4 / 5;
-    border-radius: 22px;
+    border-radius: 20px;
     overflow: hidden;
-    /* Sem moldura: a borda inferior dissolve no fundo da página. */
-    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+    background: var(--m-800);
   }
   .foto {
     position: absolute;
-    inset: 0;
+    top: 0;
+    left: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transform: scale(1.04);
-    transition: opacity 1.1s ease, transform 6s ease-out;
+    transition: opacity 1.1s ease;
     border: 0;
     border-radius: 0;
   }
-  .foto.ativa { opacity: 1; transform: scale(1); }
+  .foto.ativa { opacity: 1; }
 
-  .controles-fotos { display: flex; align-items: center; gap: 8px; margin-top: -6px; }
+  .controles-fotos { display: flex; align-items: center; gap: 8px; margin-top: -2px; }
   .ponto {
     width: 26px;
     height: 26px;
@@ -166,7 +145,7 @@ const rotulos = {
     top: 50%;
     height: 3px;
     border-radius: 3px;
-    background: rgba(139, 188, 255, .35);
+    background: rgba(33, 196, 206, .35);
     transform: translateY(-50%);
     transition: background .3s ease;
   }
@@ -178,7 +157,7 @@ const rotulos = {
     height: 32px;
     display: inline-grid;
     place-items: center;
-    border: 1px solid rgba(130, 232, 242, .35);
+    border: 1px solid rgba(33, 196, 206, .35);
     border-radius: 50%;
     background: transparent;
     color: var(--nevoa);
@@ -188,6 +167,5 @@ const rotulos = {
   .pausa-fotos:hover { color: var(--papel); border-color: var(--ciano); }
   .pausa-fotos .i-continuar, .pausa-fotos.pausado .i-pausar { display: none; }
   .pausa-fotos.pausado .i-continuar { display: block; }
-  .perfil-profissional { font-size: 13px; line-height: 1.7; color: var(--nevoa); }
-  @media (max-width: 760px) { .fotos { max-width: 100%; } }
+  .perfil-profissional { font-size: 15px; line-height: 1.55; color: var(--nevoa); }
 </style>

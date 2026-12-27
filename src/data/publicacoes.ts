@@ -1,4 +1,4 @@
-// Metadados e sínteses consultados em 15/11/2026.
+// Metadados e sínteses consultados em 15/11/2026; HIIVE Lab e números do perfil, em 27/12/2026.
 export interface Publicacao {
  id: string; title: string; year: number; type: string; area: string; venue: string; authors: string;
  doi?: string; rg: string; summary: {pt:string;en:string;es:string}; note?: {pt:string;en:string;es:string};
@@ -8,7 +8,24 @@ export const fontesPesquisa = {
  scholar: 'https://scholar.google.com.br/citations?user=QT7zAOIAAAAJ',
  consulta: '2026-11-15', citacoesDestaque: 34,
 };
+/** Números do perfil de pesquisador. Ao atualizar, mude os valores e a data juntos. */
+export const numerosPesquisa = { consulta: '2026-12-27', citacoesScholar: 62, citacoesResearchgate: 52, leiturasResearchgate: 1110 };
 export const publicacoes: Publicacao[] = [
+  {
+    "id": "hiive",
+    "title": "HIIVE Lab: An Industry 5.0 Research Agenda for Immersive Technologies",
+    "year": 2026,
+    "type": "congresso",
+    "area": "imersao",
+    "venue": "ResearchGate · 09/2026",
+    "authors": "Ingrid Winkler; Yasmim Thasla Ferreira; Sanval Ebert de Freitas Santos et al.",
+    "rg": "418118201",
+    "summary": {
+      "pt": "Apresenta a agenda de pesquisa em tecnologias imersivas do HIIVE Lab, laboratório de engenharia imersiva industrial centrada no ser humano, no contexto da Indústria 5.0.",
+      "en": "Presents the immersive technologies research agenda of HIIVE Lab, a human-centric industrial immersive engineering laboratory, in the context of Industry 5.0.",
+      "es": "Presenta la agenda de investigación en tecnologías inmersivas del HIIVE Lab, laboratorio de ingeniería inmersiva industrial centrada en el ser humano, en el contexto de la Industria 5.0."
+    }
+  },
   {
     "id": "paa",
     "title": "Modelagem conceitual de um sistema inteligente para subsidiar a elaboração de planejamento de aulas e avaliações no ensino superior",
@@ -37,7 +54,7 @@ export const publicacoes: Publicacao[] = [
     "rg": "404670914",
     "summary": {
       "pt": "Capítulo dedicado à modelagem conceitual de ambientes de aprendizagem com inteligência artificial.",
-      "en": "A chapter on conceptual modelling of learning environments enhanced by artificial intelligence.",
+      "en": "A chapter on conceptual modeling of learning environments enhanced by artificial intelligence.",
       "es": "Capítulo sobre el modelado conceptual de entornos de aprendizaje potenciados por inteligencia artificial."
     }
   },
@@ -84,7 +101,7 @@ export const publicacoes: Publicacao[] = [
     "rg": "392339837",
     "summary": {
       "pt": "Apresenta um modelo conceitual de integração de IA a ambientes virtuais, com foco em personalização e engajamento. Registro identificado como preprint.",
-      "en": "Presents a conceptual model for integrating AI into virtual learning environments, focusing on personalisation and engagement. Listed as a preprint.",
+      "en": "Presents a conceptual model for integrating AI into virtual learning environments, focusing on personalization and engagement. Listed as a preprint.",
       "es": "Presenta un modelo conceptual para integrar la IA en entornos virtuales de aprendizaje, con foco en la personalización y la participación. Registrado como preprint."
     }
   },
@@ -117,7 +134,7 @@ export const publicacoes: Publicacao[] = [
     "summary": {
       "pt": "Mapeia usos de agentes inteligentes no processo educacional e discute integração pedagógica, ética e privacidade de dados.",
       "en": "Maps uses of intelligent agents in education and discusses pedagogical integration, ethics and data privacy.",
-      "es": "Mapea usos de agentes inteligentes en la educación y discute la integración pedagógica, la ética y la privacidad de los datos."
+      "es": "Mapea usos de agentes inteligentes en la educación y analiza la integración pedagógica, la ética y la privacidad de los datos."
     },
     "note": {
       "pt": "Ano da edição do periódico: 2024. O ResearchGate indica junho de 2025.",
@@ -170,7 +187,7 @@ export const publicacoes: Publicacao[] = [
     "summary": {
       "pt": "Discute a incorporação de técnicas de IA à arquitetura de ambientes virtuais e propõe um modelo para apoiar o ensino e a aprendizagem.",
       "en": "Discusses incorporating AI into virtual learning environment architecture and proposes a model to support teaching and learning.",
-      "es": "Discute la incorporación de la IA a la arquitectura de entornos virtuales de aprendizaje y propone un modelo de apoyo a la enseñanza y el aprendizaje."
+      "es": "Analiza la incorporación de la IA a la arquitectura de entornos virtuales de aprendizaje y propone un modelo de apoyo a la enseñanza y el aprendizaje."
     }
   },
   {
@@ -185,8 +202,8 @@ export const publicacoes: Publicacao[] = [
     "rg": "349794176",
     "summary": {
       "pt": "Discute a evolução dos ambientes virtuais e como IA e virtualização abrem possibilidades didáticas e novos desafios para professores e estudantes.",
-      "en": "Discusses the evolution of virtual learning environments and how AI and virtualisation create teaching opportunities and challenges for teachers and students.",
-      "es": "Discute la evolución de los entornos virtuales de aprendizaje y cómo la IA y la virtualización abren posibilidades didácticas y nuevos desafíos para docentes y estudiantes."
+      "en": "Discusses the evolution of virtual learning environments and how AI and virtualization create teaching opportunities and challenges for teachers and students.",
+      "es": "Analiza la evolución de los entornos virtuales de aprendizaje y cómo la IA y la virtualización abren posibilidades didácticas y nuevos desafíos para docentes y estudiantes."
     }
   },
   {

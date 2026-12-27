@@ -1,14 +1,14 @@
 ---
 import { tr } from '../i18n/tr';
-import { publicacoes } from '../data/publicacoes';
+import { conhecimentoSan } from '../data/san';
 import { contatoWhatsApp, endereco, link, type Idioma } from '../data/site';
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const textos = tr(idioma, {
   pt: {
-  abrir: 'Pergunte ao San', chamada: 'Pesquisas, publicações e contato', fechar: 'Fechar conversa', titulo: 'San · guia do portal',
+  abrir: 'Pergunte ao San', chamada: 'Imersão, pesquisas, cursos e contato', fechar: 'Fechar conversa', titulo: 'San · guia do portal',
   descricao: 'Respostas a partir do conteúdo do site', pergunta: 'O que você procura?', enviar: 'Enviar',
-  boasVindas: 'Olá! Sou San, seu assistente virtual. Posso ajudar você a encontrar pesquisas, publicações, resultados de estudantes, palestras e formas de contato. O que gostaria de saber?',
+  boasVindas: 'Olá! Sou San, seu assistente virtual. Posso falar sobre a imersão gratuita para professores, o Radar de Fomento, as pesquisas, os cursos que Sanval recomenda, os serviços e o contato. O que gostaria de saber?',
   limite: 'Respondo com base no portal. Quando a IA estiver indisponível, consulto o catálogo local. Para outras informações, use o WhatsApp.',
   desconhecido: 'Não encontrei essa informação no conteúdo do portal. Você pode explorar as publicações ou falar diretamente com Sanval.',
   voce: 'Você', limpar: 'Limpar conversa',
@@ -17,10 +17,10 @@ const textos = tr(idioma, {
   porNada: 'Por nada! O que mais gostaria de explorar?', consultando: 'Consultando as informações do portal…',
 },
   en: {
-  abrir: 'Ask San', chamada: 'Research, publications and contact', fechar: 'Close conversation', titulo: 'San · portal guide',
+  abrir: 'Ask San', chamada: 'Immersion, research, courses and contact', fechar: 'Close conversation', titulo: 'San · portal guide',
   descricao: 'Answers from this website’s content', pergunta: 'What are you looking for?', enviar: 'Send',
-  boasVindas: 'Hello! I’m San, your virtual assistant. I can help you find research, publications, student achievements, talks and contact details. What would you like to know?',
-  limite: 'I answer from portal content, with local catalogue fallback when AI is unavailable. For other questions, use WhatsApp.',
+  boasVindas: 'Hello! I’m San, your virtual assistant. I can tell you about the free immersion for teachers, Radar de Fomento, the research, the courses Sanval recommends, the services and how to get in touch. What would you like to know?',
+  limite: 'I answer from portal content, and I use the local catalog when AI is unavailable. For other questions, use WhatsApp.',
   desconhecido: 'I couldn’t find that information in the portal content. You can explore the publications or contact Sanval directly.',
   voce: 'You', limpar: 'Clear conversation',
   contato: 'Contact Sanval on WhatsApp', pesquisa: 'Research and publications',
@@ -28,9 +28,9 @@ const textos = tr(idioma, {
   porNada: 'You’re welcome! What else would you like to explore?', consultando: 'Checking portal information…',
 },
   es: {
-  abrir: 'Pregunte a San', chamada: 'Investigación, publicaciones y contacto', fechar: 'Cerrar conversación', titulo: 'San · guía del portal',
+  abrir: 'Pregunte a San', chamada: 'Inmersión, investigación, cursos y contacto', fechar: 'Cerrar conversación', titulo: 'San · guía del portal',
   descricao: 'Respuestas a partir del contenido del sitio', pergunta: '¿Qué está buscando?', enviar: 'Enviar',
-  boasVindas: '¡Hola! Soy San, su asistente virtual. Puedo ayudarle a encontrar investigaciones, publicaciones, resultados de estudiantes, charlas y formas de contacto. ¿Qué le gustaría saber?',
+  boasVindas: '¡Hola! Soy San, su asistente virtual. Puedo hablarle de la inmersión gratuita para docentes, el Radar de Fomento, las investigaciones, los cursos que Sanval recomienda, los servicios y el contacto. ¿Qué le gustaría saber?',
   limite: 'Respondo con base en el portal. Cuando la IA no está disponible, consulto el catálogo local. Para otras consultas, use WhatsApp.',
   desconhecido: 'No encontré esa información en el contenido del portal. Puede explorar las publicaciones o hablar directamente con Sanval.',
   voce: 'Usted', limpar: 'Borrar conversación',
@@ -39,40 +39,8 @@ const textos = tr(idioma, {
   porNada: '¡De nada! ¿Qué más le gustaría explorar?', consultando: 'Consultando la información del portal…',
 },
 });
-const entradas = [
-  {
-    titulo: tr(idioma, { pt: 'Sobre Sanval Ebert', en: 'About Sanval Ebert', es: 'Sobre Sanval Ebert' }), url: link('sobre', idioma),
-    termos: 'sobre biografia perfil quem sanval coordenador professor docente pesquisador about biography profile who coordinator researcher sobre mi biografia quien profesor investigador coordinador',
-    resumo: tr(idioma, { pt: 'Sanval Ebert é docente e pesquisador na Universidade SENAI CIMATEC, onde coordena Engenharia de Computação e Ciência de Dados e Inteligência Artificial. Conecta educação, pesquisa e tecnologia.', en: 'Sanval Ebert is an educator and researcher at SENAI CIMATEC University, coordinating Computer Engineering and Data Science and Artificial Intelligence. His work connects education, research and technology.', es: 'Sanval Ebert es docente e investigador en la Universidad SENAI CIMATEC, donde coordina las carreras de Ingeniería de Computación y de Ciencia de Datos e Inteligencia Artificial. Su trabajo conecta educación, investigación y tecnología.' }),
-  },
-  {
-    titulo: textos.pesquisa, url: link('pesquisa', idioma),
-    termos: 'pesquisa publicacoes artigos research publications papers inteligencia artificial ia ai educacao education imersao realidade virtual metaverso investigacion publicaciones articulos inteligencia educacion inmersion realidad',
-    resumo: tr(idioma, { pt: 'As pesquisas do portal abordam IA e ambientes de aprendizagem, experiências imersivas, modelagem de dados e formação profissional. O catálogo reúne artigos, capítulos, trabalhos de congresso e preprint, com fontes originais.', en: 'The portal’s research covers AI and learning environments, immersive experiences, data modelling and professional training. The catalogue includes articles, chapters, conference papers and a preprint, with original sources.', es: 'Las investigaciones del portal abarcan IA y entornos de aprendizaje, experiencias inmersivas, modelado de datos y formación profesional. El catálogo reúne artículos, capítulos, trabajos de congreso y un preprint, con las fuentes originales.' }),
-  },
-  {
-    titulo: tr(idioma, { pt: 'Resultados · Engage-Agent', en: 'Achievements · Engage-Agent', es: 'Resultados · Engage-Agent' }), url: link('estudantes', idioma) + '#engage',
-    termos: 'resultados estudantes alunos equipe engage agent hackastone hackathon amsterdam holanda segundo lugar premio students achievements team award estudiantes equipo premio segundo lugar logros',
-    resumo: tr(idioma, { pt: 'O Engage-Agent, equipe orientada por Sanval Ebert, conquistou o segundo lugar mundial no HackaStone 2026, em Amsterdam. O projeto acompanha o percurso de aprendizagem e apoia o professor. Conheça a equipe e os registros na página de Resultados.', en: 'Engage-Agent, the team mentored by Sanval Ebert, placed second worldwide at HackaStone 2026 in Amsterdam. The project follows learning progress and supports teachers. Meet the team and see the records on the Achievements page.', es: 'Engage-Agent, el equipo orientado por Sanval Ebert, obtuvo el segundo lugar mundial en el HackaStone 2026, en Ámsterdam. El proyecto acompaña el recorrido de aprendizaje y apoya al docente. Conozca al equipo y los registros en la página de Resultados.' }),
-  },
-  {
-    titulo: tr(idioma, { pt: 'Serviços TechEdu', en: 'TechEdu Services', es: 'Servicios TechEdu' }), url: link('servicos', idioma),
-    termos: 'serviços servicos services training treinamentos minicursos short courses workshops palestras talks cursos formação formacao capacitação capacitacao inscrição inscricao interesse servicios formaciones talleres minicursos cursos interes',
-    resumo: tr(idioma, { pt: 'O TechEdu apresenta quatro modalidades: palestras, treinamentos, minicursos e workshops. Conheça os formatos na página de Serviços. Nesta etapa, interessados podem conversar pelo WhatsApp; o cadastro Google ainda não está ativo.', en: 'TechEdu offers four formats: talks, training, short courses and workshops. Explore the Services page. For now, visitors may contact Sanval via WhatsApp; Google sign-in is not active yet.', es: 'TechEdu ofrece cuatro formatos: charlas, formaciones, minicursos y talleres. Conozca la página de Servicios. Por ahora, el contacto con Sanval es por WhatsApp; el inicio de sesión con Google aún no está activo.' }),
-  },
-  {
-    titulo: tr(idioma, { pt: 'IA para Professores · painel de serviços', en: 'AI for Teachers · services panel', es: 'IA para Docentes · panel de servicios' }), url: link('professores', idioma),
-    termos: 'professor professores docente docentes teacher teachers painel servicos plano de ensino planejamento calendario material materiais aula aulas atividades avaliacao quiz livro digital imersao mentoria bncc dcn ppc ppp planning materials lesson course plan immersion planificacion materiales clase inmersion',
-    resumo: tr(idioma, { pt: 'O painel IA para Professores reúne os serviços para docentes: Planejamento e materiais da disciplina, em fase de testes, que parte do plano de ensino e do calendário para produzir materiais de estudo interativos; e a Imersão IA na Prática Docente, com mentorias gratuitas em fevereiro de 2027.', en: 'The AI for Teachers panel brings together the services for teachers: Course planning and materials, in a pilot phase, which uses the course plan and calendar to produce interactive study materials; and the AI in Teaching Practice immersion, with free mentoring sessions in February 2027.', es: 'El panel IA para Docentes reúne los servicios para docentes: Planificación y materiales de la asignatura, en fase de pruebas, que parte del plan de enseñanza y del calendario para producir materiales de estudio interactivos; y la Inmersión IA en la Práctica Docente, con mentorías gratuitas en febrero de 2027.' }),
-  },
-  {
-    titulo: tr(idioma, { pt: 'Palestras e eventos', en: 'Talks and events', es: 'Charlas y eventos' }), url: link('palestras', idioma),
-    termos: 'palestra evento formacao curso oficina workshop contratar proposta preco valor agenda disponibilidade talk event training course hire proposal price schedule contact contato whatsapp charla charlas evento formacion taller contratar propuesta precio agenda disponibilidad contacto',
-    resumo: tr(idioma, { pt: 'O portal apresenta temas de palestras sobre educação, IA e tecnologias emergentes. Para consultar disponibilidade, valores ou solicitar uma proposta para seu evento ou formação, converse com Sanval pelo WhatsApp.', en: 'The portal presents talks on education, AI and emerging technologies. To check availability, pricing or request a proposal for an event or training programme, contact Sanval on WhatsApp.', es: 'El portal presenta charlas sobre educación, IA y tecnologías emergentes. Para consultar disponibilidad, valores o solicitar una propuesta para un evento o formación, contacte a Sanval por WhatsApp.' }),
-  },
-  ...publicacoes.map(p => ({ titulo: p.title, url: p.doi ? `https://doi.org/${p.doi}` : `https://www.researchgate.net/publication/${p.rg}`, termos: `${p.title} ${p.authors} ${p.year} ${p.area}`, resumo: `${p.year} · ${p.venue}. ${p.summary[idioma]}` })),
-];
-const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: link('pesquisa', idioma), idioma });
+const entradas = conhecimentoSan(idioma);
+const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: link('sobre', idioma) + '#pesquisa', idioma });
 ---
 <div class="san" data-san data-config={config}>
   <button class="san-abrir" data-san-abrir type="button" aria-haspopup="dialog" aria-controls="san-painel" title={textos.abrir}>
@@ -88,7 +56,7 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
     </header>
     <div class="san-historico" role="log" aria-live="polite" aria-relevant="additions" aria-label={tr(idioma, { pt: 'Conversa com San', en: 'Conversation with San', es: 'Conversación con San' })} data-san-historico></div>
     <div class="san-sugestoes" aria-label={tr(idioma, { pt: 'Sugestões de perguntas', en: 'Suggested questions', es: 'Preguntas sugeridas' })}>
-      {[tr(idioma, { pt: 'Pesquisas', en: 'Research', es: 'Investigación' }), tr(idioma, { pt: 'Publicações', en: 'Publications', es: 'Publicaciones' }), tr(idioma, { pt: 'Palestras', en: 'Talks', es: 'Charlas' }), tr(idioma, { pt: 'Contato', en: 'Contact', es: 'Contacto' })].map(s => <button type="button" data-san-sugestao>{s}</button>)}
+      {tr(idioma, { pt: ['Imersão gratuita', 'Radar de Fomento', 'Pesquisas', 'Cursos', 'Contato'], en: ['Free immersion', 'Radar de Fomento', 'Research', 'Courses', 'Contact'], es: ['Inmersión gratuita', 'Radar de Fomento', 'Investigación', 'Cursos', 'Contacto'] }).map(s => <button type="button" data-san-sugestao>{s}</button>)}
     </div>
     <form class="san-form" data-san-form>
       <label for="san-pergunta">{textos.pergunta}</label>
@@ -111,7 +79,8 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
     const normalizar = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const singular = (s: string) => s.length > 4 ? s.replace(/s$/, '') : s;
     const historicoIA: { papel: 'usuario' | 'assistente'; texto: string }[] = [];
-    const ignorar = new Set(['para','como','sobre','quero','saber','qual','quais','pode','voce','gostaria','conhecer','with','what','about','would','like','know','does','from','that','this','your','mais','fale','portal']);
+    const ignorar = new Set(('para como sobre quero saber qual quais pode posso voce voces gostaria conhecer mais fale portal que com por uma uns dos das nos nas tem ter sao sera vai vou meu meus minha minhas seu seus sua suas ele ela isso esse essa este esta quando onde quem fazer the and for with what about would like know does from that this your you are can how when where who will his her have has '
+      + 'los las del una con por que como cuando donde quien puede puedo quiero mis sus son hay usted ustedes').split(' '));
     function mensagem(texto: string, usuario = false, fontes: {titulo:string;url:string}[] = []) {
       const bloco = document.createElement('div');
       bloco.className = usuario ? 'san-mensagem san-usuario' : 'san-mensagem';
@@ -139,24 +108,29 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
       const n = normalizar(texto);
       // Contact requests take priority over biography and publication matches.
       // They do not require spelling the professor's name correctly.
-      if (/\b(contato|contacto|contact|telefone|telefono|phone|telephone|celular|whatsapp|whats|zap|numero|number|email|e-mail|correo|reach)\b/.test(n) || /\b(falar|conversar|hablar)\s+(diretamente\s+|directamente\s+)?(com|con)\b|\b(talk|speak)\s+(to|with)\b/.test(n)) {
+      // Perguntas sobre o grupo ou sobre dados pessoais citam WhatsApp e telefone, mas não pedem o contato.
+      const outroAssunto = /\b(grupo|group|privacidade|privacy|privacidad|lgpd|visivel|visible|(meus|meu|my|mis|mi) (dados|numero|telefone|data|number|phone|datos|telefono))\b/.test(n);
+      if (!outroAssunto && (/\b(contato|contacto|contact|telefone|telefono|phone|telephone|celular|whatsapp|whats|zap|numero|number|email|e-mail|correo|reach)\b/.test(n) || /\b(falar|conversar|hablar)\s+(diretamente\s+|directamente\s+)?(com|con)\b|\b(talk|speak)\s+(to|with)\b/.test(n))) {
         mensagem(txt.respostaContato, false, [{titulo:txt.contato, url:config.contatoWhatsApp}]);
         return;
       }
       if (/^(oi|ola|hello|hi|bom dia|boa tarde|boa noite)[!.\s]*$/.test(n)) { mensagem(txt.boasVindas); return; }
       if (/^(obrigad[oa]|thanks|thank you|gracias|muchas gracias)[!.\s]*$/.test(n)) { mensagem(txt.porNada); return; }
       const tokens = [...new Set(n.split(/[^a-z0-9]+/).filter(t => (t.length > 2 || t === 'ia' || t === 'ai') && !ignorar.has(t)).map(singular))];
+      // O nome do professor aparece em quase toda pergunta, por isso pesa pouco na busca.
       const resultados = entradas.map(e => {
         const palavras = normalizar(`${e.termos} ${e.titulo} ${e.resumo}`).split(/[^a-z0-9]+/).map(singular);
         const titulo = normalizar(e.titulo).split(/[^a-z0-9]+/).map(singular);
-        const score = tokens.reduce((s, t) => s + (titulo.includes(t) ? 6 : palavras.includes(t) ? 3 : palavras.some(p => t.length >= 5 && p.startsWith(t)) ? 1 : 0), 0);
+        const score = tokens.reduce((s, t) => s + (/^(sanval|ebert)$/.test(t) ? (titulo.includes(t) ? 2 : 0) : titulo.includes(t) ? 6 : palavras.includes(t) ? 3 : palavras.some(p => t.length >= 5 && p.startsWith(t)) ? 1 : 0), 0);
         return { e, score };
-      }).filter(r => r.score > 0).sort((a,b) => b.score - a.score).slice(0,3);
+      }).filter(r => r.score > 1) // Só um começo de palavra em comum não basta.
+        .sort((a,b) => b.score - a.score).slice(0,3);
       if (!resultados.length) {
         mensagem(txt.desconhecido, false, [{titulo:txt.pesquisa, url:config.pesquisa}, {titulo:txt.contato, url:config.contatoWhatsApp}]);
         return;
       }
-      const fontes = [...resultados.map(r => ({titulo:r.e.titulo,url:r.e.url})), {titulo:txt.contato,url:config.contatoWhatsApp}];
+      // Uma página com mais de uma resposta aparece uma vez só na lista de links.
+      const fontes = [...resultados.filter((r, i) => resultados.findIndex(x => x.e.url === r.e.url) === i).map(r => ({titulo:r.e.titulo,url:r.e.url})), {titulo:txt.contato,url:config.contatoWhatsApp}];
       const respostaLocal = resultados[0].e.resumo;
       const pendente = mensagem(txt.consultando);
       let respostaFinal = respostaLocal;
@@ -201,46 +175,47 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
 <style>
   .san { position:fixed;right:16px;bottom:16px;z-index:8;font-family:var(--sans); }
   .san button,.san input { font:inherit; }
-  .san button { cursor:pointer;min-height:44px;border:1px solid #46617c;color:#eff6ff;background:#10243c;border-radius:12px;padding:8px 12px; }
-  .san button:hover { background:#1b3b5c; }
-  .san button:focus-visible,.san input:focus-visible { outline:3px solid #82e8f2;outline-offset:3px; }
+  .san button { cursor:pointer;min-height:44px;border:1px solid #46617c;color:#f1f7fa;background:#0c2a43;border-radius:12px;padding:8px 12px; }
+  .san button:hover { background:#124263; }
+  .san button:focus-visible,.san input:focus-visible { outline:3px solid #21c4ce;outline-offset:3px; }
   /* Lançador em coluna: avatar em cima e rótulo embaixo, ocupando o corredor lateral da página. */
   .san-abrir {
     display:flex;flex-direction:column;align-items:center;gap:6px;width:84px;
     border-radius:20px!important;padding:8px 6px 10px!important;position:relative;
-    background:linear-gradient(180deg,#10243c,#0a1e35)!important;
-    border:1px solid rgba(130,232,242,.4)!important;
-    box-shadow:0 10px 34px rgba(0,0,0,.35),0 0 18px rgba(36,82,223,.17);
+    background:linear-gradient(180deg,#0c2a43,#081b2d)!important;
+    border:1px solid rgba(33, 196, 206,.4)!important;
+    box-shadow:0 10px 34px rgba(0,0,0,.35),0 0 18px rgba(33, 196, 206,.17);
     text-align:center;transition:transform .18s ease, border-color .18s ease, box-shadow .18s ease;
   }
-  .san-abrir:hover { transform:translateY(-2px);border-color:#82e8f2!important;box-shadow:0 15px 42px #0007,0 0 22px #2452df44; }
-  .san-avatar { width:56px;height:56px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 45% 30%,#284e72,#102037 76%);border:1px solid rgba(130,232,242,.4); }
+  .san-abrir:hover { transform:translateY(-2px);border-color:#21c4ce!important;box-shadow:0 15px 42px #0007,0 0 22px #21c4ce44; }
+  .san-avatar { width:56px;height:56px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 45% 30%,#124263,#081b2d 76%);border:1px solid rgba(33, 196, 206,.4); }
   .san-avatar img {width:58px;height:58px;object-fit:contain;display:block;}
   .san-cta { display:flex;flex-direction:column;min-width:0; }
-  .san-cta strong {font-size:11px;line-height:1.2;font-weight:650;color:#f2f7ff;}
+  .san-cta strong {font-size:11px;line-height:1.2;font-weight:650;color:#f1f7fa;}
   .san-cta small {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;}
-  .san-luz {position:absolute;top:10px;right:12px;width:8px;height:8px;background:#82e8f2;border-radius:50%;box-shadow:0 0 10px #82e8f266;}
+  .san-luz {position:absolute;top:10px;right:12px;width:8px;height:8px;background:#21c4ce;border-radius:50%;box-shadow:0 0 10px #21c4ce66;}
   .san img { object-fit:contain;flex-shrink:0; }
   .san dialog {
     position:fixed;inset:auto 16px 132px auto;margin:0;padding:0;
     width:min(400px,calc(100vw - 32px));height:min(640px,calc(100dvh - 150px));
-    max-height:calc(100dvh - 150px);color:#eff6ff;background:#091525;
+    max-height:calc(100dvh - 150px);color:#f1f7fa;background:#081b2d;
     border:1px solid #46617c;border-radius:20px;box-shadow:0 20px 80px #0009;
   }
   .san dialog[open] {display:flex;flex-direction:column;}
   .san dialog::backdrop {background:#02081299;}
-  .san-cabeca {padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #29435c;}
-  .san-cabeca div {flex:1;} .san-cabeca h2 {font:600 16px var(--sans);margin:0 0 5px;} .san-cabeca p {font-size:12px;color:#b3c2d8;margin:0;}
+  .san-cabeca {padding:16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid #124263;}
+  .san-cabeca div {flex:1;} .san-cabeca h2 {font:600 16px var(--sans);margin:0 0 5px;} .san-cabeca p {font-size:12px;color:#a9c0d0;margin:0;}
   .san-fechar {font-size:24px!important;padding:0!important;min-width:44px;}
   .san-historico {overflow:auto;flex:1;min-height:80px;padding:16px;overscroll-behavior:contain;}
-  .san-mensagem {padding:12px;background:#10243c;border-radius:12px;margin-bottom:12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere;}
-  .san-mensagem strong {color:#82e8f2;font-size:12px;} .san-mensagem p {margin:6px 0 0;} .san-mensagem ul {margin:10px 0 0;padding-left:18px;} .san-mensagem li {margin:8px 0;} .san-mensagem a {color:#a9ecff;}
-  .san-usuario {background:#18334e;margin-left:24px;}
+  /* As mensagens são criadas pelo script, então o estilo precisa valer fora do escopo do Astro. */
+  .san :global(.san-mensagem) {padding:12px;background:#0c2a43;border-radius:12px;margin-bottom:12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere;}
+  .san :global(.san-mensagem strong) {display:block;color:#21c4ce;font-size:12px;} .san :global(.san-mensagem p) {margin:6px 0 0;} .san :global(.san-mensagem ul) {margin:10px 0 0;padding-left:18px;} .san :global(.san-mensagem li) {margin:8px 0;} .san :global(.san-mensagem a) {color:#21c4ce;}
+  .san :global(.san-usuario) {background:#124263;margin-left:24px;}
   .san-sugestoes {display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;}
   .san-sugestoes button {font-size:12px;border-radius:999px;}
   .san-form {padding:0 16px;} .san-form label {display:block;font-size:12px;margin-bottom:7px;} .san-form div {display:flex;gap:8px;}
-  .san-form input {min-width:0;flex:1;color:#eff6ff;background:#060c18;border:1px solid #67839d;border-radius:10px;padding:10px;font-size:16px;}
-  .san-rodape {padding:10px 16px;display:flex;align-items:center;gap:10px;} .san-rodape p {font-size:11px;line-height:1.5;color:#b3c2d8;margin:0;flex:1;} .san-rodape button {font-size:11px;max-width:95px;}
+  .san-form input {min-width:0;flex:1;color:#f1f7fa;background:#05121f;border:1px solid #67839d;border-radius:10px;padding:10px;font-size:16px;}
+  .san-rodape {padding:10px 16px;display:flex;align-items:center;gap:10px;} .san-rodape p {font-size:11px;line-height:1.5;color:#a9c0d0;margin:0;flex:1;} .san-rodape button {font-size:11px;max-width:95px;}
   @media(max-width:540px) {
     .san {right:10px;bottom:10px;}
     .san-abrir {width:64px;padding:6px!important;border-radius:999px!important;}
