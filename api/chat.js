@@ -1,4 +1,4 @@
-import { provedorIA } from './_ia.js';
+import { provedorIA, provedorReserva } from './_ia.js';
 // Função Vercel: a chave permanece exclusivamente no servidor.
 // O portal continua estático; apenas /api/chat executa no servidor.
 const janelaMs = 60_000;
@@ -110,15 +110,15 @@ os links oficiais serão mostrados separadamente pela interface.`;
   const controlador = new AbortController();
   const tempo = setTimeout(() => controlador.abort(), 8_000);
   try {
-    const respostaOpenAI = await fetch(ia.url, {
+    const pedir = (provedor) => fetch(provedor.url, {
       method: 'POST',
       signal: controlador.signal,
       headers: {
-        Authorization: `Bearer ${ia.chave}`,
+        Authorization: `Bearer ${provedor.chave}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: ia.modelo,
+        model: provedor.modelo,
         instructions: instrucoes,
         input: `Idioma: ${idioma}\n\nContexto do portal:\n${contexto}\n\nHistórico:\n${historico || '(início)'}\n\nPergunta atual: ${pergunta}`,
         reasoning: { effort: 'none' },
@@ -126,6 +126,17 @@ os links oficiais serão mostrados separadamente pela interface.`;
         store: false,
       }),
     });
+    // O registro traz só a origem e o código da falha, nunca a pergunta.
+    const falhou = (provedor, retorno) => console.error(`San: ${provedor.origem} respondeu ${retorno.status}.`);
+    let respostaOpenAI = await pedir(ia);
+    if (!respostaOpenAI.ok) {
+      falhou(ia, respostaOpenAI);
+      const reserva = provedorReserva(ia);
+      if (reserva) {
+        respostaOpenAI = await pedir(reserva);
+        if (!respostaOpenAI.ok) falhou(reserva, respostaOpenAI);
+      }
+    }
     if (!respostaOpenAI.ok) return resposta(res, 502, { erro: 'provider_unavailable' });
     const dados = await respostaOpenAI.json();
     const texto = (dados.output || [])
