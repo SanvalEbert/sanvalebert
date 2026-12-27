@@ -838,7 +838,7 @@ test('cabeçalho exibe a marca oficial (arquivos de produção) com nome e descr
   const marca = identidade.locator('img');
   await expect(marca).toBeVisible();
   await expect(marca).toHaveAttribute('src', '/brand/logo-horizontal-escuro.svg');
-  await expect(marca).toHaveAttribute('alt', 'Sanval Ebert — Educação, pesquisa e tecnologia');
+  await expect(marca).toHaveAttribute('alt', 'Sanval Ebert — Educação, pesquisa, tecnologia e empreendedorismo');
   await expect(identidade).toHaveAttribute('href', '/');
   const altura = await marca.evaluate(el => el.getBoundingClientRect().height);
   expect(altura).toBeGreaterThanOrEqual(30);
@@ -851,7 +851,7 @@ test('cabeçalho exibe a marca oficial (arquivos de produção) com nome e descr
 test('cabeçalho preserva identidade e idioma em inglês', async ({ page }) => {
   await abrir(page, '/en/');
   const marca = page.locator('.portal-header .identidade img');
-  await expect(marca).toHaveAttribute('alt', 'Sanval Ebert — Education, research and technology');
+  await expect(marca).toHaveAttribute('alt', 'Sanval Ebert — Education, research, technology and entrepreneurship');
 });
 
 test('ícones da marca estão publicados', async ({ page }) => {
