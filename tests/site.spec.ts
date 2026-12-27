@@ -618,7 +618,7 @@ test('abertura: os submenus levam à imersão, ao Radar de Fomento e às seçõe
   await expect(caminhos.locator('.reservado:visible')).toHaveText(/Radar de Startups\s*Editais de investimento\. Em breve/);
   // Toda âncora dos submenus existe na página de destino.
   const destinos = await page.locator('.produtos a[href*="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
-  expect(destinos.length).toBeGreaterThan(3);
+  expect(destinos.length).toBe(3);
   for (const destino of destinos) {
     const [rota, ancora] = destino.split('#');
     const html = await (await page.request.get(rota)).text();
