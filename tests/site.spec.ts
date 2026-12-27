@@ -823,8 +823,8 @@ test('apresentação leva aos perfis', async ({ page }) => {
 test('Pesquisa permite encontrar publicações por assunto e área', async ({ page }) => {
  await abrir(page, '/sobre/');
  await expect(page.locator('[data-publicacao]:visible')).toHaveCount(5);
- await page.getByRole('button', { name: 'Ver as 13 publicações' }).click();
- await expect(page.locator('[data-publicacao]:visible')).toHaveCount(13);
+ await page.getByRole('button', { name: 'Ver as 14 publicações' }).click();
+ await expect(page.locator('[data-publicacao]:visible')).toHaveCount(14);
  await page.getByRole('searchbox').fill('Parkinson');
  await expect(page.locator('[data-publicacao]:visible')).toHaveCount(1);
  await expect(page.locator('[data-publicacao]:visible').getByRole('link', { name: /Publicação e DOI/ })).toHaveAttribute('href','https://doi.org/10.1038/s41598-025-94252-2');
@@ -832,7 +832,7 @@ test('Pesquisa permite encontrar publicações por assunto e área', async ({ pa
  await expect(page.locator('[data-vazio]')).toBeVisible();
  await page.getByRole('searchbox').fill('');
  await page.getByLabel('Área',{exact:true}).selectOption('');
- await expect(page.locator('[data-publicacao]:visible')).toHaveCount(13);
+ await expect(page.locator('[data-publicacao]:visible')).toHaveCount(14);
 });
 
 test('Pesquisa mantém o contexto ao trocar de idioma e identifica a fonte da métrica', async ({ page }) => {
@@ -841,7 +841,7 @@ test('Pesquisa mantém o contexto ao trocar de idioma e identifica a fonte da m�
  await expect(page.locator('.alcance')).toContainText('ResearchGate');
  await page.getByRole('link',{name:'English',exact:true}).click();
  await expect(page).toHaveURL(/\/en\/about\/$/);
- await expect(page.locator('[data-publicacao]')).toHaveCount(13);
+ await expect(page.locator('[data-publicacao]')).toHaveCount(14);
 });
 
 test('Resultados apresenta conquistas sem oferta comercial no conteúdo e rodapé', async ({ page }) => {

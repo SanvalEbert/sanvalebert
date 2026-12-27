@@ -21,6 +21,7 @@ const casos: [string, string, string, string, RegExp, string][] = [
   ['pt', '/', 'Pergunte ao San', 'Quais são os resultados dos estudantes?', /2º lugar mundial/, '/estudantes/'],
   ['pt', '/', 'Pergunte ao San', 'Quais dados meus vocês guardam?', /./, '/privacidade/'],
   ['pt', '/', 'Pergunte ao San', 'Como apago meus dados?', /./, '/privacidade/'],
+  ['pt', '/', 'Pergunte ao San', 'Quantas citações Sanval tem?', /62 citações no Google Scholar/, '/sobre/#pesquisa'],
   ['pt', '/', 'Pergunte ao San', 'Sanval faz palestras?', /palestras sobre IA/, '/palestras/'],
   ['en', '/en/', 'Ask San', 'When is the immersion?', /February 23, 24 and 25, 2027/, '/en/ai-for-teachers/immersion/'],
   ['en', '/en/', 'Ask San', 'What is Radar de Fomento?', /tracks research funding calls/, '/en/research/'],

@@ -3,7 +3,7 @@
 import { link, type Idioma } from './site';
 import { destaques } from './destaques';
 import { noticias } from './noticias';
-import { publicacoes } from './publicacoes';
+import { numerosPesquisa, publicacoes } from './publicacoes';
 import { universidade } from './universidade';
 import { imersao } from '../i18n/imersao';
 import { politica } from '../i18n/privacidade';
@@ -43,11 +43,11 @@ export function conhecimentoSan(idioma: Idioma): Entrada[] {
     },
     {
       titulo: tr(idioma, { pt: 'Pesquisa e publicações', en: 'Research and publications', es: 'Investigación y publicaciones' }), url: `${link('sobre', idioma)}#pesquisa`,
-      termos: 'pesquisa pesquisas publicacoes artigos research publications papers inteligencia artificial ia ai educacao education realidade virtual metaverso investigacion investigaciones publicaciones articulos educacion realidad',
+      termos: 'citacao citacoes citado leituras numeros quantas quantos citation citations reads citas lecturas pesquisa pesquisas publicacoes artigos research publications papers inteligencia artificial ia ai educacao education realidade virtual metaverso investigacion investigaciones publicaciones articulos educacion realidad',
       resumo: tr(idioma, {
-        pt: 'As pesquisas do portal abordam IA e ambientes de aprendizagem, experiências imersivas, modelagem de dados e formação profissional. O catálogo reúne artigos, capítulos, trabalhos de congresso e preprint, com fontes originais.',
-        en: 'The portal’s research covers AI and learning environments, immersive experiences, data modeling and professional training. The catalog includes articles, chapters, conference papers and a preprint, with original sources.',
-        es: 'Las investigaciones del portal abarcan IA y entornos de aprendizaje, experiencias inmersivas, modelado de datos y formación profesional. El catálogo reúne artículos, capítulos, trabajos de congreso y un preprint, con las fuentes originales.',
+        pt: 'As pesquisas do portal abordam IA e ambientes de aprendizagem, experiências imersivas, modelagem de dados e formação profissional. O catálogo reúne artigos, capítulos, trabalhos de congresso e preprint, com fontes originais.' + ` São ${publicacoes.length} publicações. Em 27/12/2026, eram ${numerosPesquisa.citacoesScholar} citações no Google Scholar; no ResearchGate, ${numerosPesquisa.citacoesResearchgate} citações e ${numerosPesquisa.leiturasResearchgate.toLocaleString('pt-BR')} leituras.`,
+        en: 'The portal’s research covers AI and learning environments, immersive experiences, data modeling and professional training. The catalog includes articles, chapters, conference papers and a preprint, with original sources.' + ` There are ${publicacoes.length} publications. On December 27, 2026, they had ${numerosPesquisa.citacoesScholar} citations on Google Scholar, and ${numerosPesquisa.citacoesResearchgate} citations and ${numerosPesquisa.leiturasResearchgate.toLocaleString('en-US')} reads on ResearchGate.`,
+        es: 'Las investigaciones del portal abarcan IA y entornos de aprendizaje, experiencias inmersivas, modelado de datos y formación profesional. El catálogo reúne artículos, capítulos, trabajos de congreso y un preprint, con las fuentes originales.' + ` Son ${publicacoes.length} publicaciones. El 27/12/2026 tenían ${numerosPesquisa.citacoesScholar} citas en Google Scholar y, en ResearchGate, ${numerosPesquisa.citacoesResearchgate} citas y ${numerosPesquisa.leiturasResearchgate.toLocaleString('de-DE')} lecturas.`,
       }),
     },
     {

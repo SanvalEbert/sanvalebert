@@ -1,7 +1,7 @@
 ---
 // Pesquisas e publicações de Sanval Ebert, exibidas em Sobre mim.
 import { tr } from '../i18n/tr';
-import { publicacoes, fontesPesquisa } from '../data/publicacoes';
+import { publicacoes, fontesPesquisa, numerosPesquisa } from '../data/publicacoes';
 import { endereco, type Idioma } from '../data/site';
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
@@ -9,6 +9,18 @@ const areas: Record<string,string> = tr(idioma, { pt: {ia:'IA e aprendizagem',im
 const tipos: Record<string,string> = tr(idioma, { pt: {artigo:'Artigo',capitulo:'Capítulo',congresso:'Trabalho de congresso',preprint:'Preprint'}, en: {artigo:'Journal article',capitulo:'Book chapter',congresso:'Conference paper',preprint:'Preprint'}, es: {artigo:'Artículo',capitulo:'Capítulo',congresso:'Trabajo de congreso',preprint:'Preprint'} });
 const principal = publicacoes.find(p => p.id === 'etd')!;
 const destaques = ['agentes','paa'].map(id => publicacoes.find(p => p.id === id)!);
+const artigos = publicacoes.filter(p => p.type === 'artigo').length;
+const anos = publicacoes.map(p => p.year);
+const periodo = `${Math.min(...anos)}–${Math.max(...anos)}`;
+const local = tr(idioma, { pt: 'pt-BR', en: 'en-US', es: 'es' });
+const milhar = (n: number) => new Intl.NumberFormat(local, { useGrouping: 'always' } as Intl.NumberFormatOptions).format(n);
+const dataNumeros = new Date(`${numerosPesquisa.consulta}T12:00:00Z`).toLocaleDateString(local, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const numeros = [
+  { valor: milhar(publicacoes.length), rotulo: tr(idioma, { pt: 'publicações', en: 'publications', es: 'publicaciones' }), fonte: tr(idioma, { pt: `${artigos} artigos em periódicos`, en: `${artigos} journal articles`, es: `${artigos} artículos en revistas` }) },
+  { valor: milhar(numerosPesquisa.citacoesScholar), rotulo: tr(idioma, { pt: 'citações', en: 'citations', es: 'citas' }), fonte: 'Google Scholar' },
+  { valor: milhar(numerosPesquisa.citacoesResearchgate), rotulo: tr(idioma, { pt: 'citações', en: 'citations', es: 'citas' }), fonte: 'ResearchGate' },
+  { valor: milhar(numerosPesquisa.leiturasResearchgate), rotulo: tr(idioma, { pt: 'leituras', en: 'reads', es: 'lecturas' }), fonte: 'ResearchGate' },
+];
 const rg = (id: string) => 'https://www.researchgate.net/publication/' + id;
 ---
 <section id="pesquisa" aria-labelledby="pesquisa-titulo" class="conteudo secao coluna abertura-pesquisa">
@@ -16,7 +28,8 @@ const rg = (id: string) => 'https://www.researchgate.net/publication/' + id;
  <h2 id="pesquisa-titulo" class="pesquisa-titulo">{tr(idioma, { pt: 'Inteligência artificial, tecnologias emergentes e', en: 'Artificial intelligence, emerging technologies and', es: 'Inteligencia artificial, tecnologías emergentes y' })} <em>{tr(idioma, { pt: 'educação.', en: 'education.', es: 'educación.' })}</em></h2>
  <p class="abertura">{tr(idioma, { pt: 'Investigo como a tecnologia pode ampliar as possibilidades de ensinar e aprender. Aqui reúno trabalhos de autoria e coautoria, suas contribuições e as questões que conectam a pesquisa à prática.', en: 'I investigate how technology can expand opportunities for teaching and learning. Here I bring together authored and co-authored work and the questions connecting research and practice.', es: 'Investigo cómo la tecnología puede ampliar las posibilidades de enseñar y aprender. Aquí reúno trabajos de autoría y coautoría, sus aportes y las preguntas que conectan la investigación con la práctica.' })}</p>
  <div class="linha"><a class="botao" href="#publicacoes">{tr(idioma, { pt: 'Explorar publicações', en: 'Explore publications', es: 'Explorar publicaciones' })}</a><a class="italico" href={fontesPesquisa.researchgate}>ResearchGate ↗</a><a class="italico" href={fontesPesquisa.scholar}>Google Scholar ↗</a></div>
- <p class="apoio">{tr(idioma, { pt: '13 publicações no catálogo · 7 artigos em periódicos · 2020–2026', en: '13 publications in the catalog · 7 journal articles · 2020–2026', es: '13 publicaciones en el catálogo · 7 artículos en revistas · 2020–2026' })}</p>
+ <ul class="numeros" aria-label={tr(idioma, { pt: 'Números de pesquisa', en: 'Research figures', es: 'Números de investigación' })}>{numeros.map(n => <li><strong>{n.valor}</strong> <span class="nome">{n.rotulo}</span> <span class="apoio">{n.fonte}</span></li>)}</ul>
+ <p class="apoio">{tr(idioma, { pt: `Trabalhos de ${periodo}. Números consultados em ${dataNumeros}. Cada plataforma conta as citações à sua maneira.`, en: `Work from ${periodo}. Figures consulted on ${dataNumeros}. Each platform counts citations in its own way.`, es: `Trabajos de ${periodo}. Números consultados el ${dataNumeros}. Cada plataforma cuenta las citas a su manera.` })}</p>
 </section>
 <section class="conteudo secao" aria-labelledby="linhas">
  <div class="cabeca-secao"><h2 id="linhas">{tr(idioma, { pt: 'Questões que orientam meus estudos', en: 'Questions guiding my research', es: 'Preguntas que orientan mis estudios' })}</h2></div>
@@ -57,7 +70,7 @@ const rg = (id: string) => 'https://www.researchgate.net/publication/' + id;
  </article></li>)}</ol>
  <button type="button" class="botao ver-todas" data-ver-todas hidden>{tr(idioma, { pt: `Ver as ${publicacoes.length} publicações`, en: `See all ${publicacoes.length} publications`, es: `Ver las ${publicacoes.length} publicaciones` })}</button>
  <p data-vazio hidden>{tr(idioma, { pt: 'Nenhuma publicação encontrada. Tente outro termo ou selecione todas as áreas.', en: 'No publications found. Try another term or select all areas.', es: 'No se encontraron publicaciones. Pruebe otro término o seleccione todas las áreas.' })}</p>
- <p class="apoio fontes">{tr(idioma, { pt: 'Catálogo organizado a partir do ResearchGate e dos registros dos periódicos e editoras, consultados em 15/11/2026. Citações e leituras variam entre plataformas e ao longo do tempo.', en: 'Catalog compiled from ResearchGate, journal and publisher records consulted on November 15, 2026. Citation and read counts vary across platforms and over time.', es: 'Catálogo organizado a partir de ResearchGate y de los registros de revistas y editoriales, consultados el 15/11/2026. Las citas y lecturas varían entre plataformas y con el tiempo.' })} <a href={fontesPesquisa.researchgate}>ResearchGate</a> · <a href={fontesPesquisa.scholar}>Google Scholar</a></p>
+ <p class="apoio fontes">{tr(idioma, { pt: 'Catálogo organizado a partir do ResearchGate e dos registros dos periódicos e editoras, consultados entre 15/11/2026 e 27/12/2026. Citações e leituras variam entre plataformas e ao longo do tempo.', en: 'Catalog compiled from ResearchGate, journal and publisher records consulted between November 15 and December 27, 2026. Citation and read counts vary across platforms and over time.', es: 'Catálogo organizado a partir de ResearchGate y de los registros de revistas y editoriales, consultados entre el 15/11/2026 y el 27/12/2026. Las citas y lecturas varían entre plataformas y con el tiempo.' })} <a href={fontesPesquisa.researchgate}>ResearchGate</a> · <a href={fontesPesquisa.scholar}>Google Scholar</a></p>
 </section>
 
 <script>
@@ -83,6 +96,8 @@ const rg = (id: string) => 'https://www.researchgate.net/publication/' + id;
  verTodas?.addEventListener('click', () => { todas = true; filtrar(); itens[iniciais]?.querySelector<HTMLElement>('a')?.focus(); });
 </script>
 <style>
+.numeros{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.numeros li{display:flex;flex-direction:column;gap:4px;padding-left:18px;border-left:2px solid var(--ciano)}.numeros strong{font-size:clamp(34px,4vw,52px);line-height:1.05;color:var(--azul-claro)}.numeros .nome{font-size:18px;font-weight:600}
+@media(max-width:700px){.numeros{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pesquisa-titulo{font-size:clamp(34px,4.6vw,60px);line-height:1.08;max-width:18em}
 .abertura-pesquisa{gap:24px}.eixos{grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr))}
 .principal{display:grid;grid-template-columns:minmax(0,2fr) minmax(180px,1fr);gap:40px;padding:clamp(24px,3vw,40px);border-radius:22px;background:var(--m-700)}

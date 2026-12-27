@@ -117,10 +117,11 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
       if (/^(oi|ola|hello|hi|bom dia|boa tarde|boa noite)[!.\s]*$/.test(n)) { mensagem(txt.boasVindas); return; }
       if (/^(obrigad[oa]|thanks|thank you|gracias|muchas gracias)[!.\s]*$/.test(n)) { mensagem(txt.porNada); return; }
       const tokens = [...new Set(n.split(/[^a-z0-9]+/).filter(t => (t.length > 2 || t === 'ia' || t === 'ai') && !ignorar.has(t)).map(singular))];
+      // O nome do professor aparece em quase toda pergunta, por isso pesa pouco na busca.
       const resultados = entradas.map(e => {
         const palavras = normalizar(`${e.termos} ${e.titulo} ${e.resumo}`).split(/[^a-z0-9]+/).map(singular);
         const titulo = normalizar(e.titulo).split(/[^a-z0-9]+/).map(singular);
-        const score = tokens.reduce((s, t) => s + (titulo.includes(t) ? 6 : palavras.includes(t) ? 3 : palavras.some(p => t.length >= 5 && p.startsWith(t)) ? 1 : 0), 0);
+        const score = tokens.reduce((s, t) => s + (/^(sanval|ebert)$/.test(t) ? (titulo.includes(t) ? 2 : 0) : titulo.includes(t) ? 6 : palavras.includes(t) ? 3 : palavras.some(p => t.length >= 5 && p.startsWith(t)) ? 1 : 0), 0);
         return { e, score };
       }).filter(r => r.score > 1) // Só um começo de palavra em comum não basta.
         .sort((a,b) => b.score - a.score).slice(0,3);

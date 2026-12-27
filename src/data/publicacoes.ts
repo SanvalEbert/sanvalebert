@@ -1,4 +1,4 @@
-// Metadados e sínteses consultados em 15/11/2026.
+// Metadados e sínteses consultados em 15/11/2026; HIIVE Lab e números do perfil, em 27/12/2026.
 export interface Publicacao {
  id: string; title: string; year: number; type: string; area: string; venue: string; authors: string;
  doi?: string; rg: string; summary: {pt:string;en:string;es:string}; note?: {pt:string;en:string;es:string};
@@ -8,7 +8,24 @@ export const fontesPesquisa = {
  scholar: 'https://scholar.google.com.br/citations?user=QT7zAOIAAAAJ',
  consulta: '2026-11-15', citacoesDestaque: 34,
 };
+/** Números do perfil de pesquisador. Ao atualizar, mude os valores e a data juntos. */
+export const numerosPesquisa = { consulta: '2026-12-27', citacoesScholar: 62, citacoesResearchgate: 52, leiturasResearchgate: 1110 };
 export const publicacoes: Publicacao[] = [
+  {
+    "id": "hiive",
+    "title": "HIIVE Lab: An Industry 5.0 Research Agenda for Immersive Technologies",
+    "year": 2026,
+    "type": "congresso",
+    "area": "imersao",
+    "venue": "ResearchGate · 09/2026",
+    "authors": "Ingrid Winkler; Yasmim Thasla Ferreira; Sanval Ebert de Freitas Santos et al.",
+    "rg": "418118201",
+    "summary": {
+      "pt": "Apresenta a agenda de pesquisa em tecnologias imersivas do HIIVE Lab, laboratório de engenharia imersiva industrial centrada no ser humano, no contexto da Indústria 5.0.",
+      "en": "Presents the immersive technologies research agenda of HIIVE Lab, a human-centric industrial immersive engineering laboratory, in the context of Industry 5.0.",
+      "es": "Presenta la agenda de investigación en tecnologías inmersivas del HIIVE Lab, laboratorio de ingeniería inmersiva industrial centrada en el ser humano, en el contexto de la Industria 5.0."
+    }
+  },
   {
     "id": "paa",
     "title": "Modelagem conceitual de um sistema inteligente para subsidiar a elaboração de planejamento de aulas e avaliações no ensino superior",
