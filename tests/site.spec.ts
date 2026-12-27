@@ -140,6 +140,7 @@ test('inscrição na própria página: valida, envia e mostra o link do grupo', 
   const sucesso = page.locator('[data-sucesso]');
   await expect(sucesso).toBeVisible();
   await expect(sucesso).toContainText('Inscrição confirmada!');
+  await expect(sucesso.getByRole('link', { name: 'Adicionar as três aulas à agenda' })).toHaveAttribute('href', '/agenda/imersao-ia-fevereiro-2027.ics');
   await expect(sucesso.getByRole('link', { name: /Entrar no grupo do WhatsApp/ })).toHaveAttribute('href', 'https://chat.whatsapp.com/teste');
   expect(enviado).toMatchObject({ email: 'maria@escola.edu.br', estado: 'BA', experiencia_ia: 'Iniciante', consentimento_lgpd: true });
 });
@@ -323,13 +324,15 @@ test('página da imersão traz o título aprovado, as datas, as três noites e a
   }
   await page.getByRole('link', { name: 'Quero participar' }).click();
   await expect(page.getByLabel('Nome completo', { exact: true })).toBeInViewport();
-  await expect(page.locator('.partes dt')).toHaveText(['Tempo', 'Sala de aula', 'Aluno', 'Carreira']);
+  await expect(page.locator('.partes dt')).toHaveText(['Agentes de IA', 'Materiais didáticos', 'Sua aula', 'Sua carreira']);
   // O convite do grupo só aparece depois da inscrição.
   expect(await page.content()).not.toContain('chat.whatsapp.com');
   await expect(page.locator('main')).not.toContainText(/mentoria/i);
   await expect(page.locator('main a[href*="professor-ia-eosin"]')).toHaveCount(0);
   await expect(page.locator('main')).toContainText('Prêmio Innpulse Bahia 2026');
-  await expect(page.getByRole('link', { name: 'Adicionar as três aulas à agenda' })).toHaveAttribute('href', '/agenda/imersao-ia-fevereiro-2027.ics');
+  // A agenda é de quem já se inscreveu.
+  await expect(page.getByRole('link', { name: 'Adicionar as três aulas à agenda' })).toHaveCount(0);
+  await expect(page.locator('.duvidas')).not.toContainText('telefone');
   const ics = await (await page.request.get('/agenda/imersao-ia-fevereiro-2027.ics')).text();
   expect(ics.match(/BEGIN:VEVENT/g)).toHaveLength(3);
   expect(ics).toContain('DTSTART:20270223T230000Z');

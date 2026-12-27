@@ -2,7 +2,7 @@
 // Formulário de inscrição da imersão. Envia para /api/inscricoes (servidor), que grava no Supabase.
 // Sem JavaScript, o botão fica desativado e a página orienta o contato (method="post" impede que os dados
 // apareçam no endereço). Com JavaScript, envia e mostra o resultado na própria página, com o link do grupo.
-import { contatoWhatsApp, link, type Idioma } from '../data/site';
+import { contatoWhatsApp, endereco, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
 
 interface Props { idioma: Idioma }
@@ -24,6 +24,7 @@ const t = tr(idioma, {
     semGrupo: 'O convite do grupo não está disponível agora. Fale com Sanval pelo WhatsApp para recebê-lo.',
     pedirGrupo: 'Pedir o convite pelo WhatsApp',
     grupo: 'Entrar no grupo do WhatsApp',
+    agenda: 'Adicionar as três aulas à agenda',
     passo: 'Último passo',
     aviso: 'É pelo grupo que você recebe os links das aulas. Não deixe de entrar.',
     etapas: 'Ao confirmar, você recebe o convite do grupo de WhatsApp.',
@@ -52,6 +53,7 @@ const t = tr(idioma, {
     semGrupo: 'The group invitation is not available right now. Message Sanval on WhatsApp to get it.',
     pedirGrupo: 'Ask for the invitation on WhatsApp',
     grupo: 'Join the WhatsApp group',
+    agenda: 'Add the three classes to your calendar',
     passo: 'Final step',
     aviso: 'The class links are shared in the group, so make sure you join.',
     etapas: 'When you confirm, you get the invitation to the WhatsApp group.',
@@ -80,6 +82,7 @@ const t = tr(idioma, {
     semGrupo: 'La invitación al grupo no está disponible ahora. Escriba a Sanval por WhatsApp para recibirla.',
     pedirGrupo: 'Pedir la invitación por WhatsApp',
     grupo: 'Entrar al grupo de WhatsApp',
+    agenda: 'Añadir las tres clases a la agenda',
     passo: 'Último paso',
     aviso: 'Los enlaces de las clases se comparten en el grupo. No deje de entrar.',
     etapas: 'Al confirmar, usted recibe la invitación al grupo de WhatsApp.',
@@ -144,6 +147,7 @@ const t = tr(idioma, {
     <p class="aviso" data-com-grupo>{t.aviso}</p>
     <p data-sem-grupo hidden>{t.semGrupo}</p>
     <a class="botao" data-sem-grupo hidden href={contatoWhatsApp}>{t.pedirGrupo} <span aria-hidden="true">↗</span></a>
+    <a class="italico" href={endereco('agenda/imersao-ia-fevereiro-2027.ics')} download>{t.agenda}</a>
   </div>
 </div>
 
@@ -281,7 +285,7 @@ const t = tr(idioma, {
   .sucesso [hidden] { display: none; }
   .sucesso p:not(.rotulo) { color: #cfe0ec; }
   .sucesso .rotulo { font-size: 28px; }
-  .sucesso .passo { margin: -6px 0 0; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--ciano); }
+  .sucesso .passo { margin: -6px 0 0; font-size: 16px; font-weight: 700; color: var(--ciano); }
   .sucesso .aviso { font-size: 16px; color: #a9c0d0; }
   .botao.whatsapp { display: inline-flex; align-items: center; gap: 10px; background: #25d366; color: #062b16; border-color: #25d366; font-size: 16px; padding: 14px 22px; }
   .botao.whatsapp:hover, .botao.whatsapp:focus-visible { background: #1fb457; border-color: #1fb457; color: #031a0d; }
