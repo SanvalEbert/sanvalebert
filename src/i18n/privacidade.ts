@@ -35,7 +35,8 @@ export const politica: Record<Idioma, Politica> = {
         'A conversa com o assistente San não fica guardada no portal. Mesmo assim, não escreva nela senhas, documentos ou dados de estudantes.',
       ] },
       { titulo: 'Por quanto tempo guardamos', paragrafos: [
-        'Pelo tempo necessário para os usos descritos aqui ou exigido por lei. Depois disso, os dados são excluídos.',
+        'Os dados da sua inscrição ficam guardados por até 6 meses depois da imersão, ou seja, até 25 de agosto de 2027. Depois disso, são excluídos, a não ser que a lei exija guardar algum deles por mais tempo.',
+        'Outros dados, como os de um contato, ficam só pelo tempo necessário para atender você. Você pode pedir a exclusão a qualquer momento.',
       ] },
       { titulo: 'Quais são os seus direitos', paragrafos: [
         'Você pode saber quais dados seus temos, corrigir, receber uma cópia, pedir a exclusão, retirar a autorização e deixar de receber mensagens. Basta escrever para o contato desta página.',
@@ -70,7 +71,8 @@ export const politica: Record<Idioma, Politica> = {
         'Conversations with the San assistant are not stored on the portal. Even so, do not enter passwords, documents or student data.',
       ] },
       { titulo: 'How long we keep it', paragrafos: [
-        'For as long as needed for the uses described here or required by law. After that, the data is deleted.',
+        'Your registration data is kept for up to 6 months after the immersion, that is, until August 25, 2027. After that, it is deleted, unless the law requires any of it to be kept longer.',
+        'Other data, such as from a contact message, is kept only as long as needed to help you. You can request deletion at any time.',
       ] },
       { titulo: 'What your rights are', paragrafos: [
         'You can find out what data we hold about you, correct it, receive a copy, request deletion, withdraw your authorization and stop receiving messages. Just write to the contact on this page.',
@@ -105,7 +107,8 @@ export const politica: Record<Idioma, Politica> = {
         'La conversación con el asistente San no se guarda en el portal. Aun así, no escriba en ella contraseñas, documentos ni datos de estudiantes.',
       ] },
       { titulo: 'Cuánto tiempo los guardamos', paragrafos: [
-        'Durante el tiempo necesario para los usos descritos aquí o exigido por ley. Después, los datos se eliminan.',
+        'Los datos de su inscripción se guardan hasta 6 meses después de la inmersión, es decir, hasta el 25 de agosto de 2027. Después se eliminan, salvo que la ley exija conservar alguno por más tiempo.',
+        'Otros datos, como los de un contacto, se guardan solo el tiempo necesario para atenderle. Puede pedir la eliminación en cualquier momento.',
       ] },
       { titulo: 'Cuáles son sus derechos', paragrafos: [
         'Usted puede saber qué datos suyos tenemos, corregirlos, recibir una copia, pedir su eliminación, retirar la autorización y dejar de recibir mensajes. Basta con escribir al contacto de esta página.',

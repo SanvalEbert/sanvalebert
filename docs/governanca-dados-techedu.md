@@ -100,6 +100,8 @@ Não autorizar `SELECT` genérico para `anon`. A administração deve passar por
 - Supabase e Google: **participarão somente após implementação do cadastro**. Revisar localização regional, transferências internacionais, contratos e retenção de cada fornecedor.
 - Dados vinculados a interesses deverão ser eliminados quando não forem mais necessários, resguardadas obrigações de conservação. Documentar retenção antes de iniciar coleta.
 
+- **Inscrições da imersão de fevereiro de 2027:** guardar por até 6 meses após a imersão e excluir até **25/08/2027** (decisão de Sanval Ebert em 27/12/2026, publicada na política de privacidade). A exclusão no banco é manual: não há rotina automática.
+
 ## 7. Fluxo de incidentes
 
 1. Registrar e conter o incidente, revogar credenciais suspeitas e interromper o acesso indevido.
