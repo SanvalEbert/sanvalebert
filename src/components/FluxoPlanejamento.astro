@@ -723,17 +723,17 @@ const config = JSON.stringify({ t, idioma });
 
 <style>
   .topo-fluxo { display: flex; flex-direction: column; gap: 16px; }
-  .voltar { align-self: flex-start; padding: 6px 0; font-family: var(--mono); font-size: 13px; color: var(--nevoa); text-decoration: none; }
+  .voltar { align-self: flex-start; padding: 6px 0; font-size: 13px; color: var(--nevoa); text-decoration: none; }
   .voltar:hover { color: var(--ciano); }
   .etapas { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .etapas li { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; border: 1px solid var(--fio); color: var(--nevoa); font-size: 15px; }
   .etapas li[aria-current] { background: #21c4ce; border-color: #21c4ce; color: #05121f; font-weight: 650; }
-  .etapa-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(33, 196, 206, .14); font-family: var(--mono); font-size: 12px; }
+  .etapa-num { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(33, 196, 206, .14); font-size: 12px; }
   .etapas li[aria-current] .etapa-num { background: #05121f; color: #f1f7fa; }
 
   .fluxo { display: flex; flex-direction: column; gap: 24px; max-width: 900px; }
   .fluxo[hidden] { display: none; }
-  .passo-rotulo { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ciano); margin-bottom: 8px; }
+  .passo-rotulo { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ciano); margin-bottom: 8px; }
   fieldset { border: 1px solid var(--fio); border-radius: 18px; padding: clamp(18px, 2.4vw, 28px); margin: 0 0 20px; background: rgba(8, 27, 45, .7); min-width: 0; }
   legend { font-size: 21px; font-weight: 650; padding: 0 8px; }
   .campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 16px; margin-top: 12px; }
@@ -761,7 +761,7 @@ const config = JSON.stringify({ t, idioma });
   .acoes [hidden] { display: none; }
   button.botao { cursor: pointer; }
   button:disabled { opacity: .55; cursor: wait; }
-  .secundario { font: inherit; font-family: var(--mono); font-size: 13px; color: var(--papel); background: transparent; border: 1px solid rgba(33, 196, 206, .45); border-radius: 10px; padding: 14px 20px; cursor: pointer; }
+  .secundario { font: inherit; font-size: 13px; color: var(--papel); background: transparent; border: 1px solid rgba(33, 196, 206, .45); border-radius: 10px; padding: 14px 20px; cursor: pointer; }
   .secundario:hover { border-color: var(--ciano); color: var(--ciano); }
   .pequeno { padding: 9px 12px; font-size: 12px; }
   .aviso-erro { padding: 14px 18px; border-radius: 12px; background: rgba(255, 120, 100, .14); border: 1px solid rgba(255, 154, 138, .6); color: #ffd9d2; }
@@ -786,21 +786,21 @@ const config = JSON.stringify({ t, idioma });
   .conta .botao { align-self: flex-start; }
   .conta-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   .meus { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .meus small { display: block; color: var(--nevoa); font-family: var(--mono); font-size: 12px; }
+  .meus small { display: block; color: var(--nevoa); font-size: 12px; }
   .meus li { padding: 10px 12px; border-radius: 10px; border: 1px solid var(--fio); }
   .meus li.plano-atual { border-color: #21c4ce; }
   .meus a, .conta a { color: var(--ciano); }
   [data-sem-login][hidden], [data-com-login][hidden], [data-meus-pedidos-caixa][hidden] { display: none; }
   .salvos h2 { font-size: 20px; }
   .salvos ul { list-style: none; padding: 0; display: grid; gap: 8px; }
-  .salvos small { color: var(--nevoa); font-family: var(--mono); font-size: 12px; }
+  .salvos small { color: var(--nevoa); font-size: 12px; }
   .salvos a, .link-plano a { color: var(--ciano); overflow-wrap: anywhere; }
   .caixa ul { margin: 8px 0 0; padding-left: 20px; color: #cfe0ec; }
   .aulas { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .progresso-livros { font-family: var(--mono); font-size: 13px; color: var(--ciano); }
+  .progresso-livros { font-size: 13px; color: var(--ciano); }
   .tabela-rolagem { overflow-x: auto; border: 1px solid var(--fio); border-radius: 14px; }
   .tabela-aulas { width: 100%; min-width: 1040px; border-collapse: collapse; font-size: 14px; }
-  .tabela-aulas th { text-align: left; font-family: var(--mono); font-size: 12px; font-weight: 500; color: var(--nevoa); padding: 12px 14px; border-bottom: 1px solid var(--fio); background: rgba(5, 18, 31, .9); position: sticky; top: 0; }
+  .tabela-aulas th { text-align: left; font-size: 12px; font-weight: 500; color: var(--nevoa); padding: 12px 14px; border-bottom: 1px solid var(--fio); background: rgba(5, 18, 31, .9); position: sticky; top: 0; }
   .tabela-aulas td { padding: 14px; border-bottom: 1px solid rgba(33, 196, 206, .12); vertical-align: top; color: #cfe0ec; }
   .tabela-aulas td small { display: block; color: var(--nevoa); margin-top: 4px; font-size: 12px; }
   .tabela-aulas td strong { color: var(--papel); }
@@ -808,25 +808,25 @@ const config = JSON.stringify({ t, idioma });
   .tabela-aulas td:nth-child(4) { width: 30%; }
   .linha-avaliacao td { background: rgba(255, 211, 138, .06); }
   .objetivos-aula { margin: 6px 0 0; padding-left: 18px; }
-  .unidade { margin: 0 0 2px !important; font-family: var(--mono); }
+  .unidade { margin: 0 0 2px !important; }
   .descricao-momento { display: block; font-size: 13px; }
   .celula-livro div { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
-  .estado-livro { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--fio); color: var(--nevoa); }
+  .estado-livro { font-size: 11px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--fio); color: var(--nevoa); }
   .estado-livro.pronto { background: #21c4ce; border-color: #21c4ce; color: #05121f; font-weight: 700; }
   .pequeno-botao { padding: 10px 14px; font-size: 13px; white-space: nowrap; }
   .momentos { margin: 0; padding-left: 18px; display: grid; gap: 8px; color: #cfe0ec; }
-  .momentos .tempo { font-family: var(--mono); font-size: 12px; color: var(--ciano); }
+  .momentos .tempo { font-size: 12px; color: var(--ciano); }
   .recurso { font-size: 14px; color: var(--azul-claro); }
   .obs { font-size: 14px; color: var(--nevoa); }
   .num-aula { display: block; font-size: 22px; font-weight: 700; color: var(--ciano); }
-  .tipo { font-family: var(--mono); font-size: 11px; color: var(--azul-claro); }
+  .tipo { font-size: 11px; color: var(--azul-claro); }
   .tipo-avaliacao { color: #ffd38a; }
   .alinhamento { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
   .alinhamento li { padding: 14px 16px; border: 1px solid var(--fio); border-radius: 12px; display: flex; flex-direction: column; gap: 4px; }
-  .situacao { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
+  .situacao { font-size: 11px; padding: 2px 8px; border-radius: 999px; margin-left: 6px; }
   .situacao.alinhada { background: #21c4ce; color: #05121f; }
   .situacao.revisar { background: #ffd38a; color: #2b1a00; }
-  .codigos { font-family: var(--mono); font-size: 13px; color: var(--azul-claro); }
+  .codigos { font-size: 13px; color: var(--azul-claro); }
   .comentario { color: #cfe0ec; font-size: 15px; }
   .lista-simples { margin: 0; padding-left: 20px; color: #cfe0ec; font-size: 15px; }
 
@@ -834,7 +834,7 @@ const config = JSON.stringify({ t, idioma });
   progress { width: 100%; height: 8px; accent-color: #21c4ce; }
   .abas { display: flex; flex-wrap: wrap; gap: 8px; }
   .abas button { font: inherit; font-size: 15px; color: var(--papel); background: rgba(8, 27, 45, .9); border: 1px solid var(--fio); border-radius: 12px; padding: 10px 14px; cursor: pointer; display: flex; flex-direction: column; align-items: flex-start; min-height: 44px; }
-  .abas button small { font-family: var(--mono); font-size: 11px; color: var(--nevoa); }
+  .abas button small { font-size: 11px; color: var(--nevoa); }
   .abas button[aria-pressed='true'] { background: #21c4ce; border-color: #21c4ce; color: #05121f; font-weight: 650; }
   .abas button[aria-pressed='true'] small { color: #05121f; }
   .painel-secao { padding: clamp(18px, 2.6vw, 30px); border-radius: 18px; border: 1px solid var(--fio); border-top: 1px solid rgba(33, 196, 206, .45); background: linear-gradient(145deg, rgba(12, 42, 67, .94), rgba(8, 27, 45, .96)); }
@@ -842,10 +842,10 @@ const config = JSON.stringify({ t, idioma });
   .cartao-leitura { min-height: 200px; display: flex; flex-direction: column; gap: 12px; }
   .cartao-leitura p { font-size: 19px; line-height: 1.7; }
   .navegacao-cartoes { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; }
-  .contador { font-family: var(--mono); font-size: 13px; color: var(--nevoa); }
+  .contador { font-size: 13px; color: var(--nevoa); }
   .grade-cartoes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 12px; }
   .flashcard { font: inherit; text-align: left; min-height: 130px; padding: 16px; border-radius: 14px; border: 1px solid var(--fio); background: #05121f; color: var(--papel); cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
-  .flashcard small { font-family: var(--mono); font-size: 11px; color: var(--nevoa); }
+  .flashcard small { font-size: 11px; color: var(--nevoa); }
   .flashcard[aria-pressed='true'] { background: #0c2a43; border-color: #21c4ce; }
   .classificacao { list-style: none; margin: 12px 0 16px; padding: 0; display: grid; gap: 10px; }
   .classificacao li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 6px 14px; align-items: center; }
@@ -853,7 +853,7 @@ const config = JSON.stringify({ t, idioma });
   .marca-resultado { grid-column: 1 / -1; font-size: 14px; }
   .ok { color: #8ef0b4; }
   .nao { color: #ffb4a6; }
-  .placar { font-family: var(--mono); font-size: 14px; margin-top: 12px; }
+  .placar { font-size: 14px; margin-top: 12px; }
   .situacao-cenario { font-size: 18px; line-height: 1.6; }
   .opcoes-cenario { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
   .opcoes-cenario button { text-align: left; font-family: var(--sans); font-size: 16px; }

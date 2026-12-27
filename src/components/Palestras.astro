@@ -1,5 +1,7 @@
 ---
 // Página Palestras e eventos, compartilhada pelas versões em português e em inglês.
+import CapaPagina from './CapaPagina.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import Base from '../layouts/Base.astro';
 import { contatoWhatsApp, type Idioma } from '../data/site';
 import { tp } from '../i18n/paginas';
@@ -15,14 +17,11 @@ const canal = 'https://www.youtube.com/@SanvalEbert/videos';
 ---
 
 <Base idioma={idioma} pagina="palestras" titulo={p.titulo} descricao={p.descricao}>
-  <section class="conteudo secao">
-    <div class="coluna abre">
-      <p class="rotulo destaque">{p.rotulo}</p>
-      <h1 class="titulo-pagina">{p.chamada[0]} <em>{p.chamada[1]}</em></h1>
-      <p class="abertura">{p.resumo}</p>
-      <div><a class="botao" href={contato}>{p.botao}</a></div>
-    </div>
-  </section>
+  <CapaPagina idioma={idioma} pagina="palestras">
+    <h1>{p.chamada[0]} <em>{p.chamada[1]}</em></h1>
+    <p class="abertura">{p.resumo}</p>
+    <a class="botao" href={contato}>{p.botao}</a>
+  </CapaPagina>
 
   <section class="conteudo secao" aria-labelledby="temas">
     <div class="cabeca-secao">
@@ -33,7 +32,7 @@ const canal = 'https://www.youtube.com/@SanvalEbert/videos';
       {
         p.temas.map((tema) => (
           <article class="celula">
-            <p class="apoio rotulo">{tema.publico}</p>
+            <p class="apoio">{tema.publico}</p>
             <h3 class="tema">{tema.titulo}</h3>
             <p>{tema.texto}</p>
             <a class="italico" href={contato}>
@@ -49,7 +48,7 @@ const canal = 'https://www.youtube.com/@SanvalEbert/videos';
     <div class="coluna">
       <p class="rotulo destaque">{p.videoRotulo}</p>
       <h2 id="video">{p.videoTitulo}</h2>
-      <a class="italico" href={canal}>{p.videoElo}</a>
+      <a class="produto video" href={canal}><strong>{p.videoElo}</strong><svg class="ir" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
     </div>
   </section>
 
@@ -82,13 +81,11 @@ const canal = 'https://www.youtube.com/@SanvalEbert/videos';
       <a class="botao botao-noite" href={contato}>{p.botao}</a>
     </div>
   </section>
+  <ContinuePortal idioma={idioma} pagina="palestras" />
 </Base>
 
 <style>
-  .abre {
-    gap: 24px;
-    max-width: 900px;
-  }
+  .video { align-self: flex-start; padding-block: 18px; }
 
   .tema {
     font-size: 28px;

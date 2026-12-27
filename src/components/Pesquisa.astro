@@ -1,6 +1,8 @@
 ---
 // Para pesquisadores: por enquanto, só o Radar de Fomento. As pesquisas ficam em Sobre mim.
 import { tr } from '../i18n/tr';
+import CapaPagina from './CapaPagina.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import Base from '../layouts/Base.astro';
 import { endereco, radarFomento, type Idioma } from '../data/site';
 interface Props { idioma: Idioma }
@@ -65,33 +67,34 @@ const radar = tr(idioma, {
 });
 ---
 <Base idioma={idioma} pagina="pesquisa" titulo={titulo} descricao={descricao}>
- <section id="radar" class="conteudo secao radar" aria-labelledby="radar-titulo">
-  <div class="radar-abre">
-   <div class="coluna">
-    <p class="rotulo destaque">{radar.rotulo}</p>
-    <h1 id="radar-titulo">Radar de Fomento</h1>
-    <p class="radar-chamada">{radar.chamada}</p>
-    <p class="abertura">{radar.texto}</p>
-    <div class="linha">
-     <a class="botao" href={radarFomento.site} target="_blank" rel="noopener">{radar.acessar} <span aria-hidden="true">↗</span><span class="so-leitor"> ({radar.novaAba})</span></a>
-     <a class="italico" href={radarFomento.manual} target="_blank" rel="noopener">{radar.manual} <span aria-hidden="true">↗</span><span class="so-leitor"> ({radar.novaAba})</span></a>
-    </div>
-    <p class="apoio">{radar.conta}</p>
+ <section id="radar" class="radar" aria-labelledby="radar-titulo">
+  <CapaPagina idioma={idioma} pagina="pesquisa">
+   <h1 id="radar-titulo">Radar de Fomento</h1>
+   <p class="radar-chamada">{radar.chamada}</p>
+   <p class="abertura">{radar.texto}</p>
+   <div class="linha">
+    <a class="botao" href={radarFomento.site} target="_blank" rel="noopener">{radar.acessar} <span aria-hidden="true">↗</span><span class="so-leitor"> ({radar.novaAba})</span></a>
+    <a class="italico" href={radarFomento.manual} target="_blank" rel="noopener">{radar.manual} <span aria-hidden="true">↗</span><span class="so-leitor"> ({radar.novaAba})</span></a>
    </div>
-   <img class="radar-tela" src={endereco('images/radar-fomento-tela.webp')} width="1080" height="525" alt={radar.tela} fetchpriority="high" />
+   <p class="apoio">{radar.conta}</p>
+  </CapaPagina>
+  <div class="conteudo radar-faz">
+   <h2 class="radar-etapas-titulo">{radar.etapasTitulo}</h2>
+   <img class="radar-tela" src={endereco('images/radar-fomento-tela.webp')} width="1080" height="525" alt={radar.tela} loading="lazy" />
+   <ol class="radar-etapas">{radar.etapas.map(([nome, texto]) => <li><h3>{nome}</h3><p>{texto}</p></li>)}</ol>
   </div>
-  <h2 class="radar-etapas-titulo">{radar.etapasTitulo}</h2>
-  <ol class="radar-etapas">{radar.etapas.map(([nome, texto], n) => <li><span class="radar-numero" aria-hidden="true">{n + 1}</span><h3>{nome}</h3><p>{texto}</p></li>)}</ol>
  </section>
+ <ContinuePortal idioma={idioma} pagina="pesquisa" />
 </Base>
 <style>
-.radar-abre{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:32px clamp(32px,4vw,56px);align-items:center}.radar h1{font-size:clamp(44px,5.4vw,72px)}
 .radar-chamada{font-size:clamp(23px,2.2vw,30px);line-height:1.25;font-weight:600;color:var(--ciano)}
-.radar-tela{display:block;width:100%;height:auto;border-radius:18px;border:1px solid var(--m-700);box-shadow:0 24px 60px rgba(0,0,0,.35)}
-.radar-etapas-titulo{margin:clamp(40px,5vw,64px) 0 24px;font-size:clamp(26px,2.6vw,34px)}
-.radar-etapas{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 24px}
-.radar-etapas li{display:flex;flex-direction:column;gap:10px;padding-top:16px;border-top:2px solid var(--marca)}
-.radar-numero{font-size:15px;font-weight:700;color:var(--ciano)}.radar-etapas h3{font-size:19px}.radar-etapas p{font-size:16px;color:var(--m-100)}
-@media(max-width:1000px){.radar-abre{grid-template-columns:minmax(0,1fr)}.radar-etapas{grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}}
+.radar-faz{padding-block:clamp(40px,5vw,72px);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:32px clamp(32px,4vw,56px);align-items:start}
+.radar-etapas-titulo{grid-column:1/-1}
+.radar-tela{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+.radar-etapas{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.radar-etapas li{display:grid;gap:4px}
+.radar-etapas h3{font-size:20px}.radar-etapas p{font-size:16px;color:var(--m-100)}
+@media(min-width:901px){.radar-tela{position:sticky;top:24px}}
+@media(max-width:900px){.radar-faz{grid-template-columns:minmax(0,1fr)}}
 .so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 </style>

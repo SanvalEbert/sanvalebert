@@ -1,6 +1,8 @@
 ---
 import { tr } from '../i18n/tr';
 // Página Resultados dos estudantes, compartilhada pelas versões em português e em inglês.
+import CapaPagina from './CapaPagina.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import Base from '../layouts/Base.astro';
 import { endereco, type Idioma } from '../data/site';
 import RegistrosAmsterdam from './RegistrosAmsterdam.astro';
@@ -15,13 +17,14 @@ const e = tp(idioma).estudantes;
 ---
 
 <Base idioma={idioma} pagina="estudantes" titulo={e.titulo} descricao={e.descricao}>
-  <section class="conteudo secao">
-    <div class="coluna abre">
-      <p class="rotulo destaque">{e.rotulo}</p>
-      <h1 class="titulo-pagina">{e.chamada[0]} <em>{e.chamada[1]}</em></h1>
-      <p class="abertura">{e.resumo}</p>
-    </div>
-  </section>
+  <CapaPagina idioma={idioma} pagina="estudantes" atalhos={[
+    { nome: e.destaqueTitulo[0].replace(':', ''), url: '#engage' },
+    { nome: e.outrosTitulo, url: '#outros' },
+    { nome: e.indicadoresTitulo, url: '#indicadores' },
+  ]}>
+    <h1>{e.chamada[0]} <em>{e.chamada[1]}</em></h1>
+    <p class="abertura">{e.resumo}</p>
+  </CapaPagina>
 
   <section class="conteudo secao resultado" aria-labelledby="engage">
     <figure class="figura">
@@ -29,7 +32,7 @@ const e = tp(idioma).estudantes;
       <figcaption>{e.fig1}</figcaption>
     </figure>
     <div class="coluna">
-      <p class="apoio rotulo">{e.destaqueRotulo}</p>
+      <p class="apoio">{e.destaqueRotulo}</p>
       <h2 id="engage">{e.destaqueTitulo[0]} <em>{e.destaqueTitulo[1]}</em></h2>
       <p>{e.destaqueTexto}</p>
       <RegistrosAmsterdam idioma={idioma} />
@@ -55,7 +58,7 @@ const e = tp(idioma).estudantes;
       {
         e.outros.map((o) => (
           <article class="celula">
-            <p class="apoio rotulo">{o.rotulo}</p>
+            <p class="apoio">{o.rotulo}</p>
             <h3 class="projeto">{o.titulo}</h3>
             <p>{o.texto}</p>
           </article>
@@ -95,16 +98,12 @@ const e = tp(idioma).estudantes;
       <div class="celula"><p class="indicador-valor">{tr(idioma, { pt: '4º do Brasil', en: '4th in Brazil', es: '4.º de Brasil' })}</p><p>{tr(idioma, { pt: 'Engenharia de Computação: 4º melhor curso do Brasil e melhor do Norte e Nordeste, segundo dados do MEC publicados em 2025, com base no CPC.', en: 'Computer Engineering: 4th in Brazil and first in the North and Northeast, according to MEC data published in 2025, based on the CPC.', es: 'Ingeniería de Computación: 4.ª mejor carrera de Brasil y la mejor del Norte y Nordeste, según datos del MEC publicados en 2025, con base en el CPC.' })}</p></div>
     </div>
   </section>
+  <ContinuePortal idioma={idioma} pagina="estudantes" />
 </Base>
 
 <style>
   .indicadores-academicos { grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); }
   .indicador-valor { font-size: clamp(30px, 4vw, 46px); line-height: 1.15; color: var(--azul-claro); }
-  .abre {
-    gap: 24px;
-    max-width: 960px;
-  }
-
   .resultado {
     display: grid;
     gap: 40px;

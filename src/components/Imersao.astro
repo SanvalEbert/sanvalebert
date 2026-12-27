@@ -294,7 +294,10 @@ const tracos = [
   .quando strong { font-size: clamp(20px, 1.6vw, 23px); }
   .quando span { color: var(--nevoa); }
   .acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
-  .abre figure { position: relative; }
+  /* Foto inclinada, no ângulo da logomarca, como nas outras páginas. */
+  .abre figure { --g: 7deg; position: relative; margin-inline: 24px; transform: skewX(calc(var(--g) * -1)); }
+  .abre figure img { width: calc(100% + 72px); max-width: none; aspect-ratio: auto; height: clamp(420px, 64svh, 540px); margin-left: -36px; transform: skewX(var(--g)); }
+  .abre figcaption { text-wrap: balance; transform: skewX(var(--g)); }
   figcaption { position: absolute; inset: auto 0 0; padding: 70px 22px 18px; text-align: center; font-size: clamp(29px, 2.5vw, 36px); line-height: 1.1; color: #fff; background: linear-gradient(transparent, rgba(5, 18, 31, .9)); }
 
   .cenas { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 28px clamp(32px, 5vw, 72px); }
@@ -351,7 +354,8 @@ const tracos = [
   @media (max-width: 820px) {
     .abre, .cenas, .virada .conteudo > div, .partes, .parte:first-child dl, .conduz, .inscrever, .duvidas, .duvidas dl { grid-template-columns: minmax(0, 1fr); }
     .abre { padding-top: 32px; }
-    .abre img { aspect-ratio: 4 / 3; object-position: 50% 25%; }
+    .abre figure { margin-inline: 14px; }
+    .abre figure img { height: 280px; object-position: 50% 25%; }
     .acoes .botao { width: 100%; text-align: center; }
     .conduz figure { max-width: 220px; }
     :global(body.livre .san-abrir), :global(body.livre .navegacao-pagina) { visibility: hidden; }

@@ -1,5 +1,6 @@
 ---
 import { tr } from '../i18n/tr';
+import CapaPagina from './CapaPagina.astro';
 import Base from '../layouts/Base.astro';
 import { contatoWhatsApp, type Idioma } from '../data/site';
 
@@ -266,14 +267,11 @@ const mensagem = tr(idioma, { pt: 'Olá, gostaria de falar sobre privacidade e d
 const contato = `${contatoWhatsApp}?text=${encodeURIComponent(mensagem)}`;
 ---
 <Base idioma={idioma} pagina="privacidade" titulo={d.titulo} descricao={d.descricao}>
-  <section class="conteudo secao abertura-privacidade">
-    <div class="coluna">
-      <p class="rotulo destaque">{d.rotulo}</p>
-      <h1 class="titulo-pagina">{d.chamada} <em>{d.destaque}</em></h1>
-      <p class="abertura">{d.resumo}</p>
-      <p class="apoio">{d.revisao}</p>
-    </div>
-  </section>
+  <CapaPagina idioma={idioma} pagina="privacidade">
+    <h1>{d.chamada} <em>{d.destaque}</em></h1>
+    <p class="abertura">{d.resumo}</p>
+    <p class="apoio">{d.revisao}</p>
+  </CapaPagina>
   <section class="conteudo secao" aria-label={tr(idioma, { pt: 'Informações sobre privacidade', en: 'Privacy information', es: 'Información de privacidad' })}>
     <div class="texto-politica">
       {d.secoes.map((secao, i) => <section class="item-politica" aria-labelledby={`politica-${i}`}>
@@ -291,9 +289,6 @@ const contato = `${contatoWhatsApp}?text=${encodeURIComponent(mensagem)}`;
   </section>
 </Base>
 <style>
-.abertura-privacidade{background:radial-gradient(ellipse at 78% 18%,rgba(33, 196, 206,.16),transparent 65%);}
-.abertura-privacidade .coluna{max-width:850px;gap:22px;}
-.abertura-privacidade h1{max-width:20ch;}
 .texto-politica{max-width:900px;display:grid;gap:40px;}
 .item-politica{border-bottom:1px solid var(--fio);padding-bottom:28px;}
 .item-politica h2{font-size:clamp(22px,2.4vw,29px);margin-bottom:17px;}

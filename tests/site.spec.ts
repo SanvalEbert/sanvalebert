@@ -295,7 +295,7 @@ test('botão Menu abre, fecha com Esc e devolve o foco', async ({ page }) => {
   await expect(lista).toBeHidden();
   await expect(botao).toBeFocused();
   await botao.click();
-  await page.getByRole('link', { name: 'Dicas e Treinamentos', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Dicas e Treinamentos', exact: true }).click();
   await expect(page).toHaveURL(/\/dicas\/$/);
 });
 
@@ -597,7 +597,11 @@ test('abertura: os submenus levam à imersão, ao Radar de Fomento e às seçõe
   const caminhos = page.getByRole('navigation', { name: 'Caminhos do portal' });
   await caminhos.getByRole('button', { name: /^Para professores/ }).click();
   const imersao = caminhos.getByRole('link', { name: /Imersão gratuita/ });
-  await expect(imersao).toContainText('Crie com IA. Transforme ensinando. Cresça como professor.');
+  await expect(imersao).toContainText('23, 24 e 25 de fevereiro');
+  // Mesmo desenho de link em todas as áreas.
+  const estilo = (e: Element) => { const s = getComputedStyle(e); return [s.backgroundColor, s.color, s.padding].join(); };
+  const cor = await imersao.evaluate(estilo);
+  expect(cor).toBe(await caminhos.locator('[data-painel="pesquisa"] a.produto').evaluate(estilo));
   await expect(imersao).toHaveAttribute('href', '/ia-para-professores/imersao/');
   await expect(caminhos.getByRole('link')).toHaveCount(1);
   await caminhos.getByRole('button', { name: /^Para pesquisadores/ }).click();
@@ -613,6 +617,19 @@ test('abertura: os submenus levam à imersão, ao Radar de Fomento e às seçõe
     const [rota, ancora] = destino.split('#');
     const html = await (await page.request.get(rota)).text();
     expect(html, destino).toContain(`id="${ancora}"`);
+  }
+});
+
+test('páginas internas têm caminho de volta, atalhos que funcionam e saída para as outras áreas', async ({ page }) => {
+  for (const [rota, area] of [['/sobre/', ''], ['/pesquisa/', ''], ['/servicos/', ''], ['/dicas/', ''], ['/palestras/', '/servicos/'], ['/contratar/', '/servicos/'], ['/estudantes/', '/sobre/']]) {
+    await abrir(page, rota);
+    const trilha = page.getByRole('navigation', { name: 'Você está aqui' });
+    await expect(trilha.getByRole('link', { name: 'Início' })).toHaveAttribute('href', '/');
+    if (area) await expect(trilha.getByRole('link').last()).toHaveAttribute('href', area);
+    for (const href of await page.locator('.atalhos a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) {
+      await expect(page.locator(href), `${rota}${href}`).toHaveCount(1);
+    }
+    await expect(page.getByRole('navigation', { name: 'Continue pelo portal' }).getByRole('link')).toHaveCount(4);
   }
 });
 
@@ -647,7 +664,7 @@ test('Para pesquisadores abre com só o Radar de Fomento', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Radar de Fomento');
     await expect(page.locator('main > section').first()).toHaveAttribute('id', 'radar');
     await expect(page.locator('#radar .radar-etapas > li')).toHaveCount(5);
-    await expect(page.locator('#radar a').first()).toHaveAttribute('href', 'https://fomento.sanvalebert.com.br/');
+    await expect(page.locator('#radar a.botao')).toHaveAttribute('href', 'https://fomento.sanvalebert.com.br/');
     await expect(page.locator('main > section')).toHaveCount(1);
     await expect(page.locator('[data-publicacao]')).toHaveCount(0);
   }

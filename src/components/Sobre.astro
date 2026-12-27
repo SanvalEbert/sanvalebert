@@ -7,6 +7,8 @@ import { destaques } from '../data/destaques';
 import Carrossel from './Carrossel.astro';
 import PesquisasSanval from './PesquisasSanval.astro';
 import Perfis from './Perfis.astro';
+import CapaPagina from './CapaPagina.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import FotosAbertura from './FotosAbertura.astro';
 import { t } from '../i18n/textos';
 
@@ -71,14 +73,17 @@ const sobre = tr(idioma, {
 ---
 
 <Base idioma={idioma} pagina="sobre" titulo={`${sobre.titulo} · Sanval Ebert`} descricao={i.descricao}>
-  <section class="conteudo secao abre">
-    <div class="coluna texto">
-      <h1>{sobre.titulo}</h1>
-      <p class="sobre-abertura">{sobre.abertura}</p>
-      <p class="abertura">{i.resumo}</p>
-    </div>
-    <FotosAbertura idioma={idioma} legenda={i.credenciais.join(' | ')} />
-  </section>
+  <CapaPagina idioma={idioma} pagina="sobre" atalhos={[
+    { nome: sobre.trajetoriaTitulo, url: '#sobre' },
+    { nome: i.destaquesRotulo, url: '#destaques' },
+    { nome: tr(idioma, { pt: 'Pesquisas', en: 'Research', es: 'Investigación' }), url: '#pesquisa' },
+    { nome: tr(idioma, { pt: 'Publicações', en: 'Publications', es: 'Publicaciones' }), url: '#publicacoes' },
+  ]}>
+    <h1>{sobre.titulo}</h1>
+    <p class="sobre-abertura">{sobre.abertura}</p>
+    <p class="abertura">{i.resumo}</p>
+    <FotosAbertura slot="foto" idioma={idioma} legenda={i.credenciais.join(' | ')} />
+  </CapaPagina>
 
   <section id="sobre" class="conteudo secao sobre" aria-labelledby="sobre-titulo">
     <div class="cabeca-secao"><h2 id="sobre-titulo">{sobre.trajetoriaTitulo}</h2></div>
@@ -86,11 +91,11 @@ const sobre = tr(idioma, {
       <div class="coluna">
         <p>{sobre.trajetoria}</p>
         <p>{sobre.impacto}</p>
-        <h3 class="rotulo destaque frentes-rotulo">{sobre.frentesRotulo}</h3>
+        <h3 class="frentes-rotulo">{sobre.frentesRotulo}</h3>
         <ul class="frentes">
           {sobre.frentes.map((f) => <li><strong>{f.titulo}</strong><span>{f.texto}</span></li>)}
         </ul>
-        <a class="italico" href={link('estudantes', idioma)}>{sobre.resultados}</a>
+        <a class="produto resultados" href={link('estudantes', idioma)}><strong>{sobre.resultados}</strong><svg class="ir" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
       </div>
       <aside class="coluna conheca" aria-labelledby="conheca-titulo">
         <h3 id="conheca-titulo">{sobre.perfis}</h3>
@@ -128,48 +133,24 @@ const sobre = tr(idioma, {
   </section>
 
   <PesquisasSanval idioma={idioma} />
+  <ContinuePortal idioma={idioma} pagina="sobre" />
 </Base>
 
 <style>
-  .abre {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 48px;
-    position: relative;
-    isolation: isolate;
-  }
-
-  .texto h1 { max-width: 14ch; }
-  .texto {
-    flex: 999 1 480px;
-    min-width: 0;
-    gap: 24px;
-  }
-
   .sobre-grade { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; }
   .sobre-abertura { font-size: clamp(21px, 2vw, 26px); line-height: 1.45; color: var(--papel); font-weight: 500; }
   .frentes-rotulo { margin-top: 12px; }
-  .frentes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .frentes li {
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 16px 18px;
-    border: 1px solid var(--fio);
-    border-left: 3px solid var(--ciano);
-    border-radius: 12px;
-    background: rgba(8, 27, 45, .6);
-  }
-  .frentes strong { font-size: 17px; font-weight: 650; }
-  .frentes span { font-size: 15px; line-height: 1.5; color: #cfe0ec; }
+  .frentes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 32px; }
+  .frentes li { display: flex; flex-direction: column; gap: 4px; }
+  .frentes strong { font-size: 19px; font-weight: 650; }
+  .resultados { margin-top: 10px; align-self: flex-start; padding-block: 16px; }
+  .frentes span { font-size: 16px; line-height: 1.5; color: #cfe0ec; }
   @media (max-width: 560px) { .frentes { grid-template-columns: 1fr; } }
   .conheca {
     align-self: start;
     padding: clamp(22px, 2.4vw, 30px);
-    border: 1px solid rgba(33, 196, 206, .3);
     border-radius: 20px;
-    background: linear-gradient(160deg, rgba(12, 42, 67, .9), rgba(8, 27, 45, .95));
+    background: var(--m-800);
   }
   @media (min-width: 761px) { .conheca { position: sticky; top: 24px; } }
   @media (max-width: 760px) { .sobre-grade { grid-template-columns: 1fr; } }

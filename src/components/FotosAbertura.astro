@@ -97,37 +97,41 @@ const rotulos = {
 
 <style>
   .fotos {
-    flex: 1 1 340px;
-    max-width: 400px;
+    flex: 1 1 0;
+    min-width: 0;
     display: flex;
     flex-direction: column;
     gap: 14px;
     margin: 0;
   }
+  /* Quadro inclinado, no ângulo da logomarca e dos painéis da abertura. */
   .palco {
+    --g: 7deg;
     position: relative;
-    aspect-ratio: 4 / 5;
-    border-radius: 22px;
+    height: clamp(300px, 50svh, 460px);
+    border-radius: 20px;
     overflow: hidden;
-    /* Sem moldura: a borda inferior dissolve no fundo da página. */
-    -webkit-mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
-    mask-image: linear-gradient(180deg, #000 72%, transparent 100%);
+    background: var(--m-800);
+    transform: skewX(calc(var(--g) * -1));
   }
   .foto {
     position: absolute;
-    inset: 0;
-    width: 100%;
+    top: 0;
+    left: 50%;
+    width: calc(100% + 60px);
+    max-width: none;
     height: 100%;
     object-fit: cover;
     opacity: 0;
-    transform: scale(1.04);
-    transition: opacity 1.1s ease, transform 6s ease-out;
+    transform: translateX(-50%) skewX(var(--g));
+    scale: 1.04;
+    transition: opacity 1.1s ease, scale 6s ease-out;
     border: 0;
     border-radius: 0;
   }
-  .foto.ativa { opacity: 1; transform: scale(1); }
+  .foto.ativa { opacity: 1; scale: 1; }
 
-  .controles-fotos { display: flex; align-items: center; gap: 8px; margin-top: -6px; }
+  .controles-fotos { display: flex; align-items: center; gap: 8px; margin-top: -2px; }
   .ponto {
     width: 26px;
     height: 26px;
@@ -167,6 +171,7 @@ const rotulos = {
   .pausa-fotos:hover { color: var(--papel); border-color: var(--ciano); }
   .pausa-fotos .i-continuar, .pausa-fotos.pausado .i-pausar { display: none; }
   .pausa-fotos.pausado .i-continuar { display: block; }
-  .perfil-profissional { font-size: 13px; line-height: 1.7; color: var(--nevoa); }
-  @media (max-width: 760px) { .fotos { max-width: 100%; } }
+  .perfil-profissional { font-size: 15px; line-height: 1.55; color: var(--nevoa); }
+  /* Acima de 900 px o quadro passa da borda da tela; legenda e controles não. */
+  @media (min-width: 900px) { .controles-fotos, .perfil-profissional { margin-right: 124px; } }
 </style>

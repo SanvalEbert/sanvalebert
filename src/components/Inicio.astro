@@ -3,14 +3,14 @@
 // Cada painel é um botão com foto; aberto, a foto ganha cor e os produtos aparecem (submenu).
 // No computador há sempre um painel aberto; em telas estreitas, viram faixas que abrem e fecham.
 // O título fica só para leitores de tela e buscadores. Sem JavaScript, tudo aparece aberto.
-import '@fontsource-variable/caveat/wght.css';
 import Base from '../layouts/Base.astro';
 import { endereco, link, menu, type Idioma, type Pagina } from '../data/site';
+import { fotoArea } from '../data/paineis';
 import { tr } from '../i18n/tr';
 import { t } from '../i18n/textos';
 
 interface Props { idioma: Idioma }
-interface Produto { nome: string; texto: string; /** Sem endereço, o produto aparece como espaço reservado (em breve). */ url?: string; /** Frase manuscrita: marca o produto em destaque. */ frase?: string }
+interface Produto { nome: string; texto: string; /** Sem endereço, o produto aparece como espaço reservado (em breve). */ url?: string; }
 
 const { idioma } = Astro.props;
 const txt = t(idioma);
@@ -32,14 +32,6 @@ const p = tr(idioma, {
   },
 }) as { caminhos: string; linhas: Record<string, string> };
 
-// Foto de cada painel. `foco` é a posição horizontal do rosto.
-const paineis: Record<string, { foto: string; foco: string }> = {
-  sobre: { foto: 'conversa-jaqueta-jeans-760.webp', foco: '46%' },
-  professores: { foto: 'sala-de-aula-760.webp', foco: '66%' },
-  pesquisa: { foto: 'painel-aplausos.webp', foco: '50%' },
-  servicos: { foto: 'painel-microfone.webp', foco: '52%' },
-  dicas: { foto: 'sanval-ebert.png', foco: '50%' },
-};
 const inicial = 'professores';
 
 const produtos: Record<string, Produto[]> = tr(idioma, {
@@ -51,7 +43,7 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       { nome: 'Resultados dos estudantes', texto: 'Projetos e premiações das equipes que orientei.', url: para('estudantes') },
     ],
     professores: [
-      { nome: 'Imersão gratuita', frase: 'Crie com IA. Transforme ensinando. Cresça como professor.', texto: '23, 24 e 25 de fevereiro, das 20h às 21h, online.', url: para('imersao') },
+      { nome: 'Imersão gratuita', texto: '23, 24 e 25 de fevereiro, das 20h às 21h, online.', url: para('imersao') },
     ],
     pesquisa: [
       { nome: 'Radar de Fomento', texto: 'Do edital aberto à proposta submetida.', url: para('pesquisa') },
@@ -76,7 +68,7 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       { nome: 'Student results', texto: 'Projects and awards of the teams I mentored.', url: para('estudantes') },
     ],
     professores: [
-      { nome: 'Free immersion', frase: 'Create with AI. Transform by teaching. Grow as a teacher.', texto: '23, 24 and 25 February, 8 pm to 9 pm (Brasília), online, in Portuguese.', url: para('imersao') },
+      { nome: 'Free immersion', texto: '23, 24 and 25 February, 8 pm to 9 pm (Brasília), online, in Portuguese.', url: para('imersao') },
     ],
     pesquisa: [
       { nome: 'Radar de Fomento', texto: 'From open call to submitted proposal.', url: para('pesquisa') },
@@ -101,7 +93,7 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       { nome: 'Resultados de los estudiantes', texto: 'Proyectos y premios de los equipos que orienté.', url: para('estudantes') },
     ],
     professores: [
-      { nome: 'Inmersión gratuita', frase: 'Cree con IA. Transforme enseñando. Crezca como docente.', texto: '23, 24 y 25 de febrero, de 20 h a 21 h (Brasilia), en línea, en portugués.', url: para('imersao') },
+      { nome: 'Inmersión gratuita', texto: '23, 24 y 25 de febrero, de 20 h a 21 h (Brasilia), en línea, en portugués.', url: para('imersao') },
     ],
     pesquisa: [
       { nome: 'Radar de Fomento', texto: 'De la convocatoria abierta a la propuesta enviada.', url: para('pesquisa') },
@@ -128,7 +120,7 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       <ul class="paineis">
         {menu.map((m) => (
           <li class="painel" data-painel={m}>
-            <img class="foto" src={endereco(`images/${paineis[m].foto}`)} width="760" height="950" alt="" decoding="async" fetchpriority={m === inicial ? 'high' : undefined} style={`object-position: ${paineis[m].foco} 0`} />
+            <img class="foto" src={endereco(`images/${fotoArea[m].arquivo}`)} width="760" height="950" alt="" decoding="async" fetchpriority={m === inicial ? 'high' : undefined} style={`object-position: ${fotoArea[m].foco}`} />
             <div class="corpo">
               <button type="button" class="caminho" aria-expanded="true" aria-controls={`produtos-${m}`} data-caminho>
                 <strong>{txt.menu[m]}</strong>
@@ -137,10 +129,9 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
               </button>
               <ul class="produtos" id={`produtos-${m}`}>
                 {produtos[m].map((x) => (
-                  <li class:list={[{ vitrine: x.frase }]}>
+                  <li>
                     {x.url ? (
                       <a class="produto" href={x.url}>
-                        {x.frase && <span class="mao">{x.frase}</span>}
                         <strong>{x.nome}</strong>
                         <span>{x.texto}</span>
                         <svg class="ir" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
@@ -228,18 +219,8 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
 
   .com-script .caminho[aria-expanded='false'] + .produtos { display: none; }
   .caminhos .produtos { display: grid; gap: 8px; padding: 0 10px 10px; }
-  .produto { position: relative; display: grid; gap: 2px; padding: 13px 54px 13px 18px; border-radius: 12px; background: rgba(5, 18, 31, .84); color: #fff; text-decoration: none; transition: background-color .2s, color .2s; }
-  .produto strong { font-size: 18px; line-height: 1.25; }
-  .produto span { font-size: 15px; line-height: 1.4; color: var(--m-100); transition: color .2s; }
-  .ir { position: absolute; right: 18px; top: 50%; margin-top: -11px; color: var(--marca); transition: transform .25s ease, color .2s; }
-  a.produto:hover, a.produto:focus-visible { background: var(--marca); color: var(--m-950); }
-  a.produto:hover span, a.produto:focus-visible span, a.produto:hover .ir, a.produto:focus-visible .ir { color: var(--m-950); }
-  a.produto:hover .ir { transform: translateX(5px); }
+  .produto { background: rgba(5, 18, 31, .84); }
   .reservado { padding-block: 10px; background: rgba(5, 18, 31, .6); }
-  .vitrine .produto { background: var(--marca); color: var(--m-950); padding-block: 18px; }
-  .vitrine .produto span, .vitrine .ir { color: var(--m-950); }
-  .vitrine .produto:hover, .vitrine .produto:focus-visible { background: var(--marca-clara); }
-  .produto .mao { font: 700 30px/1.02 'Caveat Variable', cursive; margin-bottom: 8px; text-wrap: balance; }
 
   /* Computador: painéis lado a lado, inclinados como a logomarca. A inclinação é desfeita
      em cada linha de texto, que assim acompanha a borda do painel. */
@@ -279,8 +260,6 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
     .com-script .produtos li:nth-child(4) { animation-delay: .38s; }
     .com-script .produtos li:nth-child(5) { animation-delay: .44s; }
     .com-script .produto { min-width: 300px; padding-block: 10px; }
-    .com-script .vitrine .produto { padding-block: 18px; }
-    .com-script .produto .mao { font-size: clamp(32px, 2.7vw, 40px); }
     @keyframes surgir { from { opacity: 0; translate: 0 18px; } }
   }
 

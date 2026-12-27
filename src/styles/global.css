@@ -21,11 +21,9 @@
   --fio: rgba(33, 196, 206, 0.22); /* linhas finas */
   --branco: #ffffff;
   --painel: var(--m-900);
-  --sans: 'Inter Variable', 'Inter', 'Aptos', 'Segoe UI', Arial, sans-serif;
 
   /* Tipografia */
-  --serifa: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
-  --mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  --sans: 'Inter Variable', 'Inter', 'Aptos', 'Segoe UI', Arial, sans-serif;
 
   /* Medidas */
   --largura: 1200px;
@@ -167,17 +165,15 @@ a:hover {
 /* Texto */
 
 .rotulo {
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.6;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--nevoa);
 }
 
 .apoio {
-  font-family: var(--mono);
-  font-size: 13px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 1.55;
   color: var(--nevoa);
 }
 
@@ -212,7 +208,7 @@ a:hover {
   padding: 15px 24px;
   text-decoration: none;
   font-family: var(--sans);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   border: 1px solid rgba(33, 196, 206, 0.45);
   border-radius: 10px;
@@ -238,17 +234,48 @@ a:hover {
 }
 
 .celula {
-  border: 1px solid var(--fio);
-  border-top: 1px solid rgba(33, 196, 206,.45);
-  padding: clamp(20px, 2.2vw, 28px);
+  padding: clamp(22px, 2.4vw, 32px);
   border-radius: 18px;
-  background: linear-gradient(145deg, rgba(12, 42, 67, .94), rgba(8, 27, 45, .96));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.025), 0 18px 38px rgba(0,0,0,.12);
-  transition: border-color .25s ease, box-shadow .25s ease;
+  background: var(--m-800);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 10px;
 }
+
+/* Linha de produto: o mesmo link na abertura e nas páginas internas. */
+.produtos-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.produto {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 13px 54px 13px 18px;
+  border-radius: 12px;
+  background: var(--m-800);
+  color: #fff;
+  text-decoration: none;
+  transition: background-color .2s, color .2s;
+}
+.produto strong { font-size: 18px; line-height: 1.25; }
+.produto span { font-size: 15px; line-height: 1.4; color: var(--m-100); transition: color .2s; }
+.produto .ir { position: absolute; right: 18px; top: 50%; margin-top: -11px; color: var(--marca); transition: transform .25s ease, color .2s; }
+a.produto:hover,
+a.produto:focus-visible { background: var(--marca); color: var(--m-950); }
+a.produto:hover span,
+a.produto:focus-visible span,
+a.produto:hover .ir,
+a.produto:focus-visible .ir { color: var(--m-950); }
+a.produto:hover .ir { transform: translateX(5px); }
+.produtos-lista .produto { padding: 20px 64px 20px 24px; }
+.produtos-lista .produto strong { font-size: clamp(19px, 1.7vw, 22px); }
+.produtos-lista .produto span { font-size: 16px; }
+.produtos-lista .produto .ir { right: 24px; }
 
 .valor {
   font-size: 40px;
@@ -321,12 +348,10 @@ a:hover {
 }
 
 .bloco-azul {
-  background: radial-gradient(ellipse at 100% 0%, rgba(18, 66, 99,.2), transparent 60%), linear-gradient(115deg, #0c2a43, #081b2d);
+  background: var(--m-700);
   color: var(--branco);
-  padding: clamp(24px, 4vw, 48px);
-  border: 1px solid rgba(33, 196, 206,.35);
+  padding: clamp(26px, 4vw, 52px);
   border-radius: 24px;
-  box-shadow: 0 20px 70px rgba(0,0,0,.2), inset 0 1px 0 rgba(33, 196, 206,.1);
 }
 
 .bloco-azul a:not(.botao) {
@@ -410,8 +435,8 @@ a:hover {
 }
 
 .titulo-pagina {
-  font-size: clamp(40px, 5.2vw, 72px);
-  line-height: 1.08;
+  font-size: clamp(38px, 4.4vw, 62px);
+  line-height: 1.06;
 }
 
 /* Botão de voltar ao topo */
@@ -473,14 +498,12 @@ body > header, body > main, body > footer { position: relative; z-index: 1; }
 h2 { line-height: 1.15; }
 h3 { line-height: 1.25; }
 p { text-wrap: pretty; }
-.rotulo { color: var(--nevoa); font-size: 11px; letter-spacing: .12em; }
 .rotulo.destaque { color: var(--ciano); }
 .abertura { color: #cfe0ec; line-height: 1.7; font-size: clamp(18px, 1.6vw, 21px); }
 .cabeca-secao { margin-bottom: 30px; }
 .celula h3 { font-size: clamp(21px, 2vw, 26px); }
-.celula:focus-within { border-color: rgba(33, 196, 206,.65); }
 .figura img { border-radius: 16px; border: 1px solid rgba(33, 196, 206,.2); }
-.figura figcaption { font-family: var(--sans); font-style: normal; color: var(--nevoa); font-size: 13px; line-height: 1.6; }
+.figura figcaption { font-family: var(--sans); font-style: normal; color: var(--nevoa); font-size: 15px; line-height: 1.55; }
 .registros { border-color: var(--fio); border-top-color: rgba(33, 196, 206,.5); }
 .registros li { padding: 22px 0; }
 .registros .nome { font-size: 20px; }
@@ -488,9 +511,6 @@ p { text-wrap: pretty; }
 .ao-topo { border-color: rgba(33, 196, 206,.6); border-radius: 12px; box-shadow: 0 0 24px rgba(33, 196, 206,.25); }
 a, input, select { -webkit-tap-highlight-color: rgba(33, 196, 206,.2); }
 input:focus-visible, select:focus-visible { outline-offset: 4px; }
-@media (hover: hover) {
-  .celula:hover { border-color: rgba(33, 196, 206,.45); box-shadow: 0 16px 48px rgba(0,0,0,.18), inset 0 1px 0 rgba(33, 196, 206,.08); }
-}
 @media (max-width:640px) {
   body::after { background-size: 48px 48px; opacity: .6; }
   .grade { gap: 20px; }
