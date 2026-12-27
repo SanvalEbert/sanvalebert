@@ -1,6 +1,6 @@
 ---
-// Página inicial em formato de portal: quem é, cinco botões que abrem os produtos de cada
-// caminho (submenus) e as fotos. Sem JavaScript, os submenus aparecem todos abertos.
+// Página inicial em formato de portal: cinco botões que abrem os produtos de cada
+// caminho (submenus) e as fotos. O título fica só para leitores de tela e buscadores. Sem JavaScript, os submenus aparecem todos abertos.
 import '@fontsource-variable/caveat/wght.css';
 import Base from '../layouts/Base.astro';
 import Carrossel from './Carrossel.astro';
@@ -19,24 +19,21 @@ const para = (p: Pagina, ancora = '') => link(p, idioma) + ancora;
 
 const p = tr(idioma, {
   pt: {
-    quem: 'Sanval Ebert, professor e pesquisador na Universidade SENAI CIMATEC',
     caminhos: 'Caminhos do portal',
     fotos: 'Fotos',
     linhas: { sobre: 'Trajetória, projetos e resultados', professores: 'Imersão gratuita e serviços de IA', pesquisa: 'Radar de Fomento e publicações', servicos: 'Palestras, treinamentos e propostas', dicas: 'Cursos e plataformas que recomendo' },
   },
   en: {
-    quem: 'Sanval Ebert, professor and researcher at SENAI CIMATEC University',
     caminhos: 'Portal sections',
     fotos: 'Photos',
     linhas: { sobre: 'Path, projects and results', professores: 'Free immersion and AI services', pesquisa: 'Radar de Fomento and publications', servicos: 'Talks, training and proposals', dicas: 'Courses and platforms I recommend' },
   },
   es: {
-    quem: 'Sanval Ebert, profesor e investigador en la Universidad SENAI CIMATEC',
     caminhos: 'Caminos del portal',
     fotos: 'Fotos',
     linhas: { sobre: 'Trayectoria, proyectos y resultados', professores: 'Inmersión gratuita y servicios de IA', pesquisa: 'Radar de Fomento y publicaciones', servicos: 'Charlas, formaciones y propuestas', dicas: 'Cursos y plataformas que recomiendo' },
   },
-}) as { quem: string; caminhos: string; fotos: string; linhas: Record<string, string> };
+}) as { caminhos: string; fotos: string; linhas: Record<string, string> };
 
 const produtos: Record<string, Produto[]> = tr(idioma, {
   pt: {
@@ -118,15 +115,11 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
     ],
   },
 });
-// O retrato já aparece no topo da página.
-const [retrato, ...galeria] = fotos;
 ---
 
 <Base idioma={idioma} pagina="inicio" titulo={i.titulo} descricao={i.descricao}>
   <section class="portal conteudo">
-    <img class="retrato" src={endereco(retrato.arquivo)} width="84" height="84" alt={retrato.alt[idioma]} />
-    <p class="quem">{p.quem}</p>
-    <h1>{i.chamada[0]} <span class="risco">{i.chamada[1]}<svg viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden="true"><path d="M1 7C22 2 60 1 99 5 70 5 40 7 22 11" /></svg></span></h1>
+    <h1 class="so-leitor">{i.titulo}</h1>
     <nav class="caminhos" aria-label={p.caminhos} data-caminhos>
       <ul>
         {menu.map((m) => (
@@ -163,7 +156,7 @@ const [retrato, ...galeria] = fotos;
 
   <section class="conteudo galeria">
     <Carrossel idioma={idioma} rotulo={p.fotos} modo="cartoes" automatico={5000}>
-      {galeria.map((f) => <li><img src={endereco(f.arquivo)} width={f.largura} height={f.altura} alt={f.alt[idioma]} style={`object-position: ${f.foco}`} loading="lazy" decoding="async" /></li>)}
+      {fotos.map((f, n) => <li><img src={endereco(f.arquivo)} width={f.largura} height={f.altura} alt={f.alt[idioma]} style={`object-position: ${f.foco}`} loading={n < 3 ? 'eager' : 'lazy'} decoding="async" /></li>)}
     </Carrossel>
   </section>
 </Base>
@@ -188,15 +181,9 @@ const [retrato, ...galeria] = fotos;
 </script>
 
 <style>
-  .portal { min-height: calc(82svh - 92px); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-block: 28px 36px; }
-  .retrato { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; object-position: 50% 12%; border: 2px solid var(--marca); }
-  .quem { margin-top: 14px; font-size: 17px; color: var(--m-100); }
-  h1 { max-width: none; margin-top: 10px; font-size: clamp(34px, 4vw, 56px); line-height: 1.12; text-wrap: balance; }
-  .risco { position: relative; display: inline-block; white-space: nowrap; }
-  .risco svg { position: absolute; left: -2%; bottom: -.16em; width: 104%; height: .24em; overflow: visible; }
-  .risco path { fill: none; stroke: var(--marca); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .portal { padding-block: 28px 24px; }
+  .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  .caminhos { width: 100%; margin-top: 40px; text-align: left; }
   .caminhos ul { list-style: none; margin: 0; padding: 0; }
   /* Os cinco botões formam a primeira linha; o submenu aberto ocupa a linha de baixo, inteira. */
   .caminhos > ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
@@ -225,9 +212,7 @@ const [retrato, ...galeria] = fotos;
   .galeria img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; }
 
   @media (max-width: 960px) {
-    .portal { justify-content: flex-start; min-height: 0; padding-block: 24px 32px; }
-    .quem { font-size: 16px; }
-    .caminhos { margin-top: 28px; }
+    .portal { padding-block: 20px 24px; }
     .caminhos > ul { grid-template-columns: minmax(0, 1fr); gap: 10px; }
     /* Em uma coluna, cada submenu abre logo abaixo do próprio botão. */
     .caminho, .caminhos .produtos { order: 0; }

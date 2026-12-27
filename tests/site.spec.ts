@@ -556,6 +556,8 @@ test('abertura: cinco botões abrem os produtos, um submenu por vez, sem campo d
   ] as [string, string, string[]][]) {
     await abrir(page, rota);
     await expect(page.locator('main input')).toHaveCount(0);
+    // Os botões são a primeira coisa visível da página.
+    expect((await page.locator('[data-caminhos]').boundingBox())!.y).toBeLessThan(140);
     await expect(page.locator('#menu-principal')).toHaveCount(0);
     const caminhos = page.getByRole('navigation', { name: nav });
     await expect(caminhos.getByRole('button')).toHaveCount(5);
@@ -607,7 +609,7 @@ test('abertura sem JavaScript mostra todos os produtos', async ({ browser }) => 
 test('abertura traz o carrossel com as fotos de Sanval', async ({ page }) => {
   await abrir(page, '/');
   const carrossel = page.getByRole('region', { name: 'Fotos', exact: true });
-  await expect(carrossel.locator('img')).toHaveCount(4);
+  await expect(carrossel.locator('img')).toHaveCount(5);
   for (const img of await carrossel.locator('img').all()) await expect(img).toHaveAttribute('alt', /Sanval Ebert/);
   await expect(carrossel.getByRole('button', { name: 'Pausar a passagem automática' })).toBeVisible();
 });
