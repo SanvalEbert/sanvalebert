@@ -22,7 +22,7 @@ const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.include
  <div class="barra">
   <div class="conteudo linha">
    <a class="identidade" href={link('inicio', idioma)} title={tr(idioma, { pt: 'Ir para o início', en: 'Go to home', es: 'Ir al inicio' })}>
-    <Logo compactoNoCelular prioridade alt={tr(idioma, { pt: 'Sanval Ebert — Educação, pesquisa, tecnologia e empreendedorismo', en: 'Sanval Ebert — Education, research, technology and entrepreneurship', es: 'Sanval Ebert — Educación, investigación, tecnología y emprendimiento' })} />
+    <Logo compactoNoCelular prioridade alt={tr(idioma, { pt: 'Sanval Ebert — Educação, pesquisa, tecnologia e negócios', en: 'Sanval Ebert — Education, research, technology and business', es: 'Sanval Ebert — Educación, investigación, tecnología y negocios' })} />
    </a>
    {comMenu && <nav class="menu" id="menu-principal" aria-label={txt.site.menuPrincipal}>
     {menu.map(item => <a href={destino(item)} class={item === 'professores' ? 'chamada' : undefined} aria-current={atual(item) ? 'page' : undefined}>{item === 'professores' && <span class="ponto" aria-hidden="true"></span>}{txt.menu[item]}</a>
@@ -151,7 +151,7 @@ const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.include
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .menu-botao { display: none; }
 /* Com espaço, a marca cresce para o descritor de duas linhas ficar legível. */
-@media (min-width: 1360px) { .identidade { font-size: 50px; } }
+@media (min-width: 1360px) { .identidade { font-size: 46px; } }
 @media (min-width: 761px) { .sem-menu .identidade { font-size: 58px; } }
 @media (max-width: 1240px) {
   .linha { grid-template-columns: 1fr auto; }
