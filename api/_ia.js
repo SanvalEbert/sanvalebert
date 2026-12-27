@@ -14,10 +14,18 @@ export function provedorIA(req, modelo = 'gpt-6-luna') {
   return null;
 }
 
-// Segunda opção do assistente San: se o AI Gateway recusar o pedido, usa a OpenAI direta, quando há chave.
-export function provedorReserva(atual, modelo = 'gpt-6-luna') {
-  if (!atual || atual.origem === 'openai' || !process.env.OPENAI_API_KEY) return null;
-  return { url: 'https://api.openai.com/v1/responses', chave: process.env.OPENAI_API_KEY, modelo, origem: 'openai' };
+// Claude para o assistente San, com o modelo trocável pela variável CLAUDE_MODELO_SAN.
+// Sem ANTHROPIC_API_KEY, segue a ordem de provedorIA.
+export function provedorSan(req) {
+  if (process.env.ANTHROPIC_API_KEY) {
+    return {
+      url: 'https://api.anthropic.com/v1/messages',
+      chave: process.env.ANTHROPIC_API_KEY,
+      modelo: process.env.CLAUDE_MODELO_SAN || 'claude-opus-5-6',
+      origem: 'anthropic',
+    };
+  }
+  return provedorIA(req);
 }
 
 // Claude (Anthropic) para o serviço de planejamento: Opus no plano das aulas e Sonnet nos recursos,

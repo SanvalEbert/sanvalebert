@@ -95,7 +95,7 @@ Não autorizar `SELECT` genérico para `anon`. A administração deve passar por
 ## 6. Prestadores, responsabilidade e retenção
 
 - Vercel: hospedagem e analytics.
-- OpenAI: processamento de mensagens ao assistente San, por solicitação do usuário; não misturar conteúdo das conversas com cadastro.
+- Anthropic: processamento de mensagens ao assistente San, por solicitação do usuário; não misturar conteúdo das conversas com cadastro.
 - WhatsApp: comunicação iniciada pelo próprio interessado.
 - Supabase e Google: **participarão somente após implementação do cadastro**. Revisar localização regional, transferências internacionais, contratos e retenção de cada fornecedor.
 - Dados vinculados a interesses deverão ser eliminados quando não forem mais necessários, resguardadas obrigações de conservação. Documentar retenção antes de iniciar coleta.
