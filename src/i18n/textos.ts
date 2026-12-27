@@ -60,7 +60,7 @@ const pt = {
     destaquesTitulo: 'Conquistas e participações recentes',
     noticiasRotulo: 'Para aprender',
     noticiasTitulo: 'Dicas e treinamentos',
-    noticiasTexto: 'Plataformas que recomendo para profissionais e estudantes ampliarem suas habilidades em tecnologias emergentes, do primeiro curso à certificação.',
+    noticiasTexto: 'Cursos e plataformas que recomendo para profissionais e estudantes ampliarem suas habilidades em tecnologias emergentes, do primeiro curso à certificação.',
     noticiasElo: 'Acessar',
   },
   rodape: {
@@ -127,7 +127,7 @@ const en: Textos = {
     destaquesTitulo: 'Recent achievements and appearances',
     noticiasRotulo: 'To learn',
     noticiasTitulo: 'Tips and training',
-    noticiasTexto: 'Platforms I recommend for professionals and students to build skills in emerging technologies, from a first course to certification.',
+    noticiasTexto: 'Courses and platforms I recommend for professionals and students to build skills in emerging technologies, from a first course to certification.',
     noticiasElo: 'Visit',
   },
   rodape: {
@@ -192,7 +192,7 @@ const es: Textos = {
     destaquesTitulo: 'Logros y participaciones recientes',
     noticiasRotulo: 'Para aprender',
     noticiasTitulo: 'Consejos y formación',
-    noticiasTexto: 'Plataformas que recomiendo para que profesionales y estudiantes amplíen sus habilidades en tecnologías emergentes, desde el primer curso hasta la certificación.',
+    noticiasTexto: 'Cursos y plataformas que recomiendo para que profesionales y estudiantes amplíen sus habilidades en tecnologías emergentes, desde el primer curso hasta la certificación.',
     noticiasElo: 'Acceder',
   },
   rodape: {

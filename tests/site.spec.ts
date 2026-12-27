@@ -114,7 +114,7 @@ test('a versão em espanhol traduz a abertura, Sobre mí, Consejos e o San', asy
   await expect(page.getByRole('region', { name: 'Destacados', exact: true })).toContainText('BATV');
   await abrir(page, '/es/consejos/');
   await expect(page.getByRole('heading', { level: 1, name: 'Consejos y formación' })).toBeVisible();
-  await expect(page.getByRole('article', { name: /Estudie en la Universidad SENAI CIMATEC/ })).toBeVisible();
+  await expect(page.getByRole('article', { name: /Grado en computación en la Universidad SENAI CIMATEC/ })).toBeVisible();
 });
 
 test('inscrição na própria página: valida, envia e mostra o link do grupo', async ({ page }) => {
@@ -272,6 +272,14 @@ test('menu tem os cinco itens na ordem definida e leva a páginas existentes, no
   }
 });
 
+test('página da imersão não repete o menu do portal e oferece a volta ao início', async ({ page }) => {
+  for (const [rota, nome, inicio] of [['/ia-para-professores/imersao/', 'Início', '/'], ['/en/ai-for-teachers/immersion/', 'Home', '/en/'], ['/es/ia-para-docentes/inmersion/', 'Inicio', '/es/']]) {
+    await abrir(page, rota);
+    await expect(page.locator('#menu-principal, [data-menu-botao]')).toHaveCount(0);
+    await expect(page.locator('.portal-header').getByRole('link', { name: nome, exact: true })).toHaveAttribute('href', inicio);
+  }
+});
+
 test('botão Menu abre, fecha com Esc e devolve o foco', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
   await abrir(page, '/pesquisa/');
@@ -319,8 +327,6 @@ test('página da imersão traz o título aprovado, as datas, as três noites e a
   // O convite do grupo só aparece depois da inscrição.
   expect(await page.content()).not.toContain('chat.whatsapp.com');
   await expect(page.locator('main')).not.toContainText(/mentoria/i);
-  // Destaque do item no menu.
-  await expect(page.locator('.portal-header .menu a.chamada')).toHaveAttribute('aria-current', 'page');
   await expect(page.locator('main a[href*="professor-ia-eosin"]')).toHaveCount(0);
   await expect(page.locator('main')).toContainText('Prêmio Innpulse Bahia 2026');
   await expect(page.getByRole('link', { name: 'Adicionar as três aulas à agenda' })).toHaveAttribute('href', '/agenda/imersao-ia-fevereiro-2027.ics');
@@ -704,15 +710,16 @@ test('dicas e treinamentos mostram as quatro notas de curadoria com link de aces
 
 test('cartão da Universidade SENAI CIMATEC destaca os cursos de computação', async ({ page }) => {
   await abrir(page, '/dicas/');
-  const uni = page.getByRole('article', { name: /Estude na Universidade SENAI CIMATEC/ });
+  const uni = page.getByRole('article', { name: /Graduação em computação na Universidade SENAI CIMATEC/ });
   await expect(uni).toBeVisible();
-  await expect(uni).toContainText('Eu recomendo.');
+  await expect(uni).toContainText('Eu recomendo!');
   await expect(uni).toContainText('IGC 5');
   await expect(uni).toContainText('CPC 5');
   const cursos = uni.getByRole('link', { name: /Conhecer o curso/ });
   await expect(cursos).toHaveCount(2);
   await expect(cursos.nth(0)).toContainText('Engenharia de Computação');
   await expect(cursos.nth(1)).toContainText('Ciência de Dados e Inteligência Artificial');
+  await expect(cursos.nth(1)).toContainText('EAD e semipresencial');
   for (const nome of ['Todos os cursos', 'Pós-graduação', 'Extensão']) {
     await expect(uni.getByRole('link', { name: new RegExp(nome) })).toHaveAttribute('href', /^https:\/\/universidadesenaicimatec\.edu\.br\//);
   }

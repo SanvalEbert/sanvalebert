@@ -15,13 +15,13 @@ export interface Curso {
 
 export const universidade = {
   nome: 'Universidade SENAI CIMATEC',
-  rotulo: { pt: 'Graduação em computação', en: 'Computing degrees', es: 'Grado en computación' } satisfies Texto,
+  rotulo: { pt: 'Minha recomendação', en: 'My recommendation', es: 'Mi recomendación' } satisfies Texto,
   titulo: {
-    pt: 'Estude na Universidade SENAI CIMATEC.',
-    en: 'Study at SENAI CIMATEC University.',
-    es: 'Estudie en la Universidad SENAI CIMATEC.',
+    pt: 'Graduação em computação na Universidade SENAI CIMATEC',
+    en: 'Computing degrees at SENAI CIMATEC University',
+    es: 'Grado en computación en la Universidad SENAI CIMATEC',
   } satisfies Texto,
-  recomendo: { pt: 'Eu recomendo.', en: 'I recommend it.', es: 'Yo la recomiendo.' } satisfies Texto,
+  recomendo: { pt: 'Eu recomendo!', en: 'I recommend it!', es: '¡Yo lo recomiendo!' } satisfies Texto,
   resumo: {
     pt: 'Formação de excelência dentro de um dos maiores centros de tecnologia e inovação do país.',
     en: 'Excellent education inside one of Brazil’s largest technology and innovation centers.',
@@ -55,7 +55,7 @@ export const universidade = {
     },
     {
       nome: { pt: 'Ciência de Dados e Inteligência Artificial', en: 'Data Science and Artificial Intelligence', es: 'Ciencia de Datos e Inteligencia Artificial' },
-      formato: { pt: 'EAD', en: 'Online', es: 'A distancia' },
+      formato: { pt: 'EAD e semipresencial', en: 'Online and blended', es: 'A distancia y semipresencial' },
       duracao: { pt: '4 anos', en: '4 years', es: '4 años' },
       url: 'https://www.universidadesenaicimatec.edu.br/en/curso/data-science-and-artificial-intelligence-ead/',
     },

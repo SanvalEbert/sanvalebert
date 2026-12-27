@@ -1,5 +1,6 @@
 ---
 // Dicas e treinamentos: cursos da Universidade SENAI CIMATEC e plataformas recomendadas.
+import '@fontsource-variable/caveat/wght.css';
 import { tr } from '../i18n/tr';
 import Base from '../layouts/Base.astro';
 import type { Idioma } from '../data/site';
@@ -18,13 +19,14 @@ const i = t(idioma).inicio;
   <section class="conteudo secao" aria-labelledby="dicas-titulo">
     <div class="cabeca-secao">
       <p class="rotulo destaque">{i.noticiasRotulo}</p>
-      <h1 id="dicas-titulo" class="titulo-pagina">{i.noticiasTitulo}</h1>
+      <h1 id="dicas-titulo" class="titulo-pagina">{i.noticiasTitulo} <span class="mao">{tr(idioma, { pt: 'do professor Sanval', en: 'from Professor Sanval', es: 'del profesor Sanval' })}</span></h1>
       <p class="apoio nota">{i.noticiasTexto}</p>
     </div>
     <article class="universidade" aria-labelledby="uni-titulo">
       <div class="uni-intro">
         <p class="rotulo destaque">{uni.rotulo[idioma]}</p>
-        <h2 id="uni-titulo">{uni.titulo[idioma]} <span class="uni-recomendo">{uni.recomendo[idioma]}</span></h2>
+        <h2 id="uni-titulo">{uni.titulo[idioma]} </h2>
+        <p class="mao uni-recomendo">{uni.recomendo[idioma]}</p>
         <p class="uni-resumo">{uni.resumo[idioma]}</p>
         <dl class="uni-indicadores">
           {uni.indicadores.map((d) => <div><dt>{d.valor}</dt><dd>{d.texto[idioma]}</dd></div>)}
@@ -86,7 +88,11 @@ const i = t(idioma).inicio;
   .uni-intro { display: flex; flex-direction: column; gap: 16px; }
   .universidade h2 { font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -.02em; }
   .uni-resumo { color: #cfe0ec; font-size: 17px; line-height: 1.65; max-width: 34em; }
-  .uni-recomendo { display: block; color: var(--ciano); }
+  .mao { font-family: 'Caveat Variable', cursive; font-weight: 600; letter-spacing: 0; color: var(--ciano); }
+  h1 .mao { display: block; font-size: 1.05em; line-height: 1; }
+  .uni-recomendo { align-self: flex-start; font-size: clamp(38px, 4vw, 52px); line-height: 1; transform: rotate(-3deg); }
+  /* Risco à mão sob a recomendação. */
+  .uni-recomendo::after { content: ""; display: block; height: 8px; border-bottom: 3px solid currentColor; border-radius: 0 0 60% 40% / 0 0 100% 60%; }
   .uni-indicadores { margin: 8px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   .uni-indicadores div { padding-top: 14px; border-top: 1px solid rgba(33, 196, 206, .35); }
   .uni-indicadores dt { font-size: clamp(30px, 3vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--papel); }

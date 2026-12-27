@@ -3,6 +3,7 @@
 // Ao rolar, a barra fica mais baixa e a marca encolhe, sempre visível à esquerda.
 // Em telas de até 1240 px, o menu fica atrás do botão Menu. Sem JavaScript, ele aparece aberto.
 // Na página inicial os cinco caminhos já são os botões da abertura, e o menu não se repete.
+// A imersão é uma página de inscrição: no lugar do menu, só a volta ao início.
 // A barra é fixa; o elemento header reserva a altura inicial, para o conteúdo não pular.
 import { codigoHtml, endereco, grupos, idiomas, link, menu, nomeIdioma, paginas, type Idioma, type Pagina } from '../data/site';
 import { tr } from '../i18n/tr';
@@ -11,7 +12,7 @@ import Logo from './Logo.astro';
 interface Props { idioma: Idioma; pagina: Pagina }
 const { idioma, pagina } = Astro.props;
 const txt = t(idioma);
-const comMenu = pagina !== 'inicio';
+const comMenu = pagina !== 'inicio' && pagina !== 'imersao';
 // Por enquanto, Para professores leva direto à imersão, o único serviço divulgado.
 const destino = (item: Pagina) => link(item === 'professores' ? 'imersao' : item, idioma);
 // Item do menu marcado como atual: a própria página ou uma página que pertence a ele.
@@ -28,6 +29,7 @@ const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.include
     )}
    </nav>}
    <div class="lado">
+   {pagina === 'imersao' && <a class="ao-inicio" href={link('inicio', idioma)}><span aria-hidden="true">←</span> {tr(idioma, { pt: 'Início', en: 'Home', es: 'Inicio' })}</a>}
    <a class="conta-chip" data-conta-chip hidden href={link('planejamentoTeste', idioma)} data-rotulo={tr(idioma, { pt: 'Meu painel — conectado como', en: 'My workspace — signed in as', es: 'Mi panel — conectado como' })}>
     <span class="iniciais" aria-hidden="true" data-conta-iniciais></span>
     <span class="nome-conta" data-conta-nome></span>
@@ -134,6 +136,8 @@ const atual = (item: Pagina) => item === pagina || Boolean(grupos[item]?.include
 .chamada .ponto { width: 7px; height: 7px; border-radius: 50%; background: #05121f; animation: pulsar 2.4s ease-in-out infinite; }
 @keyframes pulsar { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 .lado { justify-self: end; display: flex; align-items: center; gap: 14px; }
+.ao-inicio { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-size: 14px; font-weight: 500; text-decoration: none; white-space: nowrap; }
+.ao-inicio:hover { color: var(--ciano); }
 .conta-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 1px solid rgba(33, 196, 206, .4); text-decoration: none; font-family: var(--mono); font-size: 12px; color: var(--papel); min-height: 36px; }
 .conta-chip[hidden] { display: none; }
 .conta-chip:hover, .conta-chip:focus-visible { border-color: var(--ciano); color: var(--ciano); }
