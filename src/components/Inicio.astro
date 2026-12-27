@@ -1,10 +1,10 @@
 ---
-// Página inicial em formato de portal: cinco botões que abrem os produtos de cada
-// caminho (submenus) e as fotos. O título fica só para leitores de tela e buscadores. Sem JavaScript, os submenus aparecem todos abertos.
+// Página inicial em formato de portal: cinco painéis inclinados, no ângulo da logomarca.
+// Cada painel é um botão com foto; aberto, a foto ganha cor e os produtos aparecem (submenu).
+// No computador há sempre um painel aberto; em telas estreitas, viram faixas que abrem e fecham.
+// O título fica só para leitores de tela e buscadores. Sem JavaScript, tudo aparece aberto.
 import '@fontsource-variable/caveat/wght.css';
 import Base from '../layouts/Base.astro';
-import Carrossel from './Carrossel.astro';
-import { fotos } from '../data/fotos';
 import { endereco, link, menu, type Idioma, type Pagina } from '../data/site';
 import { tr } from '../i18n/tr';
 import { t } from '../i18n/textos';
@@ -20,20 +20,27 @@ const para = (p: Pagina, ancora = '') => link(p, idioma) + ancora;
 const p = tr(idioma, {
   pt: {
     caminhos: 'Caminhos do portal',
-    fotos: 'Fotos',
     linhas: { sobre: 'Trajetória, pesquisas e resultados', professores: 'Imersão gratuita', pesquisa: 'Radar de Fomento', servicos: 'Palestras, treinamentos, workshops e consultoria', dicas: 'Cursos e plataformas que recomendo' },
   },
   en: {
     caminhos: 'Portal sections',
-    fotos: 'Photos',
     linhas: { sobre: 'Path, research and results', professores: 'Free immersion', pesquisa: 'Radar de Fomento', servicos: 'Talks, training, workshops and consulting', dicas: 'Courses and platforms I recommend' },
   },
   es: {
     caminhos: 'Caminos del portal',
-    fotos: 'Fotos',
     linhas: { sobre: 'Trayectoria, investigación y resultados', professores: 'Inmersión gratuita', pesquisa: 'Radar de Fomento', servicos: 'Charlas, formaciones, talleres y consultoría', dicas: 'Cursos y plataformas que recomiendo' },
   },
-}) as { caminhos: string; fotos: string; linhas: Record<string, string> };
+}) as { caminhos: string; linhas: Record<string, string> };
+
+// Foto de cada painel. `foco` é a posição horizontal do rosto.
+const paineis: Record<string, { foto: string; foco: string }> = {
+  sobre: { foto: 'conversa-jaqueta-jeans-760.webp', foco: '46%' },
+  professores: { foto: 'sala-de-aula-760.webp', foco: '66%' },
+  pesquisa: { foto: 'painel-aplausos.webp', foco: '50%' },
+  servicos: { foto: 'painel-microfone.webp', foco: '52%' },
+  dicas: { foto: 'sanval-ebert.png', foco: '50%' },
+};
+const inicial = 'professores';
 
 const produtos: Record<string, Produto[]> = tr(idioma, {
   pt: {
@@ -115,114 +122,179 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
 ---
 
 <Base idioma={idioma} pagina="inicio" titulo={i.titulo} descricao={i.descricao}>
-  <section class="portal conteudo">
+  <section class="portal">
     <h1 class="so-leitor">{i.titulo}</h1>
-    <nav class="caminhos" aria-label={p.caminhos} data-caminhos>
-      <ul>
+    <nav class="caminhos" aria-label={p.caminhos} data-caminhos data-inicial={inicial}>
+      <ul class="paineis">
         {menu.map((m) => (
-          <li>
-            <button type="button" class:list={['caminho', { foco: m === 'professores' }]} aria-expanded="true" aria-controls={`produtos-${m}`} data-caminho>
-              <strong>{txt.menu[m]}</strong>
-              <span>{p.linhas[m]}</span>
-              <svg class="seta" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-            </button>
-            <ul class="produtos" id={`produtos-${m}`}>
-              {produtos[m].map((x) => (
-                <li class:list={[{ vitrine: x.frase }]}>
-                  {x.url ? (
-                    <a class="produto" href={x.url}>
-                      <strong>{x.nome}</strong>
-                      {x.frase && <span class="mao">{x.frase}</span>}
-                      <span>{x.texto}</span>
-                    </a>
-                  ) : (
-                    <div class="produto reservado"><strong>{x.nome}</strong><span>{x.texto}</span></div>
-                  )}
-                </li>
-              ))}
-            </ul>
+          <li class="painel" data-painel={m}>
+            <img class="foto" src={endereco(`images/${paineis[m].foto}`)} width="760" height="950" alt="" decoding="async" fetchpriority={m === inicial ? 'high' : undefined} style={`object-position: ${paineis[m].foco} 0`} />
+            <div class="corpo">
+              <button type="button" class="caminho" aria-expanded="true" aria-controls={`produtos-${m}`} data-caminho>
+                <strong>{txt.menu[m]}</strong>
+                <span class="linha">{p.linhas[m]}</span>
+                <svg class="sinal" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2v16M2 10h16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+              </button>
+              <ul class="produtos" id={`produtos-${m}`}>
+                {produtos[m].map((x) => (
+                  <li class:list={[{ vitrine: x.frase }]}>
+                    {x.url ? (
+                      <a class="produto" href={x.url}>
+                        {x.frase && <span class="mao">{x.frase}</span>}
+                        <strong>{x.nome}</strong>
+                        <span>{x.texto}</span>
+                        <svg class="ir" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      </a>
+                    ) : (
+                      <div class="produto reservado"><strong>{x.nome}</strong><span>{x.texto}</span></div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </li>
         ))}
       </ul>
     </nav>
     <script is:inline>
-      // Fecha os submenus antes de a página ser desenhada.
+      // Fecha os submenus antes de a página ser desenhada; no computador, um painel já começa aberto.
       (() => {
         const nav = document.querySelector('[data-caminhos]');
+        const largo = matchMedia('(min-width: 1200px)').matches;
         nav.classList.add('com-script');
-        nav.querySelectorAll('[data-caminho]').forEach((b) => b.setAttribute('aria-expanded', 'false'));
+        nav.querySelectorAll('[data-painel]').forEach((li) => {
+          const aberto = largo && li.dataset.painel === nav.dataset.inicial;
+          li.querySelector('[data-caminho]').setAttribute('aria-expanded', String(aberto));
+        });
       })();
     </script>
-  </section>
-
-  <section class="conteudo galeria">
-    <Carrossel idioma={idioma} rotulo={p.fotos} modo="cartoes" automatico={5000}>
-      {fotos.map((f, n) => <li><img src={endereco(f.arquivo)} width={f.largura} height={f.altura} alt={f.alt[idioma]} style={`object-position: ${f.foco}`} loading={n < 3 ? 'eager' : 'lazy'} decoding="async" /></li>)}
-    </Carrossel>
   </section>
 </Base>
 
 <script>
-  // Um submenu aberto por vez. Esc fecha e devolve o foco ao botão.
+  // Um painel aberto por vez. No computador, o mouse também abre e sempre há um aberto;
+  // em telas estreitas, o toque abre e fecha, e Esc fecha e devolve o foco ao botão.
   const nav = document.querySelector<HTMLElement>('[data-caminhos]');
   if (nav) {
+    const largo = matchMedia('(min-width: 1200px)');
     const botoes = [...nav.querySelectorAll<HTMLButtonElement>('[data-caminho]')];
     const abrir = (alvo: HTMLButtonElement | null) => botoes.forEach((b) => b.setAttribute('aria-expanded', String(b === alvo)));
     const aberto = () => botoes.find((b) => b.getAttribute('aria-expanded') === 'true');
-    botoes.forEach((b) => b.addEventListener('click', () => {
-      abrir(aberto() === b ? null : b);
-      // No celular, a lista abre abaixo do botão: garante que ela apareça na tela.
-      if (aberto() === b) document.getElementById(b.getAttribute('aria-controls')!)?.scrollIntoView({ block: 'nearest' });
-    }));
+    let espera = 0;
+    botoes.forEach((b) => {
+      const painel = b.closest<HTMLElement>('[data-painel]')!;
+      b.addEventListener('click', () => {
+        window.clearTimeout(espera);
+        abrir(aberto() === b && !largo.matches ? null : b);
+        if (aberto() === b && !largo.matches) painel.scrollIntoView({ block: 'nearest' });
+      });
+      // A pequena espera evita abrir painéis quando o mouse só está de passagem.
+      painel.addEventListener('pointerenter', (e) => {
+        window.clearTimeout(espera);
+        if (e.pointerType === 'mouse' && largo.matches && aberto() !== b) espera = window.setTimeout(() => abrir(b), 110);
+      });
+      painel.addEventListener('pointerleave', () => window.clearTimeout(espera));
+    });
     nav.addEventListener('keydown', (e) => {
       const b = aberto();
-      if (e.key === 'Escape' && b) { abrir(null); b.focus(); }
+      if (e.key === 'Escape' && b && !largo.matches) { abrir(null); b.focus(); }
+    });
+    largo.addEventListener('change', () => {
+      if (largo.matches && !aberto()) abrir(nav.querySelector<HTMLButtonElement>(`[data-painel="${nav.dataset.inicial}"] [data-caminho]`));
     });
   }
 </script>
 
 <style>
-  .portal { padding-block: 28px 24px; }
   .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-
   .caminhos ul { list-style: none; margin: 0; padding: 0; }
-  /* Os cinco botões formam a primeira linha; o submenu aberto ocupa a linha de baixo, inteira. */
-  .caminhos > ul { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-  .caminhos > ul > li { display: contents; }
-  .caminho { order: 1; position: relative; display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 44px; border-radius: 18px; background: var(--m-800); border: 1px solid var(--m-700); color: #fff; font: inherit; text-align: left; cursor: pointer; transition: background-color .2s, border-color .2s; }
-  .caminho:hover, .caminho[aria-expanded='true'] { background: var(--m-700); border-color: var(--marca); }
-  .caminho strong { font-size: 18px; line-height: 1.25; }
-  .caminho span { font-size: 15px; line-height: 1.4; color: var(--m-100); }
-  .caminho .seta { position: absolute; right: 16px; bottom: 14px; color: var(--marca); transition: transform .2s; }
-  .caminho[aria-expanded='true'] .seta { transform: rotate(180deg); }
-  .caminho.foco { background: var(--marca); border-color: var(--marca); color: var(--m-950); }
-  .caminho.foco span, .caminho.foco .seta { color: var(--m-900); }
-  .caminho.foco:hover, .caminho.foco[aria-expanded='true'] { background: var(--marca-clara); }
 
-  .caminhos .produtos { order: 2; grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; padding: 12px; border: 1px solid var(--m-700); border-radius: 22px; background: var(--m-950); }
+  /* Base: faixas empilhadas (celular, tablet e navegação sem JavaScript). */
+  .portal { padding: 14px var(--margem) 48px; }
+  .caminhos .paineis { display: grid; gap: 10px; max-width: 760px; margin-inline: auto; }
+  /* `clip`, e não `hidden`: o painel não pode rolar por dentro quando um link recebe foco. */
+  .painel { position: relative; overflow: clip; isolation: isolate; border-radius: 18px; background: var(--m-800); scroll-margin: 84px 0 12px; }
+  .foto { position: absolute; z-index: -2; top: 0; right: 0; width: 46%; height: 100%; max-width: none; object-fit: cover; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
+  /* Camada azul: deixa a foto em um tom só, o da logomarca, até o painel abrir. */
+  .painel::before { content: ""; position: absolute; inset: 0; z-index: -1; background: #17688f; mix-blend-mode: color; transition: opacity .5s ease; pointer-events: none; }
+  .painel:has([aria-expanded='true'])::before { opacity: .22; }
+
+  .caminho { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; width: 100%; min-height: clamp(104px, calc((100svh - 150px) / 5), 132px); padding: 14px 47% 14px 20px; border: 0; background: none; color: #fff; font: inherit; text-align: left; cursor: pointer; }
+  .caminho strong { font-size: 21px; line-height: 1.15; letter-spacing: -.01em; }
+  .caminho .linha { font-size: 14.5px; line-height: 1.35; color: var(--m-100); }
+  .sinal { position: absolute; right: 14px; bottom: 14px; box-sizing: content-box; padding: 9px; border-radius: 50%; background: var(--marca); color: var(--m-950); transition: transform .35s ease; }
+  .caminho[aria-expanded='true'] .sinal { transform: rotate(45deg); }
+  .caminho:focus-visible { outline: 3px solid var(--marca-clara); outline-offset: -4px; border-radius: 18px; }
+
   .com-script .caminho[aria-expanded='false'] + .produtos { display: none; }
-  .produtos li { flex: 1 1 200px; min-width: 0; }
-  .produtos .vitrine { flex-grow: 2; }
-  .produto { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 18px 20px; border-radius: 14px; background: var(--m-900); border: 1px solid transparent; text-decoration: none; color: #fff; transition: background-color .2s, border-color .2s; }
-  .produtos a:hover, .produtos a:focus-visible { background: var(--m-800); border-color: var(--marca); color: #fff; }
-  .reservado { background: transparent; border: 1px dashed var(--m-700); }
-  .produtos strong { font-size: 19px; line-height: 1.25; }
-  .produtos span { font-size: 16px; line-height: 1.45; color: var(--m-100); }
-  .produtos .mao { font: 600 28px/1.1 'Caveat Variable', cursive; color: var(--marca); text-wrap: balance; }
+  .caminhos .produtos { display: grid; gap: 8px; padding: 0 10px 10px; }
+  .produto { position: relative; display: grid; gap: 2px; padding: 13px 54px 13px 18px; border-radius: 12px; background: rgba(5, 18, 31, .84); color: #fff; text-decoration: none; transition: background-color .2s, color .2s; }
+  .produto strong { font-size: 18px; line-height: 1.25; }
+  .produto span { font-size: 15px; line-height: 1.4; color: var(--m-100); transition: color .2s; }
+  .ir { position: absolute; right: 18px; top: 50%; margin-top: -11px; color: var(--marca); transition: transform .25s ease, color .2s; }
+  a.produto:hover, a.produto:focus-visible { background: var(--marca); color: var(--m-950); }
+  a.produto:hover span, a.produto:focus-visible span, a.produto:hover .ir, a.produto:focus-visible .ir { color: var(--m-950); }
+  a.produto:hover .ir { transform: translateX(5px); }
+  .reservado { padding-block: 10px; background: rgba(5, 18, 31, .6); }
+  .vitrine .produto { background: var(--marca); color: var(--m-950); padding-block: 18px; }
+  .vitrine .produto span, .vitrine .ir { color: var(--m-950); }
+  .vitrine .produto:hover, .vitrine .produto:focus-visible { background: var(--marca-clara); }
+  .produto .mao { font: 700 30px/1.02 'Caveat Variable', cursive; margin-bottom: 8px; text-wrap: balance; }
 
-  .galeria { padding-block: 8px 56px; }
-  .galeria img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 20px; }
+  /* Computador: painéis lado a lado, inclinados como a logomarca. A inclinação é desfeita
+     em cada linha de texto, que assim acompanha a borda do painel. */
+  @media (min-width: 1200px) {
+    .com-script { --g: 7deg; --alto: clamp(540px, calc(100svh - 148px), 820px); }
+    .portal:has(.com-script) { padding: 24px clamp(96px, 7.6vw, 170px) 56px; }
+    .caminhos.com-script .paineis { display: flex; gap: 12px; height: var(--alto); max-width: 1500px; }
+    .com-script .painel { flex: 1 1 0; min-width: 0; border-radius: 20px; transform: skewX(calc(var(--g) * -1)); transition: flex-grow .6s cubic-bezier(.22, .8, .24, 1); animation: entrar .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+    .com-script .painel:nth-child(2) { animation-delay: .07s; }
+    .com-script .painel:nth-child(3) { animation-delay: .14s; }
+    .com-script .painel:nth-child(4) { animation-delay: .21s; }
+    .com-script .painel:nth-child(5) { animation-delay: .28s; }
+    .com-script .painel:has([aria-expanded='true']) { flex-grow: 2.4; }
+    @keyframes entrar { from { opacity: 0; transform: translateY(60px) skewX(calc(var(--g) * -1)); } }
 
-  @media (max-width: 960px) {
-    .portal { padding-block: 20px 24px; }
-    .caminhos > ul { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    /* Em uma coluna, cada submenu abre logo abaixo do próprio botão. */
-    .caminho, .caminhos .produtos { order: 0; }
-    .caminho { padding: 14px 52px 14px 18px; gap: 2px; }
-    .caminho .seta { top: 50%; bottom: auto; margin-top: -9px; }
-    .caminhos .produtos { flex-direction: column; padding: 8px; gap: 8px; }
-    .produtos li { flex: none; }
-    .produto { padding: 14px 16px; }
+    /* A foto passa das bordas o bastante para cobrir os cantos depois de desfazer a inclinação. */
+    .com-script .foto { left: 50%; right: auto; width: calc(100% + var(--alto) * .13); clip-path: none; transform: translateX(-50%) skewX(var(--g)); transition: scale .9s cubic-bezier(.2, .8, .2, 1); }
+    .com-script .painel:has([aria-expanded='true']) .foto { scale: 1.04; }
+    .com-script .painel::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 38%, rgba(5, 18, 31, .55) 66%, rgba(5, 18, 31, .94)); pointer-events: none; }
+
+    .com-script .corpo { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; }
+    .com-script .caminho { flex: none; min-height: 0; padding: 0 10px 24px 18px; gap: 8px; }
+    .com-script .caminho[aria-expanded='false'] { flex: 1; justify-content: flex-end; }
+    .com-script .caminho strong { font-size: clamp(17px, 1.36vw, 24px); }
+    .com-script .caminho > *, .com-script .produto > * { transform: skewX(var(--g)); transform-origin: 0 100%; }
+    .com-script .caminho .linha { font-size: 15px; }
+    .com-script .sinal { position: static; order: -1; padding: 8px; margin-bottom: 6px; background: transparent; color: var(--marca-clara); box-shadow: inset 0 0 0 2px var(--marca); transition: background-color .2s, color .2s; }
+    .com-script .caminho:hover .sinal { background: var(--marca); color: var(--m-950); }
+    .com-script .caminho[aria-expanded='true'] { cursor: default; padding-bottom: 16px; }
+    .com-script .caminho[aria-expanded='true'] strong { font-size: clamp(32px, 2.9vw, 46px); line-height: 1.02; letter-spacing: -.03em; animation: surgir .5s .12s ease backwards; }
+    .com-script .caminho[aria-expanded='true'] .linha, .com-script .caminho[aria-expanded='true'] .sinal { display: none; }
+
+    .com-script .produtos { gap: 6px; padding: 0 14px 14px; }
+    .com-script .produtos li { animation: surgir .5s .2s ease backwards; }
+    .com-script .produtos li:nth-child(2) { animation-delay: .26s; }
+    .com-script .produtos li:nth-child(3) { animation-delay: .32s; }
+    .com-script .produtos li:nth-child(4) { animation-delay: .38s; }
+    .com-script .produtos li:nth-child(5) { animation-delay: .44s; }
+    .com-script .produto { min-width: 300px; padding-block: 10px; }
+    .com-script .vitrine .produto { padding-block: 18px; }
+    .com-script .produto .mao { font-size: clamp(32px, 2.7vw, 40px); }
+    @keyframes surgir { from { opacity: 0; translate: 0 18px; } }
   }
-  @media (prefers-reduced-motion: reduce) { .caminho, .caminho .seta, .produto { transition: none; } }
+
+  @media (max-width: 1199px) {
+    /* Aberto, a foto vira uma cena no alto do painel e a lista entra por baixo. */
+    .com-script .painel:has([aria-expanded='true']) { padding-top: clamp(170px, 46vw, 300px); }
+    .com-script .painel:has([aria-expanded='true']) .foto { width: 100%; height: clamp(270px, 74vw, 470px); clip-path: none; }
+    .com-script .painel:has([aria-expanded='true'])::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent, rgba(12, 42, 67, .55) clamp(170px, 46vw, 300px), var(--m-800) clamp(268px, 73.5vw, 468px)); pointer-events: none; }
+    .com-script .caminho[aria-expanded='true'] { min-height: 0; padding: 10px 70px 14px 20px; }
+    .com-script .caminho[aria-expanded='true'] strong { font-size: 30px; letter-spacing: -.02em; }
+    .com-script .caminho[aria-expanded='true'] .linha { display: none; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .caminhos *, .caminhos *::before { animation: none !important; transition: none !important; }
+  }
 </style>

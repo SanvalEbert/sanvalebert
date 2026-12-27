@@ -567,7 +567,10 @@ test('abertura: cinco botões abrem os produtos, um submenu por vez, sem campo d
     await expect(page.locator('#menu-principal')).toHaveCount(0);
     const caminhos = page.getByRole('navigation', { name: nav });
     await expect(caminhos.getByRole('button')).toHaveCount(5);
-    await expect(caminhos.getByRole('link')).toHaveCount(0);
+    // No computador, a imersão já aparece aberta; no celular, tudo começa fechado.
+    const largo = page.viewportSize()!.width >= 1200;
+    await expect(caminhos.locator('.produtos:visible')).toHaveCount(largo ? 1 : 0);
+    if (largo) await expect(caminhos.getByRole('button').nth(1)).toHaveAttribute('aria-expanded', 'true');
     for (const nome of nomes) {
       const botao = caminhos.getByRole('button', { name: new RegExp('^' + nome) });
       await botao.click();
@@ -576,12 +579,16 @@ test('abertura: cinco botões abrem os produtos, um submenu por vez, sem campo d
       await expect(caminhos.locator('.produtos:visible')).toHaveCount(1);
       const largura = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(largura).toBeLessThanOrEqual(0);
+      // Nenhum título de painel fica cortado.
+      await expect.poll(() => caminhos.locator('.caminho strong').evaluateAll((e) => e.every((x) => x.scrollWidth <= x.clientWidth + 1))).toBe(true);
     }
     const resultado = await new AxeBuilder({ page }).include('main').analyze();
     expect(resultado.violations.map((v) => v.id)).toEqual([]);
-    await page.keyboard.press('Escape');
-    await expect(caminhos.locator('.produtos:visible')).toHaveCount(0);
-    await expect(caminhos.getByRole('button').last()).toBeFocused();
+    if (!largo) {
+      await page.keyboard.press('Escape');
+      await expect(caminhos.locator('.produtos:visible')).toHaveCount(0);
+      await expect(caminhos.getByRole('button').last()).toBeFocused();
+    }
   }
 });
 
@@ -617,12 +624,21 @@ test('abertura sem JavaScript mostra todos os produtos', async ({ browser }) => 
   await contexto.close();
 });
 
-test('abertura traz o carrossel com as fotos de Sanval', async ({ page }) => {
+test('abertura: no computador, passar o mouse abre o painel e sempre há um aberto', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
   await abrir(page, '/');
-  const carrossel = page.getByRole('region', { name: 'Fotos', exact: true });
-  await expect(carrossel.locator('img')).toHaveCount(5);
-  for (const img of await carrossel.locator('img').all()) await expect(img).toHaveAttribute('alt', /Sanval Ebert/);
-  await expect(carrossel.getByRole('button', { name: 'Pausar a passagem automática' })).toBeVisible();
+  const caminhos = page.locator('[data-caminhos]');
+  await expect(caminhos.locator('.foto')).toHaveCount(5);
+  await caminhos.locator('[data-painel="servicos"]').hover();
+  const botao = caminhos.locator('[data-painel="servicos"] [data-caminho]');
+  await expect(botao).toHaveAttribute('aria-expanded', 'true');
+  await botao.click();
+  await expect(botao).toHaveAttribute('aria-expanded', 'true');
+  await expect(caminhos.locator('[aria-expanded="true"]')).toHaveCount(1);
+  // O foco em um link não rola o painel por dentro.
+  await caminhos.locator('[data-painel="sobre"]').hover();
+  await caminhos.getByRole('link', { name: /Resultados dos estudantes/ }).focus();
+  expect(await caminhos.locator('[data-painel="sobre"]').evaluate((e) => e.scrollLeft + e.scrollTop)).toBe(0);
 });
 
 test('Para pesquisadores abre com só o Radar de Fomento', async ({ page }) => {
