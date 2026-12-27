@@ -20,15 +20,15 @@ const para = (p: Pagina, ancora = '') => link(p, idioma) + ancora;
 const p = tr(idioma, {
   pt: {
     caminhos: 'Caminhos do portal',
-    linhas: { sobre: 'Trajetória, pesquisas e resultados', professores: 'Imersão gratuita', pesquisa: 'Radar de Fomento', servicos: 'Palestras, treinamentos, workshops e consultoria', dicas: 'Cursos e plataformas que recomendo' },
+    linhas: { sobre: 'Trajetória, pesquisas e resultados', professores: 'Imersão gratuita', pesquisa: 'Radar de Fomento', servicos: 'Negócios, serviços e radar para startups', dicas: 'Cursos e plataformas que recomendo' },
   },
   en: {
     caminhos: 'Portal sections',
-    linhas: { sobre: 'Path, research and results', professores: 'Free immersion', pesquisa: 'Radar de Fomento', servicos: 'Talks, training, workshops and consulting', dicas: 'Courses and platforms I recommend' },
+    linhas: { sobre: 'Path, research and results', professores: 'Free immersion', pesquisa: 'Radar de Fomento', servicos: 'Business, services and a radar for startups', dicas: 'Courses and platforms I recommend' },
   },
   es: {
     caminhos: 'Caminos del portal',
-    linhas: { sobre: 'Trayectoria, investigación y resultados', professores: 'Inmersión gratuita', pesquisa: 'Radar de Fomento', servicos: 'Charlas, formaciones, talleres y consultoría', dicas: 'Cursos y plataformas que recomiendo' },
+    linhas: { sobre: 'Trayectoria, investigación y resultados', professores: 'Inmersión gratuita', pesquisa: 'Radar de Fomento', servicos: 'Negocios, servicios y radar para startups', dicas: 'Cursos y plataformas que recomiendo' },
   },
 }) as { caminhos: string; linhas: Record<string, string> };
 
@@ -49,11 +49,9 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       { nome: 'Radar de Fomento', texto: 'Do edital aberto à proposta submetida.', url: para('pesquisa') },
     ],
     servicos: [
-      { nome: 'Palestras', texto: 'IA, educação, inovação e cibersegurança.', url: para('palestras') },
-      { nome: 'Treinamentos', texto: 'Para equipes docentes, gestores e empresas.', url: para('servicos', '#treinamentos') },
-      { nome: 'Minicursos e workshops', texto: 'Formações práticas e oficinas.', url: para('servicos', '#minicursos') },
-      { nome: 'Consultoria de negócios', texto: 'Para instituições e empresas.', url: para('servicos', '#consultoria') },
-      { nome: 'Radar para startups', texto: 'Em breve' },
+      { nome: 'Negócios', texto: 'Tecnologia em instituições e empresas.', url: para('servicos', '#negocios') },
+      { nome: 'Serviços', texto: 'Palestras, treinamentos, minicursos e workshops.', url: para('servicos', '#servicos') },
+      { nome: 'Radar de Startups', texto: 'Editais de investimento. Em breve' },
     ],
     dicas: [
       { nome: 'Cursos de computação', texto: 'Graduação na Universidade SENAI CIMATEC.', url: para('dicas') },
@@ -74,11 +72,9 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       { nome: 'Radar de Fomento', texto: 'From open call to submitted proposal.', url: para('pesquisa') },
     ],
     servicos: [
-      { nome: 'Talks', texto: 'AI, education, innovation and cybersecurity.', url: para('palestras') },
-      { nome: 'Training', texto: 'For teaching teams, managers and companies.', url: para('servicos', '#treinamentos') },
-      { nome: 'Short courses and workshops', texto: 'Hands-on learning.', url: para('servicos', '#minicursos') },
-      { nome: 'Business consulting', texto: 'For institutions and companies.', url: para('servicos', '#consultoria') },
-      { nome: 'Radar for startups', texto: 'Coming soon' },
+      { nome: 'Business', texto: 'Technology in institutions and companies.', url: para('servicos', '#negocios') },
+      { nome: 'Services', texto: 'Talks, training, short courses and workshops.', url: para('servicos', '#servicos') },
+      { nome: 'Radar for Startups', texto: 'Investment calls. Coming soon' },
     ],
     dicas: [
       { nome: 'Computing degrees', texto: 'Undergraduate programs at SENAI CIMATEC University.', url: para('dicas') },
@@ -99,11 +95,9 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       { nome: 'Radar de Fomento', texto: 'De la convocatoria abierta a la propuesta enviada.', url: para('pesquisa') },
     ],
     servicos: [
-      { nome: 'Charlas', texto: 'IA, educación, innovación y ciberseguridad.', url: para('palestras') },
-      { nome: 'Formaciones', texto: 'Para equipos docentes, gestores y empresas.', url: para('servicos', '#treinamentos') },
-      { nome: 'Minicursos y talleres', texto: 'Formación práctica.', url: para('servicos', '#minicursos') },
-      { nome: 'Consultoría de negocios', texto: 'Para instituciones y empresas.', url: para('servicos', '#consultoria') },
-      { nome: 'Radar para startups', texto: 'Próximamente' },
+      { nome: 'Negocios', texto: 'Tecnología en instituciones y empresas.', url: para('servicos', '#negocios') },
+      { nome: 'Servicios', texto: 'Charlas, formaciones, minicursos y talleres.', url: para('servicos', '#servicos') },
+      { nome: 'Radar de Startups', texto: 'Convocatorias de inversión. Próximamente' },
     ],
     dicas: [
       { nome: 'Carreras de computación', texto: 'Grado en la Universidad SENAI CIMATEC.', url: para('dicas') },

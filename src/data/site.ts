@@ -36,7 +36,7 @@ export const paginas = {
 export type Pagina = keyof typeof paginas;
 
 /** Ordem e numeração do menu, iguais em todos os canais. */
-export const menu: Pagina[] = ['sobre', 'professores', 'pesquisa', 'servicos', 'dicas'];
+export const menu: Pagina[] = ['sobre', 'professores', 'pesquisa', 'dicas', 'servicos'];
 
 /** Páginas que pertencem a um item do menu (destacam o item quando estão abertas). */
 export const grupos: Partial<Record<Pagina, Pagina[]>> = {

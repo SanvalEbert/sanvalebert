@@ -4,6 +4,7 @@
 // Produção assistida grava o pedido (api/planejamento-pedido); geração automática chama api/planejamento-gerar.
 // O material gerado é montado no navegador com textContent (nada do modelo vira HTML).
 import Base from '../layouts/Base.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import { endereco, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
 
@@ -283,6 +284,7 @@ const config = JSON.stringify({ t, idioma });
 
     <div class="resultado" data-material hidden tabindex="-1"></div>
   </section>
+  <ContinuePortal idioma={idioma} pagina="planejamentoTeste" discreto />
 </Base>
 
 <script>

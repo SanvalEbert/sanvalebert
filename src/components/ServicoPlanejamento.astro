@@ -2,6 +2,7 @@
 // Serviço "Planejamento e materiais da disciplina", primeiro serviço do painel para professores.
 // Nesta fase de testes, o interesse é registrado pelo WhatsApp, com mensagem pronta.
 import Base from '../layouts/Base.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import { contatoWhatsApp, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
 
@@ -249,6 +250,7 @@ const teste = link('planejamentoTeste', idioma);
       <a class="italico" href={whatsapp} target="_blank" rel="noopener">{t.conversar} <span aria-hidden="true">↗</span></a>
     </div>
   </section>
+  <ContinuePortal idioma={idioma} pagina="planejamento" discreto />
 </Base>
 
 <style>

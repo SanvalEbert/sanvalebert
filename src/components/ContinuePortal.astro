@@ -5,23 +5,32 @@ import { fotoArea } from '../data/paineis';
 import { tr } from '../i18n/tr';
 import { t } from '../i18n/textos';
 
-interface Props { idioma: Idioma; pagina: Pagina }
+interface Props {
+  idioma: Idioma;
+  pagina: Pagina;
+  /** Só os nomes, sem fotos: para páginas em que a atenção fica em um formulário ou texto. */
+  discreto?: boolean;
+}
 
-const { idioma, pagina } = Astro.props;
+const { idioma, pagina, discreto = false } = Astro.props;
 const nomes = t(idioma).menu as Record<string, string>;
 const outras = menu.filter((m) => m !== pagina && !grupos[m]?.includes(pagina));
-const titulo = tr(idioma, { pt: 'Continue pelo portal', en: 'Continue through the portal', es: 'Continúe por el portal' });
+const todas = tr(idioma, { pt: 'Ver o menu de opções', en: 'See all options', es: 'Ver el menú de opciones' });
+const titulo = tr(idioma, { pt: 'Continue no portal', en: 'Continue in the portal', es: 'Continúe en el portal' });
 // "Para professores" abre direto na imersão, o produto disponível.
 const destino = (m: Pagina) => link(m === 'professores' ? 'imersao' : m, idioma);
 ---
 
-<nav class="conteudo continue" aria-labelledby="continue-titulo">
-  <h2 id="continue-titulo">{titulo}</h2>
+<nav class:list={['conteudo continue', { discreto }]} aria-labelledby="continue-titulo">
+  <div class="continue-topo">
+    <h2 id="continue-titulo">{titulo}</h2>
+    <a class="todas" href={link('inicio', idioma)}>{todas}</a>
+  </div>
   <ul>
     {outras.map((m) => (
       <li>
         <a href={destino(m)}>
-          <img src={endereco(`images/${fotoArea[m].arquivo}`)} width="760" height="950" alt="" loading="lazy" decoding="async" style={`object-position: ${fotoArea[m].foco}`} />
+          {!discreto && <img src={endereco(`images/${fotoArea[m].arquivo}`)} width="760" height="950" alt="" loading="lazy" decoding="async" style={`object-position: ${fotoArea[m].foco}`} />}
           <span>{nomes[m]}</span>
         </a>
       </li>
@@ -31,21 +40,31 @@ const destino = (m: Pagina) => link(m === 'professores' ? 'imersao' : m, idioma)
 
 <style>
   .continue { --g: 7deg; padding-top: clamp(48px, 6vw, 80px); padding-bottom: clamp(40px, 5vw, 64px); }
-  .continue h2 { font-size: clamp(26px, 2.6vw, 34px); margin-bottom: 26px; }
-  .continue ul { display: flex; gap: 12px; list-style: none; margin: 0; padding: 0 14px; }
-  .continue li { flex: 1 1 0; min-width: 0; }
-  .continue a { position: relative; display: flex; align-items: flex-end; height: 230px; padding: 18px; overflow: hidden; isolation: isolate; border-radius: 16px; background: var(--m-800); color: #fff; text-decoration: none; transform: skewX(calc(var(--g) * -1)); }
-  .continue img { position: absolute; z-index: -3; left: 50%; top: 0; width: calc(100% + 32px); max-width: none; height: 100%; object-fit: cover; transform: translateX(-50%) skewX(var(--g)); transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
-  .continue a::before { content: ""; position: absolute; inset: 0; z-index: -2; background: #17688f; mix-blend-mode: color; transition: opacity .4s ease; }
-  .continue a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 30%, rgba(5, 18, 31, .92)); }
-  .continue span { transform: skewX(var(--g)); transform-origin: 0 100%; font-size: clamp(18px, 1.6vw, 21px); font-weight: 700; line-height: 1.2; }
-  .continue a:hover::before, .continue a:focus-visible::before { opacity: .22; }
-  .continue a:hover img { scale: 1.05; }
+  .continue-topo { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 28px; margin-bottom: 26px; }
+  .continue h2 { font-size: clamp(26px, 2.6vw, 34px); margin: 0; }
+  .todas { color: var(--ciano); text-underline-offset: 4px; }
+  .continue:not(.discreto) ul { display: flex; gap: 12px; list-style: none; margin: 0; padding: 0 14px; }
+  .continue:not(.discreto) li { flex: 1 1 0; min-width: 0; }
+  .continue:not(.discreto) li a { position: relative; display: flex; align-items: flex-end; height: 230px; padding: 18px; overflow: hidden; isolation: isolate; border-radius: 16px; background: var(--m-800); color: #fff; text-decoration: none; transform: skewX(calc(var(--g) * -1)); }
+  .continue:not(.discreto) img { position: absolute; z-index: -3; left: 50%; top: 0; width: calc(100% + 32px); max-width: none; height: 100%; object-fit: cover; transform: translateX(-50%) skewX(var(--g)); transition: scale .6s cubic-bezier(.2, .8, .2, 1); }
+  .continue:not(.discreto) li a::before { content: ""; position: absolute; inset: 0; z-index: -2; background: #17688f; mix-blend-mode: color; transition: opacity .4s ease; }
+  .continue:not(.discreto) li a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 30%, rgba(5, 18, 31, .92)); }
+  .continue:not(.discreto) span { transform: skewX(var(--g)); transform-origin: 0 100%; font-size: clamp(18px, 1.6vw, 21px); font-weight: 700; line-height: 1.2; }
+  .continue:not(.discreto) li a:hover::before, .continue:not(.discreto) li a:focus-visible::before { opacity: .22; }
+  .continue:not(.discreto) li a:hover img { scale: 1.05; }
   @media (max-width: 760px) {
-    .continue ul { display: grid; gap: 10px; padding: 0; }
-    .continue a { height: 92px; align-items: center; padding: 14px 48% 14px 20px; transform: none; }
-    .continue img { left: auto; right: 0; width: 46%; transform: none; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
-    .continue a::after { display: none; }
-    .continue span { transform: none; }
+    .continue:not(.discreto) ul { display: grid; gap: 10px; padding: 0; }
+    .continue:not(.discreto) li a { height: 92px; align-items: center; padding: 14px 48% 14px 20px; transform: none; }
+    .continue:not(.discreto) img { left: auto; right: 0; width: 46%; transform: none; clip-path: polygon(16% 0, 100% 0, 100% 100%, 0 100%); }
+    .continue:not(.discreto) li a::after { display: none; }
+    .continue:not(.discreto) span { transform: none; }
   }
+
+  /* Versão discreta: uma linha de nomes, sem fotos. */
+  .discreto { padding-top: 28px; padding-bottom: 28px; }
+  .discreto .continue-topo { margin-bottom: 10px; }
+  .discreto h2 { font-size: 18px; }
+  .discreto ul { display: flex; flex-wrap: wrap; gap: 4px 28px; list-style: none; margin: 0; padding: 0; }
+  .discreto li a { display: inline-block; padding: 8px 0; color: var(--m-100); text-decoration: none; }
+  .discreto li a:hover, .discreto li a:focus-visible { color: var(--ciano); }
 </style>

@@ -261,9 +261,9 @@ async function abrirMenu(page: Page) {
 
 test('menu tem os cinco itens na ordem definida e leva a páginas existentes, nos três idiomas', async ({ page }) => {
   for (const [rota, menu, itens] of [
-    ['/pesquisa/', 'Menu principal', [['Sobre mim', '/sobre/'], ['Para professores', '/ia-para-professores/imersao/'], ['Para pesquisadores', '/pesquisa/'], ['Consultoria e Negócios', '/servicos/'], ['Dicas e Treinamentos', '/dicas/']]],
-    ['/en/research/', 'Main menu', [['About me', '/en/about/'], ['For teachers', '/en/ai-for-teachers/immersion/'], ['For researchers', '/en/research/'], ['Consulting and Business', '/en/services/'], ['Tips and Training', '/en/tips/']]],
-    ['/es/investigacion/', 'Menú principal', [['Sobre mí', '/es/sobre-mi/'], ['Para docentes', '/es/ia-para-docentes/inmersion/'], ['Para investigadores', '/es/investigacion/'], ['Consultoría y Negocios', '/es/servicios/'], ['Consejos y Formación', '/es/consejos/']]],
+    ['/pesquisa/', 'Menu principal', [['Sobre mim', '/sobre/'], ['Para professores', '/ia-para-professores/imersao/'], ['Para pesquisadores', '/pesquisa/'], ['Dicas e Treinamentos', '/dicas/'], ['Consultoria e Negócios', '/servicos/']]],
+    ['/en/research/', 'Main menu', [['About me', '/en/about/'], ['For teachers', '/en/ai-for-teachers/immersion/'], ['For researchers', '/en/research/'], ['Tips and Training', '/en/tips/'], ['Consulting and Business', '/en/services/']]],
+    ['/es/investigacion/', 'Menú principal', [['Sobre mí', '/es/sobre-mi/'], ['Para docentes', '/es/ia-para-docentes/inmersion/'], ['Para investigadores', '/es/investigacion/'], ['Consejos y Formación', '/es/consejos/'], ['Consultoría y Negocios', '/es/servicios/']]],
   ] as [string, string, string[][]][]) {
     await abrir(page, rota);
     await abrirMenu(page);
@@ -559,9 +559,9 @@ test('links externos abrem em nova aba com rel seguro; links internos ficam na m
 
 test('abertura: cinco botões abrem os produtos, um submenu por vez, sem campo de busca', async ({ page }) => {
   for (const [rota, nav, nomes] of [
-    ['/', 'Caminhos do portal', ['Sobre mim', 'Para professores', 'Para pesquisadores', 'Consultoria e Negócios', 'Dicas e Treinamentos']],
-    ['/en/', 'Portal sections', ['About me', 'For teachers', 'For researchers', 'Consulting and Business', 'Tips and Training']],
-    ['/es/', 'Caminos del portal', ['Sobre mí', 'Para docentes', 'Para investigadores', 'Consultoría y Negocios', 'Consejos y Formación']],
+    ['/', 'Caminhos do portal', ['Sobre mim', 'Para professores', 'Para pesquisadores', 'Dicas e Treinamentos', 'Consultoria e Negócios']],
+    ['/en/', 'Portal sections', ['About me', 'For teachers', 'For researchers', 'Tips and Training', 'Consulting and Business']],
+    ['/es/', 'Caminos del portal', ['Sobre mí', 'Para docentes', 'Para investigadores', 'Consejos y Formación', 'Consultoría y Negocios']],
   ] as [string, string, string[]][]) {
     await abrir(page, rota);
     await expect(page.locator('main input')).toHaveCount(0);
@@ -611,8 +611,8 @@ test('abertura: os submenus levam à imersão, ao Radar de Fomento e às seçõe
   await expect(caminhos.getByRole('link')).toHaveCount(1);
   await expect(caminhos.getByRole('link')).toContainText('Radar de Fomento');
   await caminhos.getByRole('button', { name: /^Consultoria e Negócios/ }).click();
-  await expect(caminhos.getByRole('link')).toHaveText([/Palestras/, /Treinamentos/, /Minicursos e workshops/, /Consultoria/]);
-  await expect(caminhos.locator('.reservado:visible')).toHaveText(/Radar para startups\s*Em breve/);
+  await expect(caminhos.getByRole('link')).toHaveText([/^Negócios/, /^Serviços/]);
+  await expect(caminhos.locator('.reservado:visible')).toHaveText(/Radar de Startups\s*Editais de investimento\. Em breve/);
   // Toda âncora dos submenus existe na página de destino.
   const destinos = await page.locator('.produtos a[href*="#"]').evaluateAll((as) => as.map((a) => a.getAttribute('href')!));
   expect(destinos.length).toBeGreaterThan(3);
@@ -632,7 +632,17 @@ test('páginas internas têm caminho de volta, atalhos que funcionam e saída pa
     for (const href of await page.locator('.atalhos a').evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) {
       await expect(page.locator(href), `${rota}${href}`).toHaveCount(1);
     }
-    await expect(page.getByRole('navigation', { name: 'Continue pelo portal' }).getByRole('link')).toHaveCount(4);
+    await expect(page.getByRole('navigation', { name: 'Continue no portal' }).getByRole('listitem')).toHaveCount(4);
+  }
+});
+
+test('toda página interna termina com o menu de opções, nos três idiomas', async ({ page }) => {
+  for (const { rota } of paginas.filter((r) => !['/', '/en/', '/es/'].includes(r.rota))) {
+    await abrir(page, rota);
+    const continuar = page.locator('main nav.continue');
+    await expect(continuar, rota).toHaveCount(1);
+    await expect(continuar.locator('.todas'), rota).toHaveAttribute('href', rota.startsWith('/en/') ? '/en/' : rota.startsWith('/es/') ? '/es/' : '/');
+    expect(await continuar.getByRole('listitem').count(), rota).toBeGreaterThanOrEqual(4);
   }
 });
 
@@ -882,32 +892,23 @@ test('ícones da marca estão publicados', async ({ page }) => {
   }
 });
 
-test('Serviços exibe cinco modalidades, cada uma com um só botão de interesse', async ({ page }) => {
+test('Consultoria e Negócios apresenta negócios, serviços e o radar de startups, sem proposta nem contato comercial', async ({ page }) => {
   await abrir(page, '/servicos/');
-  const cards = page.locator('.grade-servicos article');
-  await expect(cards).toHaveCount(5);
-  for (const nome of ['Palestras', 'Treinamentos', 'Minicursos', 'Workshops', 'Consultoria de negócios']) {
-    await expect(cards.getByRole('heading', { name: nome, exact: true })).toHaveCount(1);
-  }
-  const palestra = cards.first().getByRole('link');
-  await expect(palestra).toHaveText('Tenho interesse em palestra');
-  await expect(palestra).toHaveAttribute('href', /^https:\/\/wa\.me\//);
-});
-
-test('interesse é contato explícito e não formulário de coleta de dados', async ({ page }) => {
-  await abrir(page, '/servicos/');
-  const interesse = page.getByRole('link', { name: 'Tenho interesse em minicurso' });
-  await expect(interesse).toHaveAttribute('href', /^https:\/\/wa\.me\/5571985558490\?text=/);
+  const main = page.locator('main');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('a tecnologia.');
+  await expect(main.locator('.frente h2')).toHaveText(['Negócios', 'Serviços', 'Radar de Startups']);
+  await expect(main.locator('#radar-startups')).toContainText('Em breve');
+  await expect(main).not.toContainText(/proposta/i);
+  await expect(main.locator('a[href*="wa.me"], a[href="/contratar/"]')).toHaveCount(0);
   await expect(page.locator('input[type="email"], input[type="password"]')).toHaveCount(0);
-  await expect(page.locator('main')).toContainText('não coleta seus dados de cadastro automaticamente');
 });
 
-test('Serviços mantém idioma, modalidades e navegação em inglês', async ({ page }) => {
+test('Consultoria e Negócios mantém as três frentes em inglês', async ({ page }) => {
   await abrir(page, '/servicos/');
   await page.getByRole('link', { name: 'English' }).click();
   await expect(page).toHaveURL(/\/en\/services\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('education and technology.');
-  await expect(page.locator('.grade-servicos article')).toHaveCount(5);
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('technology.');
+  await expect(page.locator('.frente')).toHaveCount(3);
 });
 test('política de privacidade está acessível pelo rodapé nas duas línguas', async ({ page }) => {
   await abrir(page, '/servicos/');
@@ -922,13 +923,6 @@ test('política de privacidade está acessível pelo rodapé nas duas línguas',
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Your data');
   await expect(page.locator('footer').getByRole('link', { name: 'Privacy and Security' })).toBeVisible();
 });
-
-test('catálogo informa privacidade antes do futuro cadastro Google', async ({ page }) => {
-  await abrir(page, '/servicos/');
-  await expect(page.locator('main').getByRole('link', { name: 'Leia a Política de Privacidade e Segurança.' })).toHaveAttribute('href', '/privacidade/');
-  await expect(page.locator('input[type="email"], input[type="password"]')).toHaveCount(0);
-});
-
 
 test('a captação Google é restrita ao piloto e informa dados mínimos antes do login', async ({ page }) => {
   let chamados = 0;

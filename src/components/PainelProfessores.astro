@@ -2,6 +2,7 @@
 // Painel de serviços para professores (menu: IA para Professores).
 // Cada serviço é um cartão com o contexto em que se aplica; o filtro mostra só os do contexto escolhido.
 import Base from '../layouts/Base.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import { link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
 
@@ -101,6 +102,7 @@ const filtros = Object.entries(t.filtros) as [Contexto | 'todos', string][];
     </ul>
     <p class="vazio" data-vazio hidden>{t.vazio}</p>
   </section>
+  <ContinuePortal idioma={idioma} pagina="professores" discreto />
 </Base>
 
 <script>

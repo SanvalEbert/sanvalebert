@@ -3,6 +3,7 @@ import { tr } from '../i18n/tr';
 import { politica } from '../i18n/privacidade';
 import CapaPagina from './CapaPagina.astro';
 import Base from '../layouts/Base.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import { contatoWhatsApp, type Idioma } from '../data/site';
 
 interface Props { idioma: Idioma }
@@ -32,6 +33,7 @@ const contato = `${contatoWhatsApp}?text=${encodeURIComponent(mensagem)}`;
       <div><a class="botao botao-noite" href={contato}>{d.contatoBotao}</a></div>
     </div>
   </section>
+  <ContinuePortal idioma={idioma} pagina="privacidade" discreto />
 </Base>
 <style>
 .texto-politica{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:40px 56px;}

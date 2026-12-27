@@ -4,6 +4,7 @@
 // quem conduz, inscrição (api/inscricoes.js) e dúvidas. A letra manuscrita marca a voz do professor.
 import '@fontsource-variable/caveat/wght.css';
 import Base from '../layouts/Base.astro';
+import ContinuePortal from './ContinuePortal.astro';
 import { endereco, link, type Idioma } from '../data/site';
 import { tr } from '../i18n/tr';
 import FormInscricao from './FormInscricao.astro';
@@ -250,6 +251,7 @@ const tracos = [
     <h2 id="duv">{t.duvidasTitulo}</h2>
     <dl>{t.duvidas.map(([q, r]) => <div><dt>{q}</dt><dd>{r}</dd></div>)}</dl>
   </section>
+  <ContinuePortal idioma={idioma} pagina="imersao" discreto />
 </Base>
 
 <script>

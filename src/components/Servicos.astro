@@ -3,135 +3,82 @@ import { tr } from '../i18n/tr';
 import CapaPagina from './CapaPagina.astro';
 import ContinuePortal from './ContinuePortal.astro';
 import Base from '../layouts/Base.astro';
-import { contatoWhatsApp, endereco, link, type Idioma } from '../data/site';
+import { endereco, link, type Idioma } from '../data/site';
 
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const texto = tr(idioma, {
   pt: {
-  titulo: 'Serviços e experiências de aprendizagem · Sanval Ebert',
-  descricao: 'Palestras, treinamentos, minicursos, workshops e consultoria em IA, educação e tecnologias emergentes com Sanval Ebert.',
-  titulo1: 'Experiências que conectam',
-  titulo2: 'educação e tecnologia.',
-  resumo: 'Palestras, formações e atividades práticas para professores, equipes, instituições e organizações que desejam compreender e aplicar a Inteligência Artificial.',
-  contato: 'Solicitar uma proposta',
-  formatos: 'Modalidades',
-  formatosTitulo: 'Escolha a experiência que faz sentido para você',
-  artigos: [
-    { id:'palestras', nome:'Palestras', publico:'Eventos, escolas, universidades e organizações', texto:'Conversas fundamentadas em pesquisa sobre IA, inovação, cibersegurança, educação e profissões.', detalhes:'Tenho interesse em palestra', interesse:'Quero uma palestra' },
-    { id:'treinamentos', nome:'Treinamentos', publico:'Equipes docentes, gestores e empresas', texto:'Percursos de capacitação planejados para objetivos institucionais, com aplicações de IA no trabalho, na docência e na gestão.', detalhes:'Tenho interesse em treinamento', interesse:'Quero um treinamento' },
-    { id:'minicursos', nome:'Minicursos', publico:'Profissionais, educadores e estudantes', texto:'Formações concentradas, orientadas a competências, para introduzir conceitos e experimentar ferramentas de forma prática.', detalhes:'Tenho interesse em minicurso', interesse:'Quero um minicurso' },
-    { id:'workshops', nome:'Workshops', publico:'Equipes, eventos e comunidades de prática', texto:'Oficinas colaborativas com atividades, desafios e construção de soluções para problemas reais de ensino e aprendizagem.', detalhes:'Tenho interesse em workshop', interesse:'Quero um workshop' },
-    { id:'consultoria', nome:'Consultoria de negócios', publico:'Instituições e empresas', texto:'Apoio a projetos de IA, educação e tecnologia. O escopo é definido em conversa, a partir da sua necessidade.', detalhes:'Tenho interesse em consultoria de negócios', interesse:'Quero uma consultoria' },
-  ],
-  caminhoRotulo: 'Como funciona',
-  caminhoTitulo: 'Da ideia à experiência',
-  etapas: [
-    { nome:'Escolha uma modalidade', texto:'Conheça os formatos e selecione aquele que atende à sua necessidade.' },
-    { nome:'Compartilhe seu interesse', texto:'Informe o público, o tema, a modalidade e a data estimada, se houver.' },
-    { nome:'Receba uma proposta', texto:'Alinhamos objetivos, carga horária, formato e disponibilidade.' },
-  ],
-  chamada: 'Vamos construir uma experiência de aprendizagem?',
-  descricaoFinal: 'Conte sua necessidade. O primeiro contato é feito pelo WhatsApp.',
-  transparencia: 'Nesta fase, o site não coleta seus dados de cadastro automaticamente ao clicar em “Tenho interesse”. Você decide o que enviar no WhatsApp.',
-},
+    titulo: 'Consultoria e Negócios · Sanval Ebert',
+    descricao: 'Negócios, serviços e um radar de editais para startups: experiências com a tecnologia, com Sanval Ebert.',
+    titulo1: 'Experiências com',
+    titulo2: 'a\u00a0tecnologia.',
+    resumo: 'Negócios e serviços que aproximam educação, pesquisa e tecnologia.',
+    frentes: [
+      { id: 'negocios', nome: 'Negócios', rotulo: 'Instituições e empresas', texto: 'Inteligência Artificial, dados e educação aplicados a projetos de cada organização.' },
+      { id: 'servicos', nome: 'Serviços', rotulo: 'Professores, equipes e eventos', texto: 'Palestras, treinamentos, minicursos e workshops sobre Inteligência Artificial.' },
+      { id: 'radar-startups', nome: 'Radar de Startups', rotulo: 'Em breve', texto: 'Uma plataforma para encontrar editais de investimento e de fomento para startups.' },
+    ],
+  },
   en: {
-  titulo: 'Learning services and experiences · Sanval Ebert',
-  descricao: 'Talks, training, short courses, workshops and consulting on AI, education and emerging technologies with Sanval Ebert.',
-  titulo1: 'Learning experiences connecting',
-  titulo2: 'education and technology.',
-  resumo: 'Talks, training and practical activities for educators, teams, institutions and organizations seeking to understand and apply Artificial Intelligence.',
-  contato: 'Request a proposal',
-  formatos: 'Formats',
-  formatosTitulo: 'Choose the learning experience for you',
-  artigos: [
-    { id:'palestras', nome:'Talks', publico:'Events, schools, universities and organizations', texto:'Research-grounded conversations about AI, innovation, cybersecurity, education and careers.', detalhes:'I am interested in a talk', interesse:'I am interested in a talk' },
-    { id:'treinamentos', nome:'Training', publico:'Educators, managers and companies', texto:'Customized learning journeys for institutional goals, applying AI to work, teaching and management.', detalhes:'I am interested in training', interesse:'I am interested in training' },
-    { id:'minicursos', nome:'Short courses', publico:'Professionals, educators and students', texto:'Focused competency-based learning with practical exercises and an introduction to tools and concepts.', detalhes:'I am interested in a short course', interesse:'I am interested in a short course' },
-    { id:'workshops', nome:'Workshops', publico:'Teams, events and learning communities', texto:'Collaborative hands-on activities, challenges and solutions for real learning and teaching problems.', detalhes:'I am interested in a workshop', interesse:'I am interested in a workshop' },
-    { id:'consultoria', nome:'Business consulting', publico:'Institutions and companies', texto:'Support for AI, education and technology projects. The scope is defined in conversation, based on what you need.', detalhes:'I am interested in business consulting', interesse:'I am interested in consulting' },
-  ],
-  caminhoRotulo: 'How it works',
-  caminhoTitulo: 'From an idea to a learning experience',
-  etapas: [
-    { nome:'Choose a format', texto:'Explore the options and select what meets your needs.' },
-    { nome:'Tell us what you need', texto:'Share your audience, topic, format and expected date, if known.' },
-    { nome:'Receive a proposal', texto:'We align learning goals, workload, delivery format and availability.' },
-  ],
-  chamada: 'Shall we design a learning experience?',
-  descricaoFinal: 'Tell us what you need. Initial contact is through WhatsApp.',
-  transparencia: 'At this stage, clicking “I am interested” does not automatically register your personal details on this website. You choose what to share on WhatsApp.',
-},
+    titulo: 'Consulting and Business · Sanval Ebert',
+    descricao: 'Business, services and a funding call radar for startups: experiences with technology, with Sanval Ebert.',
+    titulo1: 'Experiences with',
+    titulo2: 'technology.',
+    resumo: 'Business and services that bring education, research and technology together.',
+    frentes: [
+      { id: 'negocios', nome: 'Business', rotulo: 'Institutions and companies', texto: 'Artificial Intelligence, data and education applied to each organization’s projects.' },
+      { id: 'servicos', nome: 'Services', rotulo: 'Educators, teams and events', texto: 'Talks, training, short courses and workshops on Artificial Intelligence.' },
+      { id: 'radar-startups', nome: 'Radar for Startups', rotulo: 'Coming soon', texto: 'A platform for finding investment and funding calls for startups.' },
+    ],
+  },
   es: {
-  titulo: 'Servicios y experiencias de aprendizaje · Sanval Ebert',
-  descricao: 'Charlas, formaciones, minicursos, talleres y consultoría sobre IA, educación y tecnologías emergentes con Sanval Ebert.',
-  titulo1: 'Experiencias que conectan',
-  titulo2: 'educación y tecnología.',
-  resumo: 'Charlas, formaciones y actividades prácticas para docentes, equipos, instituciones y organizaciones que desean comprender y aplicar la Inteligencia Artificial.',
-  contato: 'Solicitar una propuesta',
-  formatos: 'Modalidades',
-  formatosTitulo: 'Elija la experiencia que tiene sentido para usted',
-  artigos: [
-    { id:'palestras', nome:'Charlas', publico:'Eventos, escuelas, universidades y organizaciones', texto:'Conversaciones basadas en investigación sobre IA, innovación, ciberseguridad, educación y carreras.', detalhes:'Me interesa una charla', interesse:'Me interesa una charla' },
-    { id:'treinamentos', nome:'Formaciones', publico:'Docentes, directivos y empresas', texto:'Recorridos de aprendizaje a medida de los objetivos institucionales, aplicando la IA al trabajo, la enseñanza y la gestión.', detalhes:'Me interesa una formación', interesse:'Me interesa una formación' },
-    { id:'minicursos', nome:'Minicursos', publico:'Profesionales, docentes y estudiantes', texto:'Aprendizaje enfocado en competencias, con ejercicios prácticos y una introducción a herramientas y conceptos.', detalhes:'Me interesa un minicurso', interesse:'Me interesa un minicurso' },
-    { id:'workshops', nome:'Talleres', publico:'Equipos, eventos y comunidades de aprendizaje', texto:'Actividades colaborativas y prácticas, desafíos y soluciones para problemas reales de enseñanza y aprendizaje.', detalhes:'Me interesa un taller', interesse:'Me interesa un taller' },
-    { id:'consultoria', nome:'Consultoría de negocios', publico:'Instituciones y empresas', texto:'Apoyo a proyectos de IA, educación y tecnología. El alcance se define en conversación, a partir de su necesidad.', detalhes:'Me interesa una consultoría de negocios', interesse:'Me interesa una consultoría' },
-  ],
-  caminhoRotulo: 'Cómo funciona',
-  caminhoTitulo: 'De una idea a una experiencia de aprendizaje',
-  etapas: [
-    { nome:'Elija una modalidad', texto:'Explore las opciones y seleccione la que responde a sus necesidades.' },
-    { nome:'Cuéntenos lo que necesita', texto:'Comparta el público, el tema, el formato y la fecha prevista, si ya la conoce.' },
-    { nome:'Reciba una propuesta', texto:'Alineamos objetivos de aprendizaje, carga horaria, formato y disponibilidad.' },
-  ],
-  chamada: '¿Diseñamos una experiencia de aprendizaje?',
-  descricaoFinal: 'Cuéntenos lo que necesita. El contacto inicial es por WhatsApp.',
-  transparencia: 'En esta etapa, hacer clic en “Me interesa” no registra automáticamente sus datos personales en este sitio. Usted decide qué compartir por WhatsApp.',
-},
+    titulo: 'Consultoría y Negocios · Sanval Ebert',
+    descricao: 'Negocios, servicios y un radar de convocatorias para startups: experiencias con la tecnología, con Sanval Ebert.',
+    titulo1: 'Experiencias con',
+    titulo2: 'la\u00a0tecnología.',
+    resumo: 'Negocios y servicios que acercan educación, investigación y tecnología.',
+    frentes: [
+      { id: 'negocios', nome: 'Negocios', rotulo: 'Instituciones y empresas', texto: 'Inteligencia Artificial, datos y educación aplicados a proyectos de cada organización.' },
+      { id: 'servicos', nome: 'Servicios', rotulo: 'Docentes, equipos y eventos', texto: 'Charlas, formaciones, minicursos y talleres sobre Inteligencia Artificial.' },
+      { id: 'radar-startups', nome: 'Radar de Startups', rotulo: 'Próximamente', texto: 'Una plataforma para encontrar convocatorias de inversión y de fomento para startups.' },
+    ],
+  },
 });
-const urlInteresse = (assunto: string) => `${contatoWhatsApp}?text=${encodeURIComponent(tr(idioma, { pt: `Olá, Sanval! Tenho interesse em ${assunto.toLowerCase()} pelo TechEdu. Gostaria de conversar sobre formatos e disponibilidade.`, en: `Hello Sanval! I am interested in ${assunto.toLowerCase()} via TechEdu. I would like to discuss options and availability.`, es: `¡Hola, Sanval! Me interesa ${assunto.toLowerCase()} de TechEdu. Me gustaría conversar sobre formatos y disponibilidad.` }))}`;
+// Modalidades aceitas pelo cadastro em teste (?cadastro=teste); não aparecem na página pública.
+const modalidades = tr(idioma, {
+  pt: [['palestras', 'Palestras'], ['treinamentos', 'Treinamentos'], ['minicursos', 'Minicursos'], ['workshops', 'Workshops']],
+  en: [['palestras', 'Talks'], ['treinamentos', 'Training'], ['minicursos', 'Short courses'], ['workshops', 'Workshops']],
+  es: [['palestras', 'Charlas'], ['treinamentos', 'Formaciones'], ['minicursos', 'Minicursos'], ['workshops', 'Talleres']],
+});
 ---
 
 <Base idioma={idioma} pagina="servicos" titulo={texto.titulo} descricao={texto.descricao}>
-  <CapaPagina idioma={idioma} pagina="servicos" atalhos={texto.artigos.map((a) => ({ nome: a.nome, url: `#${a.id}`, especial: a.id === 'consultoria' }))}>
+  <CapaPagina idioma={idioma} pagina="servicos" atalhos={texto.frentes.map((f) => ({ nome: f.nome, url: `#${f.id}`, especial: f.id === 'radar-startups' }))}>
     <h1>{texto.titulo1} <em>{texto.titulo2}</em></h1>
     <p class="abertura">{texto.resumo}</p>
-    <a class="botao" href={link('contratar', idioma)}>{texto.contato}</a>
   </CapaPagina>
 
-  <section class="conteudo secao" id="modalidades" aria-labelledby="modalidades-titulo">
-    <div class="cabeca-secao">
-      <p class="rotulo destaque">{texto.formatos}</p>
-      <h2 id="modalidades-titulo">{texto.formatosTitulo}</h2>
-    </div>
-    <div class="grade-servicos">
-      {texto.artigos.map(servico => (
-        <article class:list={['servico', { especial: servico.id === 'consultoria' }]} id={servico.id}>
-          <div>
-            <h3>{servico.nome}</h3>
-            <p class="apoio">{servico.publico}</p>
-          </div>
-          <p>{servico.texto}</p>
-          <div class="acoes-servico">
-            <a class="botao" href={urlInteresse(servico.nome)}>
-              {servico.detalhes}
-            </a>
-            {/* O cadastro em teste aceita só as quatro primeiras modalidades. */}
-            {servico.id !== 'consultoria' && <button type="button" class="botao botao-piloto" hidden data-cadastro-modalidade-link={servico.id} data-nome-servico={servico.nome}>
-              {tr(idioma, { pt: 'Registrar interesse com Google · teste', en: 'Register interest with Google · test', es: 'Registrar interés con Google · prueba' })}
-            </button>}
-          </div>
-        </article>
-      ))}
-    </div>
-  </section>
+  <div class="conteudo secao frentes">
+    {texto.frentes.map((f) => (
+      <section class:list={['frente', { especial: f.id === 'radar-startups' }]} id={f.id} aria-labelledby={`${f.id}-titulo`}>
+        <div>
+          <h2 id={`${f.id}-titulo`}>{f.nome}</h2>
+          <p class="apoio">{f.rotulo}</p>
+        </div>
+        <p>{f.texto}</p>
+      </section>
+    ))}
+  </div>
 
   <section class="conteudo secao painel-piloto" data-techedu-piloto data-idioma={idioma} hidden aria-labelledby="piloto-titulo">
     <div class="celula coluna">
       <p class="rotulo destaque">{tr(idioma, { pt: 'Cadastro experimental · acesso de teste', en: 'Early access · test registration', es: 'Acceso experimental · registro de prueba' })}</p>
       <h2 id="piloto-titulo">{tr(idioma, { pt: 'Seus interesses no TechEdu', en: 'Your interests in TechEdu', es: 'Sus intereses en TechEdu' })}</h2>
-      <p>{tr(idioma, { pt: 'Apenas para participantes de teste autorizados pelo Google. Para registrar interesse, selecione uma modalidade acima. O Google identifica nome e e-mail; registramos somente seu identificador, a modalidade e a data. Sem CPF, telefone ou mensagens promocionais.', en: 'For Google-authorized test participants only. Choose a service above to register interest. Google identifies your name and email; we store only your identifier, selected service and date. No national ID, phone number or promotional messages.', es: 'Solo para participantes de prueba autorizados por Google. Elija un servicio arriba para registrar su interés. Google identifica su nombre y correo; guardamos solo su identificador, el servicio elegido y la fecha. Sin documento de identidad, teléfono ni mensajes promocionales.' })}</p>
+      <p>{tr(idioma, { pt: 'Apenas para participantes de teste autorizados pelo Google. Para registrar interesse, selecione uma modalidade abaixo. O Google identifica nome e e-mail; registramos somente seu identificador, a modalidade e a data. Sem CPF, telefone ou mensagens promocionais.', en: 'For Google-authorized test participants only. Choose a service below to register interest. Google identifies your name and email; we store only your identifier, selected service and date. No national ID, phone number or promotional messages.', es: 'Solo para participantes de prueba autorizados por Google. Elija un servicio abajo para registrar su interés. Google identifica su nombre y correo; guardamos solo su identificador, el servicio elegido y la fecha. Sin documento de identidad, teléfono ni mensajes promocionales.' })}</p>
+      <div class="linha">
+        {modalidades.map(([id, nome]) => <button type="button" class="botao botao-piloto" hidden data-cadastro-modalidade-link={id} data-nome-servico={nome}>{nome}</button>)}
+      </div>
       <p class="mensagem-piloto" data-cadastro-status role="status" aria-live="polite"></p>
       <div data-cadastro-painel hidden class="conta-piloto">
         <p><strong>{tr(idioma, { pt: 'Conta Google conectada:', en: 'Connected Google account:', es: 'Cuenta de Google conectada:' })}</strong> <span data-cadastro-email></span></p>
@@ -158,24 +105,6 @@ const urlInteresse = (assunto: string) => `${contatoWhatsApp}?text=${encodeURICo
     </div>
   </dialog>
 
-  <section class="conteudo secao" aria-labelledby="caminho-titulo">
-    <div class="cabeca-secao">
-      <p class="rotulo destaque">{texto.caminhoRotulo}</p>
-      <h2 id="caminho-titulo">{texto.caminhoTitulo}</h2>
-    </div>
-    <ol class="etapas">
-      {texto.etapas.map(etapa => <li><h3>{etapa.nome}</h3><p>{etapa.texto}</p></li>)}
-    </ol>
-  </section>
-
-  <section class="conteudo secao" aria-labelledby="conversa-titulo">
-    <div class="bloco-azul coluna convite">
-      <h2 id="conversa-titulo">{texto.chamada}</h2>
-      <p>{texto.descricaoFinal}</p>
-      <div><a class="botao botao-noite" href={link('contratar', idioma)}>{texto.contato}</a></div>
-      <p class="privacidade">{texto.transparencia} <a href={link('privacidade', idioma)}>{tr(idioma, { pt: 'Leia a Política de Privacidade e Segurança.', en: 'Read the Privacy and Security Policy.', es: 'Lea la Política de Privacidad y Seguridad.' })}</a></p>
-    </div>
-  </section>
   <ContinuePortal idioma={idioma} pagina="servicos" />
   <script is:inline data-interest-module={endereco('js/techedu-interesses.mjs')}>
     /* Carrega a integração somente quando o visitante abre o piloto explicitamente. */
@@ -197,26 +126,11 @@ const urlInteresse = (assunto: string) => `${contatoWhatsApp}?text=${encodeURICo
 </Base>
 
 <style>
-  .servico {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,290px);gap:20px clamp(28px,4vw,56px);align-items:center;padding:30px 0;border-top:1px solid var(--fio);scroll-margin-top:24px;}
-  /* Consultoria de negócios: oferta à parte das formações. */
+  .frente {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px clamp(28px,4vw,56px);align-items:center;padding:34px 0;border-top:1px solid var(--fio);scroll-margin-top:24px;}
+  .frente h2 {font-size:clamp(28px,3vw,42px);letter-spacing:-.02em;margin-bottom:6px;}
+  .frente > p {font-size:clamp(18px,1.5vw,21px);line-height:1.5;max-width:48ch;}
   .especial {margin-top:14px;padding:clamp(26px,3vw,40px);border:0;border-radius:20px;background:var(--m-700);}
-  .especial .apoio {color:var(--m-100);}
-  .especial .acoes-servico .botao {background:var(--marca);color:var(--m-950);}
-  .especial .acoes-servico .botao:hover {background:var(--marca-clara);}
-  .servico:target h3 {color:var(--ciano);}
-  .servico h3 {font-size:clamp(28px,2.8vw,38px);letter-spacing:-.02em;margin-bottom:6px;}
-  .acoes-servico {display:grid;gap:8px;justify-items:start;}
-  .acoes-servico .botao {width:100%;text-align:center;background:var(--m-700);color:#fff;border-color:transparent;box-shadow:none;}
-  .acoes-servico .botao:hover {background:var(--marca);color:var(--m-950);}
-  .etapas {padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px clamp(28px,4vw,56px);list-style:none;counter-reset:etapa;}
-  .etapas li {counter-increment:etapa;}
-  .etapas li::before {content:counter(etapa);display:block;font-size:44px;font-weight:700;line-height:1;color:var(--ciano);margin-bottom:14px;}
-  .etapas h3 {font-size:22px;margin-bottom:6px;}
-  .etapas p {color:var(--m-100);}
-  .convite {gap:18px;}
-  .convite h2 {max-width:17ch;}
-  .convite p {max-width:60ch;}
-  .privacidade {font-size:15px;color:var(--nevoa);line-height:1.5;margin-top:6px;}
+  .especial .apoio {color:var(--marca-clara);}
   .botao-piloto[hidden], .painel-piloto[hidden], .conta-piloto[hidden] {display:none!important;}
   .botao-piloto {border-color:rgba(33, 196, 206,.35);background:rgba(18, 66, 99,.65);color:var(--ciano);}
   .painel-piloto .celula {max-width:980px;display:flex;flex-direction:column;gap:18px;}
@@ -235,6 +149,5 @@ const urlInteresse = (assunto: string) => `${contatoWhatsApp}?text=${encodeURICo
   .botoes-modal {margin-top:8px;}
   .botao-cancelar {font:inherit;color:var(--nevoa);background:transparent;border:1px solid var(--fio);border-radius:10px;cursor:pointer;padding:12px 18px;}
   .botao-cancelar:hover {color:white;border-color:var(--ciano);}
-  @media(max-width:960px){.servico{grid-template-columns:minmax(0,1fr);gap:14px;}.acoes-servico .botao{width:auto;}.etapas{grid-template-columns:1fr;}}
-  @media(max-width:560px){.acoes-servico,.acoes-servico .botao{width:100%;}}
+  @media(max-width:760px){.frente{grid-template-columns:minmax(0,1fr);}}
 </style>

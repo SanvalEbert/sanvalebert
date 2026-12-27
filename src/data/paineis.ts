@@ -9,7 +9,7 @@ const aplausos: FotoPainel = { arquivo: 'painel-aplausos.webp', foco: '50% 0' };
 const microfone: FotoPainel = { arquivo: 'painel-microfone.webp', foco: '52% 0' };
 const retrato: FotoPainel = { arquivo: 'sanval-ebert.png', foco: '50% 0' };
 
-/** Foto de cada área do portal, a mesma na abertura e em "Continue pelo portal". */
+/** Foto de cada área do portal, a mesma na abertura e em "Continue no portal". */
 export const fotoArea: Record<string, FotoPainel> = {
   sobre: jaqueta,
   professores: sala,
