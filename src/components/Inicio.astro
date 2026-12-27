@@ -20,15 +20,15 @@ const para = (p: Pagina, ancora = '') => link(p, idioma) + ancora;
 const p = tr(idioma, {
   pt: {
     caminhos: 'Caminhos do portal',
-    linhas: { sobre: 'Trajetória, pesquisas e resultados', professores: 'Imersão gratuita', pesquisa: 'Radar de Fomento', servicos: 'Negócios, serviços e radar para startups', dicas: 'Cursos e plataformas que recomendo' },
+    linhas: { sobre: 'Trajetória, pesquisas e resultados', professores: 'Imersão gratuita', pesquisa: 'Radar de Fomento', servicos: 'Radar de Startups, em breve', dicas: 'Cursos e plataformas que recomendo' },
   },
   en: {
     caminhos: 'Portal sections',
-    linhas: { sobre: 'Path, research and results', professores: 'Free immersion', pesquisa: 'Radar de Fomento', servicos: 'Business, services and a radar for startups', dicas: 'Courses and platforms I recommend' },
+    linhas: { sobre: 'Path, research and results', professores: 'Free immersion', pesquisa: 'Radar de Fomento', servicos: 'Radar for Startups, coming soon', dicas: 'Courses and platforms I recommend' },
   },
   es: {
     caminhos: 'Caminos del portal',
-    linhas: { sobre: 'Trayectoria, investigación y resultados', professores: 'Inmersión gratuita', pesquisa: 'Radar de Fomento', servicos: 'Negocios, servicios y radar para startups', dicas: 'Cursos y plataformas que recomiendo' },
+    linhas: { sobre: 'Trayectoria, investigación y resultados', professores: 'Inmersión gratuita', pesquisa: 'Radar de Fomento', servicos: 'Radar de Startups, próximamente', dicas: 'Cursos y plataformas que recomiendo' },
   },
 }) as { caminhos: string; linhas: Record<string, string> };
 
@@ -49,8 +49,6 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       { nome: 'Radar de Fomento', texto: 'Do edital aberto à proposta submetida.', url: para('pesquisa') },
     ],
     servicos: [
-      { nome: 'Negócios', texto: 'Tecnologia em instituições e empresas.', url: para('servicos', '#negocios') },
-      { nome: 'Serviços', texto: 'Palestras, treinamentos, minicursos e workshops.', url: para('servicos', '#servicos') },
       { nome: 'Radar de Startups', texto: 'Editais de investimento. Em breve' },
     ],
     dicas: [
@@ -72,8 +70,6 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       { nome: 'Radar de Fomento', texto: 'From open call to submitted proposal.', url: para('pesquisa') },
     ],
     servicos: [
-      { nome: 'Business', texto: 'Technology in institutions and companies.', url: para('servicos', '#negocios') },
-      { nome: 'Services', texto: 'Talks, training, short courses and workshops.', url: para('servicos', '#servicos') },
       { nome: 'Radar for Startups', texto: 'Calls for startup investment. Coming soon' },
     ],
     dicas: [
@@ -95,8 +91,6 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       { nome: 'Radar de Fomento', texto: 'De la convocatoria abierta a la propuesta enviada.', url: para('pesquisa') },
     ],
     servicos: [
-      { nome: 'Negocios', texto: 'Tecnología en instituciones y empresas.', url: para('servicos', '#negocios') },
-      { nome: 'Servicios', texto: 'Charlas, formaciones, minicursos y talleres.', url: para('servicos', '#servicos') },
       { nome: 'Radar de Startups', texto: 'Convocatorias de inversión. Próximamente' },
     ],
     dicas: [

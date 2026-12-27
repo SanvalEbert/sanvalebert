@@ -3,38 +3,32 @@
 export const servicos = {
   pt: {
     titulo: 'Consultoria e Negócios · Sanval Ebert',
-    descricao: 'Negócios, serviços e um radar de editais para startups: experiências com a tecnologia, com Sanval Ebert.',
+    descricao: 'Radar de Startups: uma plataforma para encontrar editais de investimento, em breve no portal de Sanval Ebert.',
     titulo1: 'Experiências com',
     titulo2: 'a\u00a0tecnologia.',
-    resumo: 'Negócios e serviços que aproximam educação, pesquisa e tecnologia.',
+    resumo: 'Este espaço começa com o Radar de Startups, uma plataforma em preparação.',
     frentes: [
-      { id: 'negocios', nome: 'Negócios', rotulo: 'Instituições e empresas', texto: 'Inteligência Artificial, dados e educação aplicados a projetos de cada organização.' },
-      { id: 'servicos', nome: 'Serviços', rotulo: 'Professores, equipes e eventos', texto: 'Palestras, treinamentos, minicursos e workshops sobre Inteligência Artificial.' },
-      { id: 'radar-startups', nome: 'Radar de Startups', rotulo: 'Em breve', texto: 'Uma plataforma para encontrar editais de investimento e de fomento para startups.' },
+      { id: 'radar-startups', nome: 'Radar de Startups', rotulo: 'Editais de investimento. Em breve', texto: 'Uma plataforma para encontrar editais de investimento e de fomento para startups.' },
     ],
   },
   en: {
     titulo: 'Consulting and Business · Sanval Ebert',
-    descricao: 'Business, services and a radar of funding calls for startups: experiences with technology, with Sanval Ebert.',
+    descricao: 'Radar for Startups: a platform for finding investment calls, coming soon to Sanval Ebert’s portal.',
     titulo1: 'Experiences with',
     titulo2: 'technology.',
-    resumo: 'Business and services that bring education, research and technology together.',
+    resumo: 'This space begins with the Radar for Startups, a platform in preparation.',
     frentes: [
-      { id: 'negocios', nome: 'Business', rotulo: 'Institutions and companies', texto: 'Artificial Intelligence, data and education applied to each organization’s projects.' },
-      { id: 'servicos', nome: 'Services', rotulo: 'Educators, teams and events', texto: 'Talks, training, short courses and workshops on Artificial Intelligence.' },
-      { id: 'radar-startups', nome: 'Radar for Startups', rotulo: 'Coming soon', texto: 'A platform for finding investment and funding calls for startups.' },
+      { id: 'radar-startups', nome: 'Radar for Startups', rotulo: 'Investment calls. Coming soon', texto: 'A platform for finding investment and funding calls for startups.' },
     ],
   },
   es: {
     titulo: 'Consultoría y Negocios · Sanval Ebert',
-    descricao: 'Negocios, servicios y un radar de convocatorias para startups: experiencias con la tecnología, con Sanval Ebert.',
+    descricao: 'Radar de Startups: una plataforma para encontrar convocatorias de inversión, próximamente en el portal de Sanval Ebert.',
     titulo1: 'Experiencias con',
     titulo2: 'la\u00a0tecnología.',
-    resumo: 'Negocios y servicios que acercan educación, investigación y tecnología.',
+    resumo: 'Este espacio comienza con el Radar de Startups, una plataforma en preparación.',
     frentes: [
-      { id: 'negocios', nome: 'Negocios', rotulo: 'Instituciones y empresas', texto: 'Inteligencia Artificial, datos y educación aplicados a proyectos de cada organización.' },
-      { id: 'servicos', nome: 'Servicios', rotulo: 'Docentes, equipos y eventos', texto: 'Charlas, formaciones, minicursos y talleres sobre Inteligencia Artificial.' },
-      { id: 'radar-startups', nome: 'Radar de Startups', rotulo: 'Próximamente', texto: 'Una plataforma para encontrar convocatorias de inversión y de fomento para startups.' },
+      { id: 'radar-startups', nome: 'Radar de Startups', rotulo: 'Convocatorias de inversión. Próximamente', texto: 'Una plataforma para encontrar convocatorias de inversión y de fomento para startups.' },
     ],
   },
 };
