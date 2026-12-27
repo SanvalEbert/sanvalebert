@@ -141,7 +141,7 @@ test('inscrição na própria página: valida, envia e mostra o link do grupo', 
   await expect(sucesso).toBeVisible();
   await expect(sucesso).toContainText('Inscrição confirmada!');
   await expect(sucesso.getByRole('link', { name: 'Adicionar as três aulas à agenda' })).toHaveAttribute('href', '/agenda/imersao-ia-fevereiro-2027.ics');
-  await expect(sucesso.getByRole('link', { name: /Entrar no grupo do WhatsApp/ })).toHaveAttribute('href', 'https://chat.whatsapp.com/teste');
+  await expect(sucesso.getByRole('link', { name: /Entrar no grupo de WhatsApp/ })).toHaveAttribute('href', 'https://chat.whatsapp.com/teste');
   expect(enviado).toMatchObject({ email: 'maria@escola.edu.br', estado: 'BA', experiencia_ia: 'Iniciante', consentimento_lgpd: true });
 });
 
@@ -208,7 +208,7 @@ test('falha no envio mantém os dados preenchidos e permite tentar de novo', asy
   await enviar.click();
   // Sem convite configurado, a página orienta a pedir o convite.
   await expect(page.getByRole('link', { name: /Pedir o convite pelo WhatsApp/ })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Entrar no grupo do WhatsApp/ })).toBeHidden();
+  await expect(page.getByRole('link', { name: /Entrar no grupo de WhatsApp/ })).toBeHidden();
 });
 
 test.describe('sem JavaScript', () => {

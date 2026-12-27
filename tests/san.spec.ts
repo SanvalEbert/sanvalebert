@@ -36,7 +36,7 @@ test('San abre por teclado, fecha com Escape e devolve o foco', async ({ page })
 });
 
 test('San oferece sugestões, limpa histórico e mantém a conversa apenas na página', async ({ page }) => {
-  await page.getByRole('button', { name: 'Publicações', exact: true }).click();
+  await page.getByRole('button', { name: 'Pesquisas', exact: true }).click();
   await expect(page.getByRole('log')).toContainText('As pesquisas do portal abordam');
   await page.getByRole('button', { name: 'Limpar conversa' }).click();
   await expect(page.getByRole('log').locator('.san-mensagem')).toHaveCount(1);
@@ -57,8 +57,8 @@ test('conversa aberta é acessível e cabe na tela', async ({ page }) => {
 test('San responde em inglês nas páginas em inglês', async ({ page }) => {
   await page.goto('/en/research/');
   await page.getByRole('button', { name: /Ask San/ }).click();
-  await page.getByRole('button', { name: 'Talks', exact: true }).click();
-  await expect(page.getByRole('log')).toContainText('contact Sanval on WhatsApp');
+  await page.getByRole('button', { name: 'Free immersion', exact: true }).click();
+  await expect(page.getByRole('log')).toContainText('February 23, 24 and 25, 2027');
 });
 
 for (const pergunta of [
@@ -96,7 +96,7 @@ test('falar sobre pesquisa continua procurando conteúdos', async ({ page }) => 
 test('convite do San não cobre navegação e conserva hierarquia visual', async ({ page }) => {
   await page.getByRole('button', { name: 'Fechar conversa' }).click();
   const convite = page.getByRole('button', { name: /Pergunte ao San/ });
-  await expect(convite).toContainText('Pesquisas, publicações e contato');
+  await expect(convite).toContainText('Imersão, pesquisas, cursos e contato');
   const retConvite = await convite.boundingBox();
   const nav = await page.locator('.navegacao-pagina').boundingBox();
   expect(retConvite).not.toBeNull();
