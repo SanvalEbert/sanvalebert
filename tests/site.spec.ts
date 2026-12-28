@@ -326,7 +326,7 @@ test('página da imersão traz o título aprovado, as datas, as três noites e a
   }
   await page.getByRole('link', { name: 'Quero participar' }).click();
   await expect(page.getByLabel('Nome completo', { exact: true })).toBeInViewport();
-  await expect(page.locator('.partes dt')).toHaveText(['Agentes de IA', 'Materiais didáticos', 'Sua aula', 'Sua carreira']);
+  await expect(page.locator('.partes dt')).toHaveText(['A aula completa', 'Voz e vídeo', 'Agentes de IA', 'Sua aula', 'Sua carreira']);
   // O convite do grupo só aparece depois da inscrição.
   expect(await page.content()).not.toContain('chat.whatsapp.com');
   await expect(page.locator('main')).not.toContainText(/mentoria/i);
