@@ -854,6 +854,7 @@ test('Resultados apresenta conquistas sem oferta comercial no conteúdo e rodap�
  await expect(page.getByRole('navigation', { name: 'Menu principal' }).getByRole('link', { name: 'Sobre mim', exact: true })).toHaveAttribute('aria-current', 'page');
  await expect(page.locator('main')).toContainText('CPC 5');
  await expect(page.locator('main')).not.toContainText('IGC');
+ await expect(page.getByRole('heading',{name:'Resultados como coordenador'})).toBeVisible();
  await expect(page.locator('main')).toContainText('4º do Brasil');
  await expect(page.locator('main a[href="/contratar/"], footer a[href="/contratar/"]')).toHaveCount(0);
  await expect(page.getByRole('heading',{name:'Três equipes da universidade na final'})).toBeVisible();
