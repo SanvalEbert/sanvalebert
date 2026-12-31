@@ -6,6 +6,10 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 3
+    # Versões que mudam o funcionamento são avaliadas à parte; correções de segurança chegam sempre.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
     groups:
       dependencias:
         applies-to: version-updates
