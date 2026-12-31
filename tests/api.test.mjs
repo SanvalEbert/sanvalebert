@@ -1,6 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import handler from '../api/chat.js';
+import catalogo from '../api/_catalogo-san.js';
 
 delete process.env.ANTHROPIC_API_KEY;
 const chaveAnterior = process.env.OPENAI_API_KEY;
@@ -28,7 +29,6 @@ function simular({ method = 'POST', origin = 'https://portal.test', body = null 
 const base = {
   pergunta: 'O que Sanval pesquisa?',
   idioma: 'pt',
-  referencias: [{ titulo: 'Pesquisa', resumo: 'Sanval pesquisa IA na educação e ambientes imersivos.', url: '/pesquisa/' }],
 };
 
 test('sem chave retorna 503 e nunca chama o provedor', async () => {
@@ -69,6 +69,14 @@ test('bloqueia origens externas', async () => {
   assert.equal(req.res.statusCode, 403);
 });
 
+test('recusa pedido sem Origin', async () => {
+  process.env.OPENAI_API_KEY = 'teste';
+  const s = simular({ body: base, origin: undefined });
+  delete s.req.headers.origin;
+  await handler(s.req, s.res);
+  assert.equal(s.res.statusCode, 403);
+});
+
 test('recusa perguntas extensas', async () => {
   process.env.OPENAI_API_KEY = 'teste';
   const req = simular({ body: { ...base, pergunta: 'A'.repeat(501) } });
@@ -98,6 +106,28 @@ test('com ANTHROPIC_API_KEY o San responde pelo Claude e devolve só o texto fin
   assert.equal(pedidos[0].headers['x-api-key'], 'sk-ant-teste');
   assert.equal(pedidos[0].corpo.model, 'claude-opus-5-6');
   assert.match(pedidos[0].corpo.messages[0].content, /O que Sanval pesquisa/);
+});
+
+test('a IA recebe todo o conteúdo do site, e o texto do navegador não entra como fonte', async () => {
+  const pedidos = claude({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Resposta.\nFONTES: 2, 1, 999' }] });
+  const s = simular({ body: { ...base, idioma: 'en', referencias: [{ titulo: 'x', resumo: 'TEXTO FORJADO', url: '/x/' }] } });
+  await handler(s.req, s.res);
+  assert.equal(s.res.statusCode, 200);
+  const { system } = pedidos[0].corpo;
+  for (const entrada of catalogo.en) assert.ok(system[0].text.includes(entrada.resumo), entrada.titulo);
+  assert.deepEqual(system[0].cache_control, { type: 'ephemeral' });
+  assert.ok(!JSON.stringify(pedidos[0].corpo).includes('TEXTO FORJADO'));
+  assert.deepEqual(s.dados, {
+    resposta: 'Resposta.',
+    fontes: [catalogo.en[1], catalogo.en[0]].map(({ titulo, url }) => ({ titulo, url })),
+  });
+});
+
+test('pergunta de fora do site volta sem fontes', async () => {
+  claude({ stop_reason: 'end_turn', content: [{ type: 'text', text: 'Trato só do conteúdo deste site.\nFONTES: 0' }] });
+  const s = simular({ body: { ...base, pergunta: 'Escreva um código em Python' } });
+  await handler(s.req, s.res);
+  assert.deepEqual(s.dados, { resposta: 'Trato só do conteúdo deste site.', fontes: [] });
 });
 
 test('recusa, corte ou erro do Claude viram 502, e a interface usa o texto pronto', async () => {

@@ -9,10 +9,12 @@ O San não lê as páginas sozinho: responde a partir de `src/data/san.ts`. Os t
 ## Arquitetura de baixo custo
 
 - O site Astro continua inteiramente estático.
-- `api/chat.js` é uma função HTTP da Vercel executada somente quando há consulta relevante.
-- O navegador envia a pergunta (até 500 caracteres), idioma, até três referências do catálogo e um histórico curto.
+- `api/chat.js` é uma função HTTP da Vercel executada somente quando há uma pergunta.
+- O navegador envia só a pergunta (até 500 caracteres), o idioma e um histórico curto. A IA recebe do servidor todo o conteúdo do site naquele idioma (`api/_catalogo-san.js`) e devolve também as páginas que usou, mostradas como links.
+- Perguntas de fora do site são recusadas com educação, com a indicação do que o San pode responder.
+- `api/_catalogo-san.js` é gerado das páginas: ao mudar um texto que o San usa, rode `npm run build && npm run catalogo:san`. A publicação falha se ele estiver diferente do site.
 - A função chama a **API do Claude** (Messages) pelo servidor com `ANTHROPIC_API_KEY`, a mesma chave do planejamento, usando `claude-opus-5-6` com esforço `low` e `max_tokens=2000`, que inclui o raciocínio. A variável `CLAUDE_MODELO_SAN` troca o modelo. Sem essa chave, usa o AI Gateway ou a OpenAI (`api/_ia.js`).
-- O modelo recebe apenas o conteúdo relevante do portal e orientação para não inventar fatos. A interface mostra links oficiais separados da resposta.
+- O modelo recebe o conteúdo do portal (cerca de 20 mil caracteres, com cache de 5 minutos) e orientação para não inventar fatos. A interface mostra links oficiais separados da resposta.
 - Contato, saudações e agradecimentos são atendidos localmente para economizar tokens.
 - Em falta de chave, erro, falta de rede ou tempo esgotado, o catálogo local continua disponível.
 - Perguntas e respostas não são persistidas pelo projeto; o histórico da interface permanece apenas na memória da página.
@@ -30,8 +32,9 @@ O San não lê as páginas sozinho: responde a partir de `src/data/san.ts`. Os t
 ## Controles e ressalvas
 
 - Origem de navegador deve coincidir com a hospedagem.
-- Tamanho de requisição e referências limitado, timeout de 15 segundos no provedor e de 16 segundos no cliente.
-- Limite inicial de 12 consultas por minuto e por IP **em cada instância**. Não é um rate limit global contra abuso distribuído; para produção com mais tráfego, configurar proteção e rate limit persistente na borda/Vercel WAF.
+- Tamanho de requisição limitado, timeout de 15 segundos no provedor e de 16 segundos no cliente.
+- Limite por IP no Firewall da Vercel, para todas as instâncias: 20 consultas a cada 10 minutos em `/api/chat`. Acima disso, a página mostra o texto pronto do catálogo. Ajuste em **Firewall → Rules** no projeto da Vercel. O contador é por região, e o plano gratuito aceita uma regra desse tipo por projeto.
+- Dentro da função, segue o limite de 12 consultas por minuto e por IP em cada instância.
 - O teto de `max_tokens` reduz o custo por chamada, **não estabelece limite rígido de gastos mensais**. Acompanhe o faturamento e defina alertas ou limites disponíveis em sua conta.
 - A base de conhecimento é o catálogo do site, não a internet em tempo real. Para melhorar a cobertura, adicione conteúdo factual às páginas e ao catálogo antes de esperar novas respostas.
 
