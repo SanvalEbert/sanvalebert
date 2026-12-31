@@ -11,7 +11,6 @@ import CapaPagina from './CapaPagina.astro';
 import ContinuePortal from './ContinuePortal.astro';
 import FotosAbertura from './FotosAbertura.astro';
 import { t } from '../i18n/textos';
-import '@fontsource-variable/caveat/wght.css';
 
 interface Props { idioma: Idioma }
 
@@ -104,16 +103,6 @@ const sobre = tr(idioma, {
         <Perfis />
       </aside>
     </div>
-    <figure class="proximidade">
-      <img
-        src={endereco('images/aperto-de-maos-1200.webp')}
-        srcset={`${endereco('images/aperto-de-maos-720.webp')} 720w, ${endereco('images/aperto-de-maos-1200.webp')} 1200w`}
-        sizes="(max-width: 760px) 100vw, 640px"
-        width="1200" height="900" loading="lazy" decoding="async"
-        alt={tr(idioma, { pt: 'Sanval Ebert sorri e aperta a mão de um estudante em sala de aula', en: 'Sanval Ebert smiling and clasping a student’s hand in a classroom', es: 'Sanval Ebert sonríe y le da la mano a un estudiante en el aula' })}
-      />
-      <figcaption>{tr(idioma, { pt: 'Educação também é estar próximo.', en: 'Education is also about being close.', es: 'Educar también es estar cerca.' })}</figcaption>
-    </figure>
   </section>
 
   <section id="destaques" class="conteudo secao" aria-labelledby="destaques-titulo">
@@ -165,11 +154,6 @@ const sobre = tr(idioma, {
   }
   @media (min-width: 761px) { .conheca { position: sticky; top: 24px; } }
   @media (max-width: 760px) { .sobre-grade { grid-template-columns: 1fr; } }
-
-  .proximidade { margin: clamp(40px, 5vw, 64px) 0 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: center; }
-  .proximidade img { width: 100%; height: auto; display: block; border-radius: 20px; }
-  .proximidade figcaption { font-family: 'Caveat Variable', cursive; font-weight: 600; font-size: clamp(36px, 4vw, 56px); line-height: 1.1; color: var(--ciano); text-wrap: balance; }
-  @media (max-width: 760px) { .proximidade { grid-template-columns: 1fr; gap: 18px; } }
 
   .slide-destaque {
     display: grid;
