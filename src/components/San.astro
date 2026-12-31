@@ -208,7 +208,7 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
   .san-historico {overflow:auto;flex:1;min-height:80px;padding:16px;overscroll-behavior:contain;}
   /* As mensagens são criadas pelo script, então o estilo precisa valer fora do escopo do Astro. */
   .san :global(.san-mensagem) {padding:12px;background:#0c2a43;border-radius:12px;margin-bottom:12px;font-size:14px;line-height:1.55;overflow-wrap:anywhere;}
-  .san :global(.san-mensagem strong) {display:block;color:#21c4ce;font-size:12px;} .san :global(.san-mensagem p) {margin:6px 0 0;} .san :global(.san-mensagem ul) {margin:10px 0 0;padding-left:18px;} .san :global(.san-mensagem li) {margin:8px 0;} .san :global(.san-mensagem a) {color:#21c4ce;}
+  .san :global(.san-mensagem strong) {display:block;color:#21c4ce;font-size:12px;} .san :global(.san-mensagem p) {margin:6px 0 0;white-space:pre-line;} .san :global(.san-mensagem ul) {margin:10px 0 0;padding-left:18px;} .san :global(.san-mensagem li) {margin:8px 0;} .san :global(.san-mensagem a) {color:#21c4ce;}
   .san :global(.san-usuario) {background:#124263;margin-left:24px;}
   .san-sugestoes {display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 10px;}
   .san-sugestoes button {font-size:12px;border-radius:999px;}
