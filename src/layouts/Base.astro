@@ -10,6 +10,7 @@ import VLibras from '../components/VLibras.astro';
 import Experiencia from '../components/Experiencia.astro';
 import San from '../components/San.astro';
 import { codigoHtml, endereco, idiomas, paginas, type Idioma, type Pagina } from '../data/site';
+import { imagemCompartilhar } from '../data/compartilhar';
 import { t } from '../i18n/textos';
 
 interface Props {
@@ -17,11 +18,11 @@ interface Props {
   pagina: Pagina;
   titulo: string;
   descricao: string;
-  /** Imagem de 1200 x 630 px exibida quando o link é compartilhado. */
-  imagem?: string;
+  /** Página fora dos buscadores e sem endereço próprio, como a de endereço não encontrado. */
+  semIndice?: boolean;
 }
 
-const { idioma, pagina, titulo, descricao, imagem } = Astro.props;
+const { idioma, pagina, titulo, descricao, semIndice = false } = Astro.props;
 const txt = t(idioma);
 const absoluto = (rota: string) => new URL(endereco(rota), Astro.site).href;
 const canonico = absoluto(paginas[pagina].rota[idioma]);
@@ -34,26 +35,22 @@ const canonico = absoluto(paginas[pagina].rota[idioma]);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{titulo}</title>
     <meta name="description" content={descricao} />
-    <link rel="canonical" href={canonico} />
-    {
-      idiomas.map((i) => (
-        <link rel="alternate" hreflang={codigoHtml[i]} href={absoluto(paginas[pagina].rota[i])} />
-      ))
-    }
-    <link rel="alternate" hreflang="x-default" href={absoluto(paginas[pagina].rota.pt)} />
+    {semIndice ? <meta name="robots" content="noindex" /> : (
+      <>
+        <link rel="canonical" href={canonico} />
+        {idiomas.map((i) => <link rel="alternate" hreflang={codigoHtml[i]} href={absoluto(paginas[pagina].rota[i])} />)}
+        <link rel="alternate" hreflang="x-default" href={absoluto(paginas[pagina].rota.pt)} />
+      </>
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
     <meta property="og:url" content={canonico} />
-    {imagem && (
-      <>
-        <meta property="og:image" content={absoluto(imagem)} />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content={titulo} />
-        <meta name="twitter:card" content="summary_large_image" />
-      </>
-    )}
+    <meta property="og:image" content={absoluto(imagemCompartilhar(pagina, idioma))} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={titulo} />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta property="og:locale" content={tr(idioma, { pt: 'pt_BR', en: 'en_US', es: 'es_ES' })} />
     <meta name="theme-color" content="#05121f" />
     {/* Estatísticas privadas no painel Vercel (sem contador público ou cookies).

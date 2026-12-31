@@ -1,8 +1,9 @@
 // Destaques da página inicial, exibidos em carrossel (o mais recente primeiro).
 // Para incluir um destaque: copie um bloco, preencha os textos nos dois idiomas
-// e coloque a foto em public/images/. Com `rascunho: true`, o destaque aparece
+// coloque a foto em public/images/, acrescente-a em scripts/fotos.mjs e rode `npm run fotos`. Com `rascunho: true`, o destaque aparece
 // apenas no servidor local (npm run dev) e não é publicado.
 
+import type { Foto } from './imagens';
 import type { Idioma } from './site';
 
 type Texto = Record<Idioma, string>;
@@ -12,8 +13,8 @@ export interface Destaque {
   quando: Texto;
   titulo: Texto;
   texto: Texto;
-  /** Caminho dentro de public/, por exemplo 'images/foto.jpg'. */
-  imagem?: { arquivo: string; largura: number; altura: number; alt: Texto };
+  /** Nome da foto na lista de scripts/fotos.mjs. */
+  imagem?: { arquivo: Foto; alt: Texto };
   legenda?: Texto;
   links: { rotulo: Texto; url: string }[];
   rascunho?: boolean;
@@ -34,9 +35,7 @@ const todos: Destaque[] = [
       es: 'En TV Bahia comenté el caso de un documento con una capa de texto oculta que intentó inducir a la IA del Tribunal de Justicia de Bahía a liberar a un acusado de homicidio. El área técnica detectó la maniobra, conocida como prompt injection, y el habeas corpus fue denegado. Hablamos de innovar con IA y, al mismo tiempo, desarrollar personas y gobernanza que garanticen la seguridad.',
     },
     imagem: {
-      arquivo: 'images/batv-tv-bahia-2026.jpg',
-      largura: 936,
-      altura: 542,
+      arquivo: 'batv-tv-bahia-2026',
       alt: {
         pt: 'Sanval Ebert em entrevista ao BATV, da TV Bahia, em frente ao Centro de Supercomputação do SENAI CIMATEC',
         en: 'Sanval Ebert interviewed on TV Bahia’s BATV in front of the SENAI CIMATEC Supercomputing Center',
@@ -62,9 +61,7 @@ const todos: Destaque[] = [
       es: 'Estudiantes de la Universidad SENAI CIMATEC llevaron al podio del HackaStone 2026 un agente de IA que acompaña el recorrido de cada estudiante y avisa al docente a tiempo para actuar. Participaron 51 universidades y 27 finalistas de 11 países.',
     },
     imagem: {
-      arquivo: 'images/engage-agent-amsterdam-2026.jpg',
-      largura: 1399,
-      altura: 933,
+      arquivo: 'engage-agent-amsterdam-2026',
       alt: {
         pt: 'Premiação do Engage-Agent com o cheque de segundo lugar e as bandeiras do Brasil e do SENAI CIMATEC',
         en: 'Engage-Agent award ceremony with the second-place check and the Brazilian and SENAI CIMATEC flags',

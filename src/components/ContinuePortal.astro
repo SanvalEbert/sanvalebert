@@ -1,6 +1,7 @@
 ---
 // Fim das páginas internas: painéis inclinados que levam às outras áreas do portal.
-import { endereco, grupos, link, menu, type Idioma, type Pagina } from '../data/site';
+import { foto } from '../data/imagens';
+import { grupos, link, menu, type Idioma, type Pagina } from '../data/site';
 import { fotoArea } from '../data/paineis';
 import { tr } from '../i18n/tr';
 import { t } from '../i18n/textos';
@@ -32,7 +33,7 @@ const destino = (m: Pagina) => link(m === 'professores' ? 'imersao' : m, idioma)
     {outras.map((m) => (
       <li>
         <a href={destino(m)}>
-          {!discreto && <img src={endereco(`images/${fotoArea[m].arquivo}`)} width="760" height="950" alt="" loading="lazy" decoding="async" style={`object-position: ${fotoArea[m].foco}`} />}
+          {!discreto && <img {...foto(fotoArea[m].arquivo, '(max-width: 700px) 50vw, 300px')} alt="" loading="lazy" decoding="async" style={`object-position: ${fotoArea[m].foco}`} />}
           <span>{nomes[m]}</span>
         </a>
       </li>

@@ -2,7 +2,8 @@
 // Sobre mim: apresentação, trajetória, frentes de atuação, perfis, destaques e pesquisas.
 import { tr } from '../i18n/tr';
 import Base from '../layouts/Base.astro';
-import { endereco, link, type Idioma } from '../data/site';
+import { foto } from '../data/imagens';
+import { link, type Idioma } from '../data/site';
 import { destaques } from '../data/destaques';
 import Carrossel from './Carrossel.astro';
 import PesquisasSanval from './PesquisasSanval.astro';
@@ -115,7 +116,7 @@ const sobre = tr(idioma, {
         <li class="slide-destaque" aria-roledescription={tr(idioma, { pt: 'item', en: 'slide', es: 'diapositiva' })} aria-label={`${n + 1} / ${destaques.length}`}>
           <figure class="figura">
             {d.imagem
-              ? <img class="foto-evento" src={endereco(d.imagem.arquivo)} width={d.imagem.largura} height={d.imagem.altura} alt={d.imagem.alt[idioma]} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" />
+              ? <img class="foto-evento" {...foto(d.imagem.arquivo, '(max-width: 1023px) 100vw, 540px')} alt={d.imagem.alt[idioma]} loading={n === 0 ? 'eager' : 'lazy'} decoding="async" />
               : <div class="espaco-foto sem-foto" aria-hidden="true">{txt.site.fotoEmBreve}</div>}
             {d.legenda && <figcaption>{d.legenda[idioma]}</figcaption>}
           </figure>

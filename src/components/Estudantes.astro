@@ -4,7 +4,8 @@ import { tr } from '../i18n/tr';
 import CapaPagina from './CapaPagina.astro';
 import ContinuePortal from './ContinuePortal.astro';
 import Base from '../layouts/Base.astro';
-import { endereco, type Idioma } from '../data/site';
+import { foto } from '../data/imagens';
+import { type Idioma } from '../data/site';
 import RegistrosAmsterdam from './RegistrosAmsterdam.astro';
 import { tp } from '../i18n/paginas';
 
@@ -28,7 +29,7 @@ const e = tp(idioma).estudantes;
 
   <section class="conteudo secao resultado" aria-labelledby="engage">
     <figure class="figura">
-      <img class="foto-evento" src={endereco('images/engage-agent-amsterdam-2026.jpg')} width="1399" height="933" alt={tr(idioma, { pt: 'Premiação do Engage-Agent com o cheque de segundo lugar e as bandeiras do Brasil e do SENAI CIMATEC', en: 'Engage-Agent award ceremony with the second-place check and the Brazilian and SENAI CIMATEC flags', es: 'Premiación de Engage-Agent con el cheque del segundo lugar y las banderas de Brasil y del SENAI CIMATEC' })} fetchpriority="high" />
+      <img class="foto-evento" {...foto('engage-agent-amsterdam-2026', '(max-width: 1100px) 100vw, 560px')} alt={tr(idioma, { pt: 'Premiação do Engage-Agent com o cheque de segundo lugar e as bandeiras do Brasil e do SENAI CIMATEC', en: 'Engage-Agent award ceremony with the second-place check and the Brazilian and SENAI CIMATEC flags', es: 'Premiación de Engage-Agent con el cheque del segundo lugar y las banderas de Brasil y del SENAI CIMATEC' })} fetchpriority="high" />
       <figcaption>{e.fig1}</figcaption>
     </figure>
     <div class="coluna">

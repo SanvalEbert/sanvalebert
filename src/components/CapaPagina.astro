@@ -1,7 +1,8 @@
 ---
 // Capa das páginas internas: caminho de volta, título, texto e as fotos inclinadas da abertura.
 // O conteúdo do título vai no slot; o slot "foto" troca as fotos padrão da página.
-import { endereco, grupos, link, menu, type Idioma, type Pagina } from '../data/site';
+import { foto } from '../data/imagens';
+import { grupos, link, menu, type Idioma, type Pagina } from '../data/site';
 import { fotosCapa } from '../data/paineis';
 import { tr } from '../i18n/tr';
 import { t } from '../i18n/textos';
@@ -42,7 +43,7 @@ const rotulos = tr(idioma, {
       <slot name="foto">
         {fotos?.map((f, n) => (
           <div class:list={['quadro']}>
-            <img src={endereco(`images/${f.arquivo}`)} width="760" height="950" alt="" decoding="async" fetchpriority={n === 0 ? 'high' : undefined} style={`object-position: ${f.foco}`} />
+            <img {...foto(f.arquivo, '(max-width: 1100px) 50vw, 360px')} alt="" decoding="async" fetchpriority={n === 0 ? 'high' : undefined} style={`object-position: ${f.foco}`} />
           </div>
         ))}
       </slot>

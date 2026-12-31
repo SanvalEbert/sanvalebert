@@ -16,7 +16,12 @@ function paginas(dir) {
 const erros = [];
 for (const arquivo of paginas(raiz)) {
   const html = readFileSync(arquivo, 'utf8');
-  for (const [, alvo] of html.matchAll(/(?:href|src)="([^"]+)"/g)) {
+  // Versões das fotos (srcset) e imagem exibida ao compartilhar o link também precisam existir.
+  const fotos = [...html.matchAll(/srcset="([^"]+)"/g)].flatMap(([, lista]) => lista.split(',').map((x) => x.trim().split(' ')[0]));
+  const partilha = html.match(/property="og:image" content="([^"]+)"/)?.[1];
+  if (!partilha) erros.push(`${arquivo}: sem imagem para compartilhar`);
+  const alvos = [...html.matchAll(/(?:href|src)="([^"]+)"/g)].map(([, x]) => x);
+  for (const alvo of [...alvos, ...fotos, ...(partilha ? [new URL(partilha).pathname] : [])]) {
     if (/^(https?:|mailto:|tel:|#|data:)/.test(alvo)) continue;
     // Rota especial injetada pela Vercel quando Web Analytics é habilitado;
     // não existe no build estático local (dist).

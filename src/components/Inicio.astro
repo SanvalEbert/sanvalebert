@@ -5,6 +5,7 @@
 // O título fica só para leitores de tela e buscadores. Sem JavaScript, tudo aparece aberto.
 import Base from '../layouts/Base.astro';
 import { endereco, link, menu, type Idioma, type Pagina } from '../data/site';
+import { foto } from '../data/imagens';
 import { fotoArea } from '../data/paineis';
 import { tr } from '../i18n/tr';
 import { t } from '../i18n/textos';
@@ -108,7 +109,7 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
       <ul class="paineis">
         {menu.map((m) => (
           <li class="painel" data-painel={m}>
-            <img class="foto" src={endereco(`images/${fotoArea[m].arquivo}`)} width="760" height="950" alt="" decoding="async" fetchpriority={m === inicial ? 'high' : undefined} style={`object-position: ${fotoArea[m].foco}`} />
+            <img class="foto" {...foto(fotoArea[m].arquivo, '(max-width: 1199px) 50vw, 640px')} alt="" decoding="async" fetchpriority={m === inicial ? 'high' : undefined} style={`object-position: ${fotoArea[m].foco}`} />
             <div class="corpo">
               <button type="button" class="caminho" aria-expanded="true" aria-controls={`produtos-${m}`} data-caminho>
                 <strong>{txt.menu[m]}</strong>
@@ -157,7 +158,12 @@ const produtos: Record<string, Produto[]> = tr(idioma, {
   if (nav) {
     const largo = matchMedia('(min-width: 1200px)');
     const botoes = [...nav.querySelectorAll<HTMLButtonElement>('[data-caminho]')];
-    const abrir = (alvo: HTMLButtonElement | null) => botoes.forEach((b) => b.setAttribute('aria-expanded', String(b === alvo)));
+    const abrir = (alvo: HTMLButtonElement | null) => {
+      botoes.forEach((b) => b.setAttribute('aria-expanded', String(b === alvo)));
+      // Aberta no celular, a foto ocupa a largura toda: o navegador passa a usar a versão maior.
+      const imagem = alvo?.closest('[data-painel]')?.querySelector<HTMLImageElement>('.foto');
+      if (imagem?.srcset && !largo.matches) imagem.sizes = '100vw';
+    };
     const aberto = () => botoes.find((b) => b.getAttribute('aria-expanded') === 'true');
     let espera = 0;
     botoes.forEach((b) => {

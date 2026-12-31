@@ -1,0 +1,94 @@
+{
+  "sanval-ebert": {
+    "largura": 322,
+    "altura": 357,
+    "larguras": [
+      322
+    ]
+  },
+  "conversa-jaqueta-jeans": {
+    "largura": 760,
+    "altura": 950,
+    "larguras": [
+      360,
+      480,
+      760
+    ]
+  },
+  "sala-de-aula": {
+    "largura": 760,
+    "altura": 950,
+    "larguras": [
+      360,
+      480,
+      760
+    ]
+  },
+  "palco-microfone": {
+    "largura": 760,
+    "altura": 950,
+    "larguras": [
+      360,
+      480,
+      760
+    ]
+  },
+  "palco-aplausos": {
+    "largura": 760,
+    "altura": 950,
+    "larguras": [
+      360,
+      480,
+      760
+    ]
+  },
+  "painel-aplausos": {
+    "largura": 520,
+    "altura": 650,
+    "larguras": [
+      360,
+      520
+    ]
+  },
+  "painel-microfone": {
+    "largura": 640,
+    "altura": 800,
+    "larguras": [
+      360,
+      480,
+      640
+    ]
+  },
+  "batv-tv-bahia-2026": {
+    "largura": 936,
+    "altura": 542,
+    "larguras": [
+      480,
+      936
+    ]
+  },
+  "engage-agent-amsterdam-2026": {
+    "largura": 1399,
+    "altura": 933,
+    "larguras": [
+      480,
+      800,
+      1399
+    ]
+  },
+  "radar-fomento-tela": {
+    "largura": 1620,
+    "altura": 788,
+    "larguras": [
+      800,
+      1620
+    ]
+  },
+  "san-avatar-3d": {
+    "largura": 512,
+    "altura": 489,
+    "larguras": [
+      192
+    ]
+  }
+}

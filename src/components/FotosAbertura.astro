@@ -2,8 +2,9 @@
 // Fotos da abertura: retrato e registros em palco e em sala, alternando com transição suave.
 // A primeira foto carrega com prioridade; as demais só depois. A troca para quando o visitante
 // passa o mouse, foca os controles ou troca de aba, e não acontece com prefers-reduced-motion.
-import { endereco, type Idioma } from '../data/site';
+import { type Idioma } from '../data/site';
 import { fotos } from '../data/fotos';
+import { foto } from '../data/imagens';
 import { tr } from '../i18n/tr';
 
 interface Props { idioma: Idioma; legenda: string }
@@ -21,10 +22,8 @@ const rotulos = {
   <div class="palco">
     {fotos.map((f, n) => (
       <img
-        class:list={['foto', { ativa: n === 0 }]}
-        src={endereco(f.arquivo)}
-        width={f.largura}
-        height={f.altura}
+        class:list={['foto', { ativa: n === 0, espera: n > 0 }]}
+        {...foto(f.arquivo, '(max-width: 440px) 84vw, 380px')}
         alt={f.alt[idioma]}
         style={`object-position: ${f.foco}`}
         loading={n === 0 ? 'eager' : 'lazy'}
@@ -58,15 +57,18 @@ const rotulos = {
     let suspenso = false;
     let temporizador: number | undefined;
 
+    // As fotos ainda não exibidas ficam fora da página (classe espera) para não pesar no carregamento.
+    const preparar = (i: number) => { const f = fotos[i % fotos.length]; f.classList.remove('espera'); f.loading = 'eager'; };
     const mostrar = (i: number) => {
       atual = (i + fotos.length) % fotos.length;
+      preparar(atual);
       fotos.forEach((f, k) => {
         f.classList.toggle('ativa', k === atual);
-        if (k === atual) { f.removeAttribute('aria-hidden'); f.loading = 'eager'; } else f.setAttribute('aria-hidden', 'true');
+        if (k === atual) f.removeAttribute('aria-hidden'); else f.setAttribute('aria-hidden', 'true');
       });
       pontos.forEach((p, k) => { p.classList.toggle('ativa', k === atual); p.setAttribute('aria-pressed', String(k === atual)); });
       // Pré-carrega a próxima para a troca não piscar.
-      fotos[(atual + 1) % fotos.length].loading = 'eager';
+      preparar(atual + 1);
     };
     const ativo = () => !pausado && !suspenso && !poucoMovimento.matches && !document.hidden;
     const reiniciar = () => {
@@ -89,7 +91,7 @@ const rotulos = {
     document.addEventListener('visibilitychange', reiniciar);
     poucoMovimento.addEventListener('change', () => { marcarPausa(); reiniciar(); });
     // A primeira troca espera a página carregar, para não competir com o conteúdo principal.
-    window.addEventListener('load', () => { fotos[1].loading = 'eager'; reiniciar(); }, { once: true });
+    window.addEventListener('load', () => { preparar(1); reiniciar(); }, { once: true });
     marcarPausa();
   }
 </script>
@@ -126,6 +128,7 @@ const rotulos = {
     border-radius: 0;
   }
   .foto.ativa { opacity: 1; }
+  .foto.espera { display: none; }
 
   .controles-fotos { display: flex; align-items: center; gap: 8px; margin-top: -2px; }
   .ponto {

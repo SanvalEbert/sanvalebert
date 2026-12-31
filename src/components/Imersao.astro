@@ -33,7 +33,7 @@ const tracos = [
 ];
 ---
 
-<Base idioma={idioma} pagina="imersao" titulo={t.titulo} descricao={t.descricao} imagem={`images/compartilhar-imersao-${idioma}.jpg`}>
+<Base idioma={idioma} pagina="imersao" titulo={t.titulo} descricao={t.descricao}>
   <script is:inline slot="cabeca" type="application/ld+json" set:html={JSON.stringify(evento)} />
   <section class="conteudo abre">
     <div class="texto">
