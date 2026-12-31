@@ -34,7 +34,7 @@ for (const [nome, { foto, foco, ...textos }] of Object.entries(cartoes)) {
   for (const [idioma, [titulo, apoio]] of Object.entries(textos)) {
     await pagina.setContent(`<html lang="${idioma}"><style>${estilo}</style><div class="faixa"></div><img class="foto" style="object-position:${foco}" src="${dados(`public/images/${foto}.jpg`, 'image/jpeg')}"><div class="texto"><img class="marca" src="${dados('public/brand/logo-horizontal-compacto-escuro.svg', 'image/svg+xml')}"><div><h1>${titulo}</h1><p>${apoio}</p></div><div class="site">sanvalebert.com.br</div></div></html>`);
     await pagina.evaluate(() => document.fonts.ready);
-    await pagina.screenshot({ path: `public/images/compartilhar-${nome}-${idioma}.jpg`, type: 'jpeg', quality: 82 });
+    await pagina.screenshot({ path: `public/images/cartao-${nome}-${idioma}.jpg`, type: 'jpeg', quality: 82 });
   }
 }
 await navegador.close();

@@ -43,10 +43,13 @@ const canonico = absoluto(paginas[pagina].rota[idioma]);
       </>
     )}
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sanval Ebert" />
     <meta property="og:title" content={titulo} />
     <meta property="og:description" content={descricao} />
     <meta property="og:url" content={canonico} />
     <meta property="og:image" content={absoluto(imagemCompartilhar(pagina, idioma))} />
+    <meta property="og:image:secure_url" content={absoluto(imagemCompartilhar(pagina, idioma))} />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content={titulo} />
