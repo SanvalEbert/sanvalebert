@@ -2,7 +2,7 @@ import { provedorSan } from './_ia.js';
 import catalogo from './_catalogo-san.js';
 // Função Vercel: a chave permanece exclusivamente no servidor.
 // O portal continua estático; apenas /api/chat executa no servidor.
-// Primeira barreira, por instância. O limite que vale para todas é a regra do Firewall da Vercel (docs/assistente-san.md).
+// Limite por IP em cada instância (docs/assistente-san.md).
 const janelaMs = 60_000;
 const limitePorJanela = 12;
 const acessos = new Map();

@@ -33,8 +33,7 @@ O San não lê as páginas sozinho: responde a partir de `src/data/san.ts`. Os t
 
 - Origem de navegador deve coincidir com a hospedagem.
 - Tamanho de requisição limitado, timeout de 15 segundos no provedor e de 16 segundos no cliente.
-- Limite por IP no Firewall da Vercel, para todas as instâncias: 20 consultas a cada 10 minutos em `/api/chat`. Acima disso, a página mostra o texto pronto do catálogo. Ajuste em **Firewall → Rules** no projeto da Vercel. O contador é por região, e o plano gratuito aceita uma regra desse tipo por projeto.
-- Dentro da função, segue o limite de 12 consultas por minuto e por IP em cada instância.
+- Limite de 12 consultas por minuto e por IP **em cada instância**. Não é um limite global contra abuso distribuído; para isso, criar uma regra de rate limit em **Firewall → Rules** no projeto da Vercel (o plano gratuito aceita uma).
 - O teto de `max_tokens` reduz o custo por chamada, **não estabelece limite rígido de gastos mensais**. Acompanhe o faturamento e defina alertas ou limites disponíveis em sua conta.
 - A base de conhecimento é o catálogo do site, não a internet em tempo real. Para melhorar a cobertura, adicione conteúdo factual às páginas e ao catálogo antes de esperar novas respostas.
 
