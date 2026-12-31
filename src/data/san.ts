@@ -1,11 +1,12 @@
 // O que o assistente San sabe sobre o portal. Sempre que possível, o texto vem da própria página
 // (src/i18n e src/data): mudou a página, mudou a resposta do San.
-import { link, type Idioma } from './site';
+import { contatoWhatsApp, link, referencias, type Idioma } from './site';
 import { destaques } from './destaques';
 import { noticias } from './noticias';
 import { numerosPesquisa, publicacoes } from './publicacoes';
 import { universidade } from './universidade';
 import { imersao } from '../i18n/imersao';
+import { tp } from '../i18n/paginas';
 import { politica } from '../i18n/privacidade';
 import { radarTextos } from '../i18n/radar';
 import { servicos } from '../i18n/servicos';
@@ -19,7 +20,7 @@ export interface Entrada {
   resumo: string;
 }
 
-/** Limite de cada resumo aceito por api/chat.js. */
+/** Limite de cada resumo. Ao mudar o que o San sabe: npm run build && npm run catalogo:san. */
 const LIMITE = 950;
 
 export function conhecimentoSan(idioma: Idioma): Entrada[] {
@@ -27,6 +28,8 @@ export function conhecimentoSan(idioma: Idioma): Entrada[] {
   const rf = tr(idioma, radarTextos);
   const cn = tr(idioma, servicos);
   const pv = politica[idioma];
+  const pal = tp(idioma).palestras;
+  const est = tp(idioma).estudantes;
   const nomeImersao = tr(idioma, { pt: 'Imersão gratuita', en: 'Free immersion', es: 'Inmersión gratuita' });
   const termosImersao = 'imersao immersion inmersion professor professores docente docentes teacher teachers';
   const startups = cn.frentes.find((f) => f.id === 'radar-startups')!;
@@ -104,6 +107,50 @@ export function conhecimentoSan(idioma: Idioma): Entrada[] {
       }),
     },
     {
+      titulo: tr(idioma, { pt: 'Temas das palestras', en: 'Talk topics', es: 'Temas de las charlas' }), url: link('palestras', idioma),
+      termos: 'publico audience empresas companies video youtube workshop workshops mesa mesas',
+      resumo: `${pal.temas.map((x) => `${x.titulo} (${x.publico}): ${x.texto}`).join(' ')}`,
+    },
+    {
+      titulo: tr(idioma, { pt: 'Eventos de que Sanval participou', en: 'Events Sanval took part in', es: 'Eventos en los que participó Sanval' }), url: `${link('palestras', idioma)}#historico`,
+      termos: 'participou participacao historico security day fieb cognoscere semana computacao',
+      resumo: pal.historico.map((x) => `${x.quando}: ${x.nome}. ${x.detalhe}.`).join(' ').replace(/\?\./g, '?'),
+    },
+    {
+      titulo: tr(idioma, { pt: 'Equipes no HackaStone 2026', en: 'Teams at HackaStone 2026', es: 'Equipos en el HackaStone 2026' }), url: link('estudantes', idioma),
+      // Os nomes dos estudantes ficam só na página: o San não os repete.
+      termos: 'safeheight florida voluntarios',
+      resumo: `Engage-Agent. ${est.destaqueTexto} ${est.outros.map((x) => `${x.titulo} (${x.rotulo}): ${x.texto}`).join(' ')} ${est.indicadores.map((x) => `${x.valor} ${x.texto}`).join(' ')}`,
+    },
+    {
+      titulo: tr(idioma, { pt: 'Áreas de atuação de Sanval Ebert', en: 'What Sanval Ebert does', es: 'A qué se dedica Sanval Ebert' }), url: link('sobre', idioma),
+      termos: 'atua atuacao trabalha trabalho areas gestao mentoria produtos pos-graduacao works work areas management mentoring graduate trabaja gestion posgrado cisco academy',
+      resumo: tr(idioma, {
+        pt: 'Gestão acadêmica: cursos de graduação e programas de pós-graduação conectados à indústria, incluindo a coordenação técnica de programas de pós-graduação. Pesquisa aplicada: IA na educação, agentes inteligentes e tecnologias imersivas. Produtos e inovação: soluções tecnológicas e educacionais, do conceito à adoção. Mentoria: equipes premiadas em competições internacionais. Também atua com computação em nuvem e cibersegurança, com Cisco Academy, AWS Academy e Fortinet Academy.',
+        en: 'Academic leadership: undergraduate and graduate programs connected to industry, including the technical coordination of graduate programs. Applied research: AI in education, intelligent agents and immersive technologies. Products and innovation: technology and education solutions, from concept to adoption. Mentoring: award-winning teams in international competitions. He also works with cloud computing and cybersecurity, with Cisco Academy, AWS Academy and Fortinet Academy.',
+        es: 'Gestión académica: carreras de grado y programas de posgrado conectados con la industria, incluida la coordinación técnica de programas de posgrado. Investigación aplicada: IA en la educación, agentes inteligentes y tecnologías inmersivas. Productos e innovación: soluciones tecnológicas y educativas, del concepto a la adopción. Mentoría: equipos premiados en competencias internacionales. También trabaja con computación en la nube y ciberseguridad, con Cisco Academy, AWS Academy y Fortinet Academy.',
+      }),
+    },
+    {
+      titulo: tr(idioma, { pt: 'Perguntas que orientam as pesquisas', en: 'Questions guiding the research', es: 'Preguntas que orientan las investigaciones' }), url: `${link('sobre', idioma)}#linhas`,
+      termos: 'linha linhas orientam questoes guiding lines lineas biomedicos biomedical',
+      resumo: tr(idioma, {
+        pt: 'IA e ambientes de aprendizagem: como integrar IA ao planejamento e ao acompanhamento da aprendizagem? Experiências imersivas: como criar e avaliar experiências que ajudem a compreender conceitos e explorar ambientes? Colaborações e formação: modelagem de dados e sinais biomédicos, além da formação profissional em tecnologia. Os trabalhos se conectam por uma pergunta: como aproximar as possibilidades da tecnologia das necessidades de quem ensina e aprende?',
+        en: 'AI and learning environments: how can AI support planning and the understanding of student progress? Immersive experiences: how can we create and evaluate experiences that help people understand concepts and explore environments? Collaboration and training: data modeling and biomedical signals, alongside professional training in technology. The studies share a question: how can technological possibilities meet the needs of teachers and learners?',
+        es: 'IA y entornos de aprendizaje: ¿cómo integrar la IA a la planificación y al seguimiento del aprendizaje? Experiencias inmersivas: ¿cómo crear y evaluar experiencias que ayuden a comprender conceptos y explorar entornos? Colaboraciones y formación: modelado de datos y señales biomédicas, además de la formación profesional en tecnología. Los trabajos se conectan por una pregunta: ¿cómo acercar las posibilidades de la tecnología a las necesidades de quienes enseñan y aprenden?',
+      }),
+    },
+    {
+      titulo: tr(idioma, { pt: 'Canais e contato de Sanval', en: 'Sanval’s channels and contact', es: 'Canales y contacto de Sanval' }), url: contatoWhatsApp,
+      termos: 'canal canais redes sociais linkedin instagram youtube lattes orcid scholar researchgate social channels redes sociales canales',
+      resumo: `WhatsApp: +55 71 98555-8490. ${referencias.map((r) => `${r.nome}: ${r.url}`).join(' · ')}`,
+    },
+    {
+      titulo: tr(idioma, { pt: 'Por que Sanval recomenda cada plataforma', en: 'Why Sanval recommends each platform', es: 'Por qué Sanval recomienda cada plataforma' }), url: `${link('dicas', idioma)}#plataformas`,
+      termos: 'motivo razao reason razon',
+      resumo: noticias.map((n) => `${n.titulo[idioma]}: ${n.porque[idioma]}`).join(' '),
+    },
+    {
       titulo: tr(idioma, { pt: 'Cursos de graduação que Sanval recomenda', en: 'Degree programs Sanval recommends', es: 'Carreras que Sanval recomienda' }), url: link('dicas', idioma),
       termos: 'dica dicas tips consejos curso cursos course courses graduacao faculdade universidade vestibular computacao degree degrees undergraduate university grado carrera carreras universidad engenharia engineering ingenieria ead online distancia semipresencial senai cimatec recomenda recommend',
       resumo: `${universidade.titulo[idioma]}. ${universidade.nota[idioma]}: ${universidade.cursos.map((c) => `${c.nome[idioma]} (${c.formato[idioma]}, ${c.duracao[idioma]})`).join('; ')}. ${universidade.indicadores.map((x) => `${x.valor}: ${x.texto[idioma]}`).join(' ')} ${universidade.outrosTitulo[idioma]}`,
@@ -125,11 +172,11 @@ export function conhecimentoSan(idioma: Idioma): Entrada[] {
     })),
     ...publicacoes.map((p) => ({
       titulo: p.title, url: p.doi ? `https://doi.org/${p.doi}` : `https://www.researchgate.net/publication/${p.rg}`,
-      termos: `${p.title} ${p.authors} ${p.year} ${p.area}`, resumo: `${p.year} · ${p.venue}. ${p.summary[idioma]}`,
+      termos: `${p.title} ${p.authors} ${p.year} ${p.area}`, resumo: `${p.year} · ${p.venue}. ${p.summary[idioma]} ${tr(idioma, { pt: 'Autoria', en: 'Authors', es: 'Autoría' })}: ${p.authors}.`,
     })),
   ];
 
-  // Um resumo maior seria cortado no servidor, e o San responderia pela metade.
+  // Todo o catálogo vai à IA a cada pergunta: resumos curtos mantêm a resposta rápida e o custo baixo.
   for (const e of entradas) if (e.resumo.length > LIMITE) throw new Error(`San (${idioma}): "${e.titulo}" passa de ${LIMITE} caracteres (${e.resumo.length}).`);
   return entradas;
 }

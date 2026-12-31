@@ -9,7 +9,6 @@ const textos = tr(idioma, {
   abrir: 'Pergunte ao San', chamada: 'Imersão, pesquisas, cursos e contato', fechar: 'Fechar conversa', titulo: 'San · guia do portal',
   descricao: 'Respostas a partir do conteúdo do site', pergunta: 'O que você procura?', enviar: 'Enviar',
   boasVindas: 'Olá! Sou San, seu assistente virtual. Posso falar sobre a imersão gratuita para professores, o Radar de Fomento, as pesquisas, os cursos que Sanval recomenda, os serviços e o contato. O que gostaria de saber?',
-  limite: 'Respondo com base no portal. Quando a IA estiver indisponível, consulto o catálogo local. Para outras informações, use o WhatsApp.',
   desconhecido: 'Não encontrei essa informação no conteúdo do portal. Você pode explorar as publicações ou falar diretamente com Sanval.',
   voce: 'Você', limpar: 'Limpar conversa',
   contato: 'Falar com Sanval no WhatsApp', pesquisa: 'Pesquisa e publicações',
@@ -20,7 +19,6 @@ const textos = tr(idioma, {
   abrir: 'Ask San', chamada: 'Immersion, research, courses and contact', fechar: 'Close conversation', titulo: 'San · portal guide',
   descricao: 'Answers from this website’s content', pergunta: 'What are you looking for?', enviar: 'Send',
   boasVindas: 'Hello! I’m San, your virtual assistant. I can tell you about the free immersion for teachers, Radar de Fomento, the research, the courses Sanval recommends, the services and how to get in touch. What would you like to know?',
-  limite: 'I answer from portal content, and I use the local catalog when AI is unavailable. For other questions, use WhatsApp.',
   desconhecido: 'I couldn’t find that information in the portal content. You can explore the publications or contact Sanval directly.',
   voce: 'You', limpar: 'Clear conversation',
   contato: 'Contact Sanval on WhatsApp', pesquisa: 'Research and publications',
@@ -31,7 +29,6 @@ const textos = tr(idioma, {
   abrir: 'Pregunte a San', chamada: 'Inmersión, investigación, cursos y contacto', fechar: 'Cerrar conversación', titulo: 'San · guía del portal',
   descricao: 'Respuestas a partir del contenido del sitio', pergunta: '¿Qué está buscando?', enviar: 'Enviar',
   boasVindas: '¡Hola! Soy San, su asistente virtual. Puedo hablarle de la inmersión gratuita para docentes, el Radar de Fomento, las investigaciones, los cursos que Sanval recomienda, los servicios y el contacto. ¿Qué le gustaría saber?',
-  limite: 'Respondo con base en el portal. Cuando la IA no está disponible, consulto el catálogo local. Para otras consultas, use WhatsApp.',
   desconhecido: 'No encontré esa información en el contenido del portal. Puede explorar las publicaciones o hablar directamente con Sanval.',
   voce: 'Usted', limpar: 'Borrar conversación',
   contato: 'Hablar con Sanval por WhatsApp', pesquisa: 'Investigación y publicaciones',
@@ -62,7 +59,7 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
       <label for="san-pergunta">{textos.pergunta}</label>
       <div><input id="san-pergunta" name="pergunta" type="text" maxlength="500" required autocomplete="off" /><button type="submit">{textos.enviar}</button></div>
     </form>
-    <div class="san-rodape"><p>{textos.limite}</p><button type="button" data-san-limpar>{textos.limpar}</button></div>
+    <div class="san-rodape"><button type="button" data-san-limpar>{textos.limpar}</button></div>
   </dialog>
 </div>
 <script>
@@ -125,13 +122,12 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
         return { e, score };
       }).filter(r => r.score > 1) // Só um começo de palavra em comum não basta.
         .sort((a,b) => b.score - a.score).slice(0,3);
-      if (!resultados.length) {
-        mensagem(txt.desconhecido, false, [{titulo:txt.pesquisa, url:config.pesquisa}, {titulo:txt.contato, url:config.contatoWhatsApp}]);
-        return;
-      }
-      // Uma página com mais de uma resposta aparece uma vez só na lista de links.
-      const fontes = [...resultados.filter((r, i) => resultados.findIndex(x => x.e.url === r.e.url) === i).map(r => ({titulo:r.e.titulo,url:r.e.url})), {titulo:txt.contato,url:config.contatoWhatsApp}];
-      const respostaLocal = resultados[0].e.resumo;
+      // Texto pronto, para quando a IA não responder. Uma página com mais de uma resposta aparece uma vez só na lista de links.
+      const contato = {titulo:txt.contato,url:config.contatoWhatsApp};
+      let fontes = resultados.length
+        ? resultados.filter((r, i) => resultados.findIndex(x => x.e.url === r.e.url) === i).map(r => ({titulo:r.e.titulo,url:r.e.url}))
+        : [{titulo:txt.pesquisa, url:config.pesquisa}];
+      const respostaLocal = resultados.length ? resultados[0].e.resumo : txt.desconhecido;
       const pendente = mensagem(txt.consultando);
       let respostaFinal = respostaLocal;
       try {
@@ -145,13 +141,16 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
             body: JSON.stringify({
               pergunta: texto,
               idioma: config.idioma,
-              referencias: resultados.map(r => ({titulo:r.e.titulo, resumo:r.e.resumo, url:r.e.url})),
               historico: historicoIA.slice(-4),
             }),
           });
           if (retorno.ok) {
-            const dados: {resposta?: string} = await retorno.json();
-            if (typeof dados.resposta === 'string' && dados.resposta.trim()) respostaFinal = dados.resposta.trim();
+            const dados: {resposta?: string; fontes?: {titulo:string;url:string}[]} = await retorno.json();
+            if (typeof dados.resposta === 'string' && dados.resposta.trim()) {
+              respostaFinal = dados.resposta.trim();
+              // As páginas que a IA usou. Numa pergunta de fora do site, não há nenhuma.
+              if (Array.isArray(dados.fontes)) fontes = dados.fontes;
+            }
           }
         } finally {
           clearTimeout(tempo);
@@ -160,7 +159,7 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
         // Sem rede, credenciais ou serviço: usa o catálogo local, sem interromper a conversa.
       }
       pendente.remove();
-      mensagem(respostaFinal, false, fontes);
+      mensagem(respostaFinal, false, [...fontes.filter(f => f.url !== contato.url), contato]);
       historicoIA.push({papel: 'usuario', texto}, {papel: 'assistente', texto: respostaFinal});
       if (historicoIA.length > 6) historicoIA.splice(0, historicoIA.length - 6);
     }
@@ -215,7 +214,7 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
   .san-sugestoes button {font-size:12px;border-radius:999px;}
   .san-form {padding:0 16px;} .san-form label {display:block;font-size:12px;margin-bottom:7px;} .san-form div {display:flex;gap:8px;}
   .san-form input {min-width:0;flex:1;color:#f1f7fa;background:#05121f;border:1px solid #67839d;border-radius:10px;padding:10px;font-size:16px;}
-  .san-rodape {padding:10px 16px;display:flex;align-items:center;gap:10px;} .san-rodape p {font-size:11px;line-height:1.5;color:#a9c0d0;margin:0;flex:1;} .san-rodape button {font-size:11px;max-width:95px;}
+  .san-rodape {padding:10px 16px;display:flex;justify-content:flex-end;} .san-rodape button {font-size:12px;}
   @media(max-width:540px) {
     .san {right:10px;bottom:10px;}
     .san-abrir {width:64px;padding:6px!important;border-radius:999px!important;}
