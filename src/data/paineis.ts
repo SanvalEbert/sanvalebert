@@ -1,13 +1,14 @@
+import type { Foto } from './imagens';
 import type { Pagina } from './site';
 
-/** Foto em `public/images/`. `foco` é a posição do rosto (object-position). */
-export interface FotoPainel { arquivo: string; foco: string }
+/** Foto da lista de `scripts/fotos.mjs`. `foco` é a posição do rosto (object-position). */
+export interface FotoPainel { arquivo: Foto; foco: string }
 
-const jaqueta: FotoPainel = { arquivo: 'conversa-jaqueta-jeans-760.webp', foco: '46% 0' };
-const sala: FotoPainel = { arquivo: 'sala-de-aula-760.webp', foco: '66% 0' };
-const aplausos: FotoPainel = { arquivo: 'painel-aplausos.webp', foco: '50% 0' };
-const microfone: FotoPainel = { arquivo: 'painel-microfone.webp', foco: '52% 0' };
-const retrato: FotoPainel = { arquivo: 'sanval-ebert.png', foco: '50% 0' };
+const jaqueta: FotoPainel = { arquivo: 'conversa-jaqueta-jeans', foco: '46% 0' };
+const sala: FotoPainel = { arquivo: 'sala-de-aula', foco: '66% 0' };
+const aplausos: FotoPainel = { arquivo: 'painel-aplausos', foco: '50% 0' };
+const microfone: FotoPainel = { arquivo: 'painel-microfone', foco: '52% 0' };
+const retrato: FotoPainel = { arquivo: 'sanval-ebert', foco: '50% 0' };
 
 /** Foto de cada área do portal, a mesma na abertura e em "Continue no portal". */
 export const fotoArea: Record<string, FotoPainel> = {

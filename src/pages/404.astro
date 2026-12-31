@@ -1,0 +1,56 @@
+---
+// Endereço não encontrado: uma página só, com o texto no idioma do endereço digitado.
+import Base from '../layouts/Base.astro';
+import { codigoHtml, link, menu, type Idioma } from '../data/site';
+import { t } from '../i18n/textos';
+
+const textos: Record<Idioma, { titulo: string; texto: string; inicio: string; areas: string }> = {
+  pt: { titulo: 'Página não encontrada', texto: 'O endereço pode ter mudado ou ter sido digitado com alguma diferença.', inicio: 'Ir para o início', areas: 'Áreas do portal' },
+  en: { titulo: 'Page not found', texto: 'The address may have changed or been typed differently.', inicio: 'Go to the home page', areas: 'Portal sections' },
+  es: { titulo: 'Página no encontrada', texto: 'La dirección puede haber cambiado o haberse escrito con alguna diferencia.', inicio: 'Ir al inicio', areas: 'Áreas del portal' },
+};
+const ordem: Idioma[] = ['pt', 'en', 'es'];
+---
+
+<Base idioma="pt" pagina="inicio" titulo={`${textos.pt.titulo} · Sanval Ebert`} descricao={textos.pt.texto} semIndice>
+  <div class="conteudo perdida">
+    {ordem.map((i) => {
+      const nomes = t(i).menu as Record<string, string>;
+      const Titulo = i === 'pt' ? 'h1' : 'h2';
+      return (
+        <section lang={codigoHtml[i]} data-idioma={i}>
+          <Titulo class="titulo">{textos[i].titulo}</Titulo>
+          <p>{textos[i].texto}</p>
+          <a class="ir-inicio" href={link('inicio', i)}><span>{textos[i].inicio}</span></a>
+          <nav aria-label={textos[i].areas}>
+            <ul>{menu.map((m) => <li><a href={link(m === 'professores' ? 'imersao' : m, i)}>{nomes[m]}</a></li>)}</ul>
+          </nav>
+        </section>
+      );
+    })}
+  </div>
+  <script is:inline>
+    // Mostra só o idioma do endereço; sem JavaScript, os três aparecem.
+    (() => {
+      const idioma = (location.pathname.match(/\/(en|es)(\/|$)/) || [])[1] || 'pt';
+      document.querySelectorAll('[data-idioma]').forEach((s) => {
+        if (s.dataset.idioma !== idioma) { s.remove(); return; }
+        const h = s.querySelector('.titulo');
+        if (h.tagName !== 'H1') { const n = document.createElement('h1'); n.className = h.className; n.textContent = h.textContent; for (const a of h.attributes) n.setAttribute(a.name, a.value); h.replaceWith(n); }
+        document.title = `${h.textContent} · Sanval Ebert`;
+      });
+    })();
+  </script>
+</Base>
+
+<style>
+  .perdida { padding-block: clamp(48px, 9vw, 120px); display: grid; gap: 64px; min-height: 60vh; align-content: center; }
+  .titulo { font-size: clamp(38px, 5vw, 66px); line-height: 1.06; margin: 0 0 18px; }
+  p { font-size: 20px; max-width: 34em; margin: 0 0 30px; color: var(--nevoa); }
+  .ir-inicio { display: inline-block; margin-left: 10px; padding: 15px 28px; border-radius: 10px; background: var(--marca); color: var(--m-950); font-weight: 700; font-size: 17px; text-decoration: none; transform: skewX(-14deg); }
+  .ir-inicio:hover { background: var(--marca-clara); }
+  .ir-inicio span { display: inline-block; transform: skewX(14deg); }
+  ul { display: flex; flex-wrap: wrap; gap: 6px 28px; list-style: none; margin: 38px 0 0; padding: 0; }
+  li a { display: inline-block; padding: 8px 0; color: var(--m-100); }
+  li a:hover { color: var(--marca-clara); }
+</style>

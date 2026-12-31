@@ -977,3 +977,24 @@ test('piloto inclui e exclui interesse de usuário autenticado simulado', async 
   await page.getByRole('button', { name:'Sair da conta' }).click();
   await expect(page.locator('[data-cadastro-painel]')).toBeHidden();
 });
+
+test('Endereço não encontrado: texto no idioma do endereço, fora dos buscadores e com saída', async ({ page }) => {
+  for (const [rota, lang, titulo, inicio] of [['/nao-existe/', 'pt-BR', 'Página não encontrada', '/'], ['/en/missing/', 'en', 'Page not found', '/en/'], ['/es/no-existe/', 'es', 'Página no encontrada', '/es/']]) {
+    const resposta = await page.goto(rota);
+    expect(resposta?.status()).toBe(404);
+    await expect(page.locator('h1')).toHaveText(titulo);
+    await expect(page.locator('[data-idioma]')).toHaveCount(1);
+    await expect(page.locator('[data-idioma]')).toHaveAttribute('lang', lang);
+    await expect(page.locator('.ir-inicio')).toHaveAttribute('href', inicio);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+  }
+});
+
+test('Abertura no celular: a foto do painel aberto passa a usar a versão grande', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  const painel = page.locator('[data-painel="sobre"]');
+  await expect(painel.locator('.foto')).toHaveAttribute('sizes', /50vw/);
+  await painel.locator('[data-caminho]').click();
+  await expect(painel.locator('.foto')).toHaveAttribute('sizes', '100vw');
+});

@@ -1,7 +1,8 @@
 ---
 import { tr } from '../i18n/tr';
 import { conhecimentoSan } from '../data/san';
-import { contatoWhatsApp, endereco, link, type Idioma } from '../data/site';
+import { foto } from '../data/imagens';
+import { contatoWhatsApp, link, type Idioma } from '../data/site';
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const textos = tr(idioma, {
@@ -41,13 +42,13 @@ const config = JSON.stringify({ textos, entradas, contatoWhatsApp, pesquisa: lin
 ---
 <div class="san" data-san data-config={config}>
   <button class="san-abrir" data-san-abrir type="button" aria-haspopup="dialog" aria-controls="san-painel" title={textos.abrir}>
-    <span class="san-avatar" aria-hidden="true"><img src={endereco('images/san-avatar-3d.webp')} width="64" height="64" alt="" loading="lazy" /></span>
+    <span class="san-avatar" aria-hidden="true"><img src={foto('san-avatar-3d', '').src} width="64" height="64" alt="" loading="lazy" /></span>
     <span class="san-cta"><strong>{textos.abrir}</strong><small>{textos.chamada}</small></span>
     <span class="san-luz" aria-hidden="true"></span>
   </button>
   <dialog id="san-painel" aria-labelledby="san-titulo" aria-describedby="san-descricao">
     <header class="san-cabeca">
-      <img src={endereco('images/san-avatar-3d.webp')} width="64" height="61" alt="" loading="lazy" />
+      <img src={foto('san-avatar-3d', '').src} width="64" height="61" alt="" loading="lazy" />
       <div><h2 id="san-titulo">{textos.titulo}</h2><p id="san-descricao">{textos.descricao}</p></div>
       <button class="san-fechar" data-san-fechar aria-label={textos.fechar}>×</button>
     </header>

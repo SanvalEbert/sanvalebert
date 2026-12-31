@@ -12,9 +12,12 @@
     "preview": "astro preview",
     "check": "astro check",
     "check:links": "node scripts/check-links.mjs && node scripts/catalogo-san.mjs --conferir",
+    "fotos": "node scripts/fotos.mjs",
+    "compartilhar": "node scripts/imagens-compartilhar.mjs",
     "catalogo:san": "node scripts/catalogo-san.mjs",
-    "test": "npm run check && npm run build && npm run check:links && node --test tests/api.test.mjs tests/inscricoes.test.mjs tests/planejamento.test.mjs && npm run test:e2e",
-    "test:e2e": "playwright test"
+    "test": "npm run check && npm run build && npm run check:links && npm run test:api && npm run test:e2e",
+    "test:e2e": "playwright test",
+    "test:api": "node --test tests/*.test.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.5",
@@ -28,5 +31,9 @@
     "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.65.1",
     "typescript": "^6.0.3"
+  },
+  "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0"
   }
 }

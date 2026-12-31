@@ -5,7 +5,8 @@ import { radarTextos } from '../i18n/radar';
 import CapaPagina from './CapaPagina.astro';
 import ContinuePortal from './ContinuePortal.astro';
 import Base from '../layouts/Base.astro';
-import { endereco, radarFomento, type Idioma } from '../data/site';
+import { foto } from '../data/imagens';
+import { radarFomento, type Idioma } from '../data/site';
 interface Props { idioma: Idioma }
 const { idioma } = Astro.props;
 const titulo = tr(idioma, { pt: 'Radar de Fomento, para pesquisadores · Sanval Ebert', en: 'Radar de Fomento, for researchers · Sanval Ebert', es: 'Radar de Fomento, para investigadores · Sanval Ebert' });
@@ -25,7 +26,7 @@ const radar = tr(idioma, radarTextos);
   </CapaPagina>
   <div class="conteudo radar-faz">
    <h2 class="radar-etapas-titulo">{radar.etapasTitulo}</h2>
-   <img class="radar-tela" src={endereco('images/radar-fomento-tela.webp')} width="1080" height="525" alt={radar.tela} loading="lazy" />
+   <img class="radar-tela" {...foto('radar-fomento-tela', '(max-width: 1100px) 100vw, 640px')} alt={radar.tela} loading="lazy" />
    <ol class="radar-etapas">{radar.etapas.map(([nome, texto]) => <li><h3>{nome}</h3><p>{texto}</p></li>)}</ol>
   </div>
  </section>

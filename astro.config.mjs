@@ -14,6 +14,8 @@ export default defineConfig({
   // adicionar o adaptador oficial @astrojs/vercel.
   output: 'static',
   trailingSlash: 'always',
+  // Estilos dentro da página: a primeira tela aparece sem esperar outros arquivos.
+  build: { inlineStylesheets: 'always' },
   integrations: [
     sitemap({
       // O painel de professores redireciona para a imersão (vercel.json).
