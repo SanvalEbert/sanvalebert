@@ -5,6 +5,7 @@ import { destaques } from './destaques';
 import { noticias } from './noticias';
 import { numerosPesquisa, publicacoes } from './publicacoes';
 import { universidade } from './universidade';
+import { certificacoes as cert } from './certificacoes';
 import { imersao } from '../i18n/imersao';
 import { tp } from '../i18n/paginas';
 import { politica } from '../i18n/privacidade';
@@ -159,6 +160,11 @@ export function conhecimentoSan(idioma: Idioma): Entrada[] {
       titulo: tr(idioma, { pt: 'Plataformas de treinamento que Sanval recomenda', en: 'Training platforms Sanval recommends', es: 'Plataformas de formación que Sanval recomienda' }), url: `${link('dicas', idioma)}#plataformas`,
       termos: 'dica dicas tips consejos curso cursos course courses treinamento treinamentos training formacion plataforma plataformas certificacao certificacoes certification certifications certificacion gratuito gratuitos gratis free estudar study estudiar nuvem cloud nube ciberseguranca cybersecurity ciberseguridad microsoft aws fortinet',
       resumo: noticias.map((n) => `${n.titulo[idioma]}: ${n.resumo[idioma]}`).join(' '),
+    },
+    {
+      titulo: tr(idioma, { pt: 'Certificações Claude que Sanval recomenda', en: 'Claude certifications Sanval recommends', es: 'Certificaciones Claude que Sanval recomienda' }), url: `${link('dicas', idioma)}#certificacoes`,
+      termos: 'certificacao certificacoes certification certifications certificacion certificaciones prova exame exam examen claude anthropic associate developer architect mcp agentes agents',
+      resumo: `${cert.quemPode[idioma]} ${cert.regra[idioma]} ${cert.itens.map((c) => `${c.nome}: ${c.porque[idioma]}`).join(' ')}`,
     },
     ...destaques.map((d) => ({
       titulo: d.titulo[idioma], url: `${link('sobre', idioma)}#destaques`,

@@ -737,6 +737,16 @@ test('dicas e treinamentos passam sozinhas em carrossel, com setas para voltar',
   await expect(carrossel.getByRole('button', { name: 'Pausar a passagem automática' })).toBeVisible();
 });
 
+test('certificações informam quem pode fazer a prova e levam às páginas oficiais', async ({ page }) => {
+  for (const [rota, titulo, regra] of [['/dicas/', 'Certificações Claude que eu recomendo', 'rede de parceiros'], ['/en/tips/', 'Claude certifications I recommend', 'Partner Network'], ['/es/consejos/', 'Certificaciones Claude que yo recomiendo', 'red de socios']]) {
+    await abrir(page, rota);
+    const secao = page.getByRole('region', { name: titulo });
+    await expect(secao).toContainText(regra);
+    await expect(secao.getByRole('heading', { level: 3 })).toHaveText(['Claude Certified Associate', 'Claude Certified Developer', 'Claude Certified Architect']);
+    for (const elo of await secao.getByRole('link').all()) await expect(elo).toHaveAttribute('href', /^https:\/\/(academy\.claude\.com|anthropic-partners\.skilljar\.com)\//);
+  }
+});
+
 test('dicas e treinamentos mostram as quatro notas de curadoria com link de acesso', async ({ page }) => {
   for (const [rota, titulo, botao] of [['/dicas/', 'Dicas e treinamentos', 'Acessar'], ['/en/tips/', 'Tips and training', 'Visit']]) {
     await abrir(page, rota);

@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import type { Idioma } from '../data/site';
 import { categorias, noticias } from '../data/noticias';
 import { universidade as uni } from '../data/universidade';
+import { certificacoes as cert } from '../data/certificacoes';
 import CapaPagina from './CapaPagina.astro';
 import ContinuePortal from './ContinuePortal.astro';
 import Carrossel from './Carrossel.astro';
@@ -15,12 +16,14 @@ interface Props { idioma: Idioma }
 
 const { idioma } = Astro.props;
 const i = t(idioma).inicio;
+const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' });
 ---
 
 <Base idioma={idioma} pagina="dicas" titulo={`${i.noticiasTitulo} · Sanval Ebert`} descricao={i.noticiasTexto}>
   <section aria-labelledby="dicas-titulo">
     <CapaPagina idioma={idioma} pagina="dicas" atalhos={[
       { nome: tr(idioma, { pt: 'Cursos de computação', en: 'Computing degrees', es: 'Carreras de computación' }), url: '#cursos' },
+      { nome: cert.titulo[idioma], url: '#certificacoes', especial: true },
       { nome: tr(idioma, { pt: 'Plataformas de treinamento', en: 'Training platforms', es: 'Plataformas de formación' }), url: '#plataformas' },
     ]}>
       <h1 id="dicas-titulo">{i.noticiasTitulo} <span class="mao">{tr(idioma, { pt: 'do professor Sanval', en: 'from Professor Sanval', es: 'del profesor Sanval' })}</span></h1>
@@ -57,6 +60,36 @@ const i = t(idioma).inicio;
         </p>
       </div>
     </article>
+
+    <section class="certificacoes" aria-labelledby="certificacoes">
+      <div class="cert-topo">
+        <h2 id="certificacoes">{cert.titulo[idioma]} <span class="mao">{cert.recomendo[idioma]}</span></h2>
+        <div>
+          <p class="cert-abertura">{cert.abertura[idioma]}</p>
+          <p class="cert-regra"><strong>{cert.quemPode[idioma]}</strong> {cert.regra[idioma]} <a href={cert.regrasUrl} rel="noopener" target="_blank">{cert.regrasLink[idioma]}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a></p>
+        </div>
+      </div>
+      <ul class="cert-lista">
+        {cert.itens.map((c) => (
+          <li>
+            <p class="apoio">Anthropic · {tr(idioma, { pt: 'Certificação', en: 'Certification', es: 'Certificación' })}</p>
+            <h3>{c.nome}</h3>
+            <p class="nota-etiquetas">{c.temas[idioma]}</p>
+            <div class="cert-porque">
+              <p class="rotulo destaque">{tr(idioma, { pt: 'Por que recomendo', en: 'Why I recommend it', es: 'Por qué lo recomiendo' })}</p>
+              <p>{c.porque[idioma]}</p>
+            </div>
+            <dl>
+              <dt>{cert.problema[idioma]}</dt>
+              <dd>{c.problema[idioma]}</dd>
+              <dt>{cert.preparo[idioma]}</dt>
+              {c.preparo.map((p) => <dd><a href={p.url} rel="noopener" target="_blank" lang="en">{p.nome}<span class="so-leitor" lang={idioma}> ({novaAba})</span></a></dd>)}
+            </dl>
+            <a class="nota-link" href={cert.url} rel="noopener" target="_blank">{cert.conhecer[idioma]} {c.nome.split(' ').at(-1)}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
 
     <h2 id="plataformas" class="plataformas-titulo">{tr(idioma, { pt: 'Plataformas que recomendo', en: 'Platforms I recommend', es: 'Plataformas que recomiendo' })}</h2>
     <Carrossel idioma={idioma} rotulo={i.noticiasTitulo} automatico={7000}>
@@ -125,5 +158,26 @@ const i = t(idioma).inicio;
   @media (max-width: 760px) { .nota-curadoria { grid-template-columns: 1fr; } }
 
   .plataformas-titulo { margin-bottom: 32px; }
+
+  /* Destaque: painel próprio, mais claro que o fundo da página. */
+  .certificacoes { margin-bottom: clamp(48px, 6vw, 72px); padding: clamp(28px, 4.5vw, 60px); border-radius: 24px; border: 1px solid rgba(33, 196, 206, .45); background: radial-gradient(90% 70% at 0 0, rgba(33, 196, 206, .2), transparent 70%), linear-gradient(160deg, var(--m-700), var(--m-800) 60%); }
+  .cert-topo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px clamp(28px, 4vw, 56px); align-items: center; }
+  .certificacoes h2 { scroll-margin-top: 130px; font-size: clamp(40px, 5.4vw, 68px); line-height: 1; letter-spacing: -.035em; }
+  .certificacoes h2 .mao { display: block; margin-top: 10px; font-size: .78em; line-height: 1; letter-spacing: 0; }
+  .cert-abertura { font-size: 20px; line-height: 1.55; color: var(--papel); }
+  .cert-regra { margin-top: 14px; font-size: 17px; line-height: 1.6; color: #cfe0ec; }
+  .cert-regra strong { color: var(--papel); }
+  .cert-regra a, .cert-lista dd a { color: var(--ciano); text-underline-offset: .2em; }
+  .cert-lista { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 3.5vw, 48px); }
+  .cert-lista li { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 3px solid var(--ciano); }
+  .cert-lista h3 { font-size: clamp(26px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -.02em; }
+  .cert-porque { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .cert-porque p:not(.rotulo) { font-size: 18px; line-height: 1.55; color: var(--papel); }
+  .cert-lista dl { margin: 4px 0 0; }
+  .cert-lista dt { margin-top: 12px; font-weight: 600; color: var(--papel); }
+  .cert-lista dd { margin: 4px 0 0; font-size: 17px; line-height: 1.55; color: #cfe0ec; }
+  .cert-lista dd a { display: inline-block; padding: 4px 0; }
+  .cert-lista .nota-link { margin-top: auto; }
+  @media (max-width: 860px) { .cert-topo, .cert-lista { grid-template-columns: 1fr; } }
   .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
