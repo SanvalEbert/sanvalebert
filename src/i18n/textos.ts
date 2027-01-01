@@ -39,7 +39,7 @@ const pt = {
     contratar: 'Contratar',
   } satisfies Record<Pagina, string>,
   inicio: {
-    titulo: 'Sanval Ebert · Inteligência Artificial para quem ensina',
+    titulo: 'Sanval Ebert · Educação, pesquisa, tecnologia e negócios',
     descricao:
       'Professor, pesquisador e coordenador na Universidade SENAI CIMATEC. Pesquisa, resultados dos estudantes e recomendações sobre tecnologia e educação.',
     chamada: ['Inteligência Artificial para', 'quem ensina.'],
@@ -106,7 +106,7 @@ const en: Textos = {
     contratar: 'Hire me',
   },
   inicio: {
-    titulo: 'Sanval Ebert · Artificial Intelligence for those who teach',
+    titulo: 'Sanval Ebert · Education, research, technology and business',
     descricao:
       'Professor, researcher and program coordinator at SENAI CIMATEC University. Research, student achievements and recommendations on technology and education.',
     chamada: ['Artificial Intelligence for', 'those who teach.'],
@@ -171,7 +171,7 @@ const es: Textos = {
     contratar: 'Contratar',
   },
   inicio: {
-    titulo: 'Sanval Ebert · Inteligencia Artificial para quienes enseñan',
+    titulo: 'Sanval Ebert · Educación, investigación, tecnología y negocios',
     descricao:
       'Profesor, investigador y coordinador de carreras en la Universidad SENAI CIMATEC. Investigación, logros de los estudiantes y recomendaciones sobre tecnología y educación.',
     chamada: ['Inteligencia Artificial para', 'quienes enseñan.'],

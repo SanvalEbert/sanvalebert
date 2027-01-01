@@ -4,7 +4,8 @@ import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const cartoes = {
-  inicio: { foto: 'sala-de-aula', foco: '62% 0', pt: ['Inteligência Artificial para quem ensina', 'Educação, pesquisa, tecnologia e negócios'], en: ['Artificial Intelligence for those who teach', 'Education, research, technology and business'], es: ['Inteligencia Artificial para quienes enseñan', 'Educación, investigación, tecnología y negocios'] },
+  // A abertura apresenta o site inteiro; a imersão tem a própria arte. Recorte: partes cortadas da foto (cima, direita, baixo, esquerda).
+  portal: { foto: 'palco-cimatec-microfone', foco: '50% 0', recorte: '0 22.4% 33% 17.1%', pt: ['Ensine, pesquise e inove nos negócios', 'Educação, pesquisa, consultoria e negócios'], en: ['Teach, research and innovate in business', 'Education, research, consulting and business'], es: ['Enseñe, investigue e innove en los negocios', 'Educación, investigación, consultoría y negocios'] },
   sobre: { foto: 'conversa-jaqueta-jeans', foco: '46% 0', pt: ['Sobre mim', 'Trajetória, pesquisas e resultados'], en: ['About me', 'Path, research and results'], es: ['Sobre mí', 'Trayectoria, investigación y resultados'] },
   pesquisa: { foto: 'palco-cimatec-aplausos', foco: '50% 0', pt: ['Radar de Fomento', 'Para pesquisadores'], en: ['Radar de Fomento', 'For researchers'], es: ['Radar de Fomento', 'Para investigadores'] },
   estudantes: { foto: 'palco-cimatec-aplausos', foco: '50% 0', pt: ['Resultados', 'Educação, pesquisa e tecnologia'], en: ['Results', 'Education, research and technology'], es: ['Resultados', 'Educación, investigación y tecnología'] },
@@ -30,9 +31,9 @@ const estilo = `
 
 const navegador = await chromium.launch({ executablePath: process.env.CHROMIUM });
 const pagina = await navegador.newPage({ viewport: { width: 1200, height: 630 } });
-for (const [nome, { foto, foco, ...textos }] of Object.entries(cartoes)) {
+for (const [nome, { foto, foco, recorte = '0', ...textos }] of Object.entries(cartoes)) {
   for (const [idioma, [titulo, apoio]] of Object.entries(textos)) {
-    await pagina.setContent(`<html lang="${idioma}"><style>${estilo}</style><div class="faixa"></div><img class="foto" style="object-position:${foco}" src="${dados(`public/images/${foto}.jpg`, 'image/jpeg')}"><div class="texto"><img class="marca" src="${dados('public/brand/logo-horizontal-compacto-escuro.svg', 'image/svg+xml')}"><div><h1>${titulo}</h1><p>${apoio}</p></div><div class="site">sanvalebert.com.br</div></div></html>`);
+    await pagina.setContent(`<html lang="${idioma}"><style>${estilo}</style><div class="faixa"></div><img class="foto" style="object-position:${foco};object-view-box:inset(${recorte})" src="${dados(`public/images/${foto}.jpg`, 'image/jpeg')}"><div class="texto"><img class="marca" src="${dados('public/brand/logo-horizontal-compacto-escuro.svg', 'image/svg+xml')}"><div><h1>${titulo}</h1><p>${apoio}</p></div><div class="site">sanvalebert.com.br</div></div></html>`);
     await pagina.evaluate(() => document.fonts.ready);
     await pagina.screenshot({ path: `public/images/cartao-${nome}-${idioma}.jpg`, type: 'jpeg', quality: 82 });
   }
