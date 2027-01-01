@@ -102,6 +102,11 @@ export default {
    "resumo": "Microsoft Learn: Trilhas gratuitas da Microsoft sobre nuvem, dados e IA, com preparação para certificações. AWS Skill Builder: Centro de aprendizagem da AWS, com cursos gratuitos de computação em nuvem e IA para todos os níveis. Fortinet Training Institute: Cursos gratuitos de cibersegurança, no seu ritmo: redes seguras, segurança em nuvem, operações com IA e zero trust, com trilha para as certificações NSE. AWS para Startups: Conteúdos, programas e benefícios da AWS para quem está criando uma startup de tecnologia."
   },
   {
+   "titulo": "Certificações Claude que Sanval recomenda",
+   "url": "/dicas/#certificacoes",
+   "resumo": "Quem pode fazer a prova: hoje, só quem trabalha em uma empresa da rede de parceiros do Claude. A prova é em inglês. Os cursos de preparação são gratuitos, também em inglês, e ajudam mesmo quem ainda não pode fazer a prova. Claude Certified Associate: É o ponto de partida para quem quer resolver tarefas do trabalho com o Claude, sem programar. Você aprende a pedir bem e a avaliar a resposta. Claude Certified Developer: É para quem programa e quer colocar o Claude dentro de uma aplicação. Você aprende a dar ferramentas ao modelo e a medir se ele acerta. Claude Certified Architect: É para quem desenha a solução inteira. Você aprende a decidir quais ferramentas o agente usa, quando ele para e quando chama uma pessoa."
+  },
+  {
    "titulo": "No BATV: o que um PDF com texto invisível ensina sobre usar IA",
    "url": "/sobre/#destaques",
    "resumo": "BATV · TV Bahia · Novembro de 2026. Comentei na TV Bahia o caso de um documento com uma camada de texto escondida que tentou induzir a IA do Tribunal de Justiça da Bahia a soltar um acusado de homicídio. A área técnica identificou a manobra, conhecida como prompt injection, e o habeas corpus foi negado. A conversa foi sobre inovar com IA e, ao mesmo tempo, desenvolver pessoas e governança que garantam a segurança."
@@ -314,6 +319,11 @@ export default {
    "resumo": "Microsoft Learn: Free Microsoft learning paths on cloud, data and AI, with certification preparation. AWS Skill Builder: AWS learning center with free cloud computing and AI courses for every level. Fortinet Training Institute: Free self-paced cybersecurity courses: secure networking, cloud security, AI-driven security operations and zero trust, with a path to NSE certifications. AWS for Startups: AWS content, programs and benefits for people building a technology startup."
   },
   {
+   "titulo": "Claude certifications Sanval recommends",
+   "url": "/en/tips/#certificacoes",
+   "resumo": "Who can take the exam: for now, only people who work at a company in the Claude Partner Network. The exam is in English. The preparation courses are free, also in English, and help even those who cannot take the exam yet. Claude Certified Associate: It is the starting point for those who want to handle work tasks with Claude, without coding. You learn to ask well and to assess the answer. Claude Certified Developer: It is for those who code and want to put Claude inside an application. You learn to give the model tools and to measure whether it gets things right. Claude Certified Architect: It is for those who design the whole solution. You learn to decide which tools the agent uses, when it stops and when it calls a person."
+  },
+  {
    "titulo": "On BATV: what a PDF with invisible text teaches about using AI",
    "url": "/en/about/#destaques",
    "resumo": "BATV · TV Bahia · November 2026. On TV Bahia, I discussed the case of a document with a hidden text layer that tried to steer the Bahia Court of Justice’s AI into releasing a murder suspect. The court’s technical team caught the trick, known as prompt injection, and the habeas corpus was denied. We talked about innovating with AI while developing people and governance that keep it safe."
@@ -524,6 +534,11 @@ export default {
    "titulo": "Plataformas de formación que Sanval recomienda",
    "url": "/es/consejos/#plataformas",
    "resumo": "Microsoft Learn: Rutas gratuitas de Microsoft sobre nube, datos e IA, con preparación para certificaciones. AWS Skill Builder: Centro de aprendizaje de AWS, con cursos gratuitos de computación en la nube e IA para todos los niveles. Fortinet Training Institute: Cursos gratuitos de ciberseguridad, a su ritmo: redes seguras, seguridad en la nube, operaciones con IA y zero trust, con ruta hacia las certificaciones NSE. AWS para Startups: Contenidos, programas y beneficios de AWS para quienes están creando una startup de tecnología."
+  },
+  {
+   "titulo": "Certificaciones Claude que Sanval recomienda",
+   "url": "/es/consejos/#certificacoes",
+   "resumo": "Quién puede hacer el examen: hoy, solo quienes trabajan en una empresa de la red de socios de Claude. El examen es en inglés. Los cursos de preparación son gratuitos, también en inglés, y ayudan incluso a quienes todavía no pueden hacer el examen. Claude Certified Associate: Es el punto de partida para quien quiere resolver tareas del trabajo con Claude, sin programar. Usted aprende a pedir bien y a evaluar la respuesta. Claude Certified Developer: Es para quien programa y quiere poner Claude dentro de una aplicación. Usted aprende a darle herramientas al modelo y a medir si acierta. Claude Certified Architect: Es para quien diseña la solución completa. Usted aprende a decidir qué herramientas usa el agente, cuándo se detiene y cuándo llama a una persona."
   },
   {
    "titulo": "En BATV: lo que un PDF con texto invisible enseña sobre el uso de la IA",

@@ -6,6 +6,7 @@ import Base from '../layouts/Base.astro';
 import type { Idioma } from '../data/site';
 import { categorias, noticias } from '../data/noticias';
 import { universidade as uni } from '../data/universidade';
+import { certificacoes as cert } from '../data/certificacoes';
 import CapaPagina from './CapaPagina.astro';
 import ContinuePortal from './ContinuePortal.astro';
 import Carrossel from './Carrossel.astro';
@@ -15,6 +16,7 @@ interface Props { idioma: Idioma }
 
 const { idioma } = Astro.props;
 const i = t(idioma).inicio;
+const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', es: 'se abre en una pestaña nueva' });
 ---
 
 <Base idioma={idioma} pagina="dicas" titulo={`${i.noticiasTitulo} · Sanval Ebert`} descricao={i.noticiasTexto}>
@@ -22,6 +24,7 @@ const i = t(idioma).inicio;
     <CapaPagina idioma={idioma} pagina="dicas" atalhos={[
       { nome: tr(idioma, { pt: 'Cursos de computação', en: 'Computing degrees', es: 'Carreras de computación' }), url: '#cursos' },
       { nome: tr(idioma, { pt: 'Plataformas de treinamento', en: 'Training platforms', es: 'Plataformas de formación' }), url: '#plataformas' },
+      { nome: tr(idioma, { pt: 'Certificações', en: 'Certifications', es: 'Certificaciones' }), url: '#certificacoes' },
     ]}>
       <h1 id="dicas-titulo">{i.noticiasTitulo} <span class="mao">{tr(idioma, { pt: 'do professor Sanval', en: 'from Professor Sanval', es: 'del profesor Sanval' })}</span></h1>
       <p class="abertura">{i.noticiasTexto}</p>
@@ -75,6 +78,32 @@ const i = t(idioma).inicio;
         </li>
       ))}
     </Carrossel>
+
+    <section class="certificacoes" aria-labelledby="certificacoes">
+      <h2 id="certificacoes">{cert.titulo[idioma]}</h2>
+      <p class="cert-abertura">{cert.abertura[idioma]}</p>
+      <p class="cert-regra"><strong>{cert.quemPode[idioma]}</strong> {cert.regra[idioma]} <a href={cert.regrasUrl} rel="noopener" target="_blank">{cert.regrasLink[idioma]}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a></p>
+      <ul class="cert-lista">
+        {cert.itens.map((c) => (
+          <li>
+            <p class="apoio">Anthropic · {tr(idioma, { pt: 'Certificação', en: 'Certification', es: 'Certificación' })}</p>
+            <h3>{c.nome}</h3>
+            <p class="nota-etiquetas">{c.temas[idioma]}</p>
+            <div class="cert-porque">
+              <p class="rotulo destaque">{tr(idioma, { pt: 'Por que recomendo', en: 'Why I recommend it', es: 'Por qué lo recomiendo' })}</p>
+              <p>{c.porque[idioma]}</p>
+            </div>
+            <dl>
+              <dt>{cert.problema[idioma]}</dt>
+              <dd>{c.problema[idioma]}</dd>
+              <dt>{cert.preparo[idioma]}</dt>
+              {c.preparo.map((p) => <dd><a href={p.url} rel="noopener" target="_blank" lang="en">{p.nome}<span class="so-leitor" lang={idioma}> ({novaAba})</span></a></dd>)}
+            </dl>
+            <a class="nota-link" href={cert.url} rel="noopener" target="_blank">{cert.conhecer[idioma]} {c.nome.split(' ').at(-1)}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
     </div>
   </section>
   <ContinuePortal idioma={idioma} pagina="dicas" />
@@ -125,5 +154,22 @@ const i = t(idioma).inicio;
   @media (max-width: 760px) { .nota-curadoria { grid-template-columns: 1fr; } }
 
   .plataformas-titulo { margin-bottom: 32px; }
+
+  .certificacoes { margin-top: clamp(48px, 6vw, 72px); padding-top: clamp(40px, 5vw, 56px); border-top: 1px solid var(--fio); }
+  .cert-abertura { margin-top: 16px; max-width: 38em; font-size: 19px; line-height: 1.6; color: #cfe0ec; }
+  .cert-regra { margin-top: 14px; max-width: 46em; font-size: 17px; line-height: 1.65; color: var(--nevoa); }
+  .cert-regra strong { color: var(--papel); }
+  .cert-regra a, .cert-lista dd a { color: var(--ciano); text-underline-offset: .2em; }
+  .cert-lista { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 3.5vw, 48px); }
+  .cert-lista li { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 3px solid var(--ciano); }
+  .cert-lista h3 { font-size: clamp(26px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -.02em; }
+  .cert-porque { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+  .cert-porque p:not(.rotulo) { font-size: 18px; line-height: 1.55; color: var(--papel); }
+  .cert-lista dl { margin: 4px 0 0; }
+  .cert-lista dt { margin-top: 12px; font-weight: 600; color: var(--papel); }
+  .cert-lista dd { margin: 4px 0 0; font-size: 17px; line-height: 1.55; color: #cfe0ec; }
+  .cert-lista dd a { display: inline-block; padding: 4px 0; }
+  .cert-lista .nota-link { margin-top: auto; }
+  @media (max-width: 860px) { .cert-lista { grid-template-columns: 1fr; } }
   .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
