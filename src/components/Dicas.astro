@@ -63,17 +63,18 @@ const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', e
 
     <section class="certificacoes" aria-labelledby="certificacoes">
       <div class="cert-topo">
-        <h2 id="certificacoes">{cert.titulo[idioma]} <span class="mao">{cert.recomendo[idioma]}</span></h2>
+        <p class="rotulo destaque">{tr(idioma, { pt: 'Inteligência artificial', en: 'Artificial intelligence', es: 'Inteligencia artificial' })}</p>
+        <h2 id="certificacoes">{cert.titulo[idioma]} <span class="mao risco">{cert.recomendo[idioma]}</span></h2>
         <p class="cert-abertura">{cert.resumo[idioma]}</p>
         <p class="cert-regra"><strong>{cert.quemPode[idioma]}</strong> {cert.regraCurta[idioma]}</p>
       </div>
-      <ul class="cert-lista">
+      <ul class="produtos-lista cert-lista">
         {cert.itens.map((c, k) => (
           <li>
-            <button type="button" popovertarget={`cert-${k}`} aria-haspopup="dialog">
+            <button type="button" class="produto" popovertarget={`cert-${k}`} aria-haspopup="dialog">
               <strong>{c.nome}</strong>
               <span>{c.temas[idioma]}</span>
-              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              <svg class="ir" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
             </button>
           </li>
         ))}
@@ -139,7 +140,7 @@ const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', e
   h1 .mao { display: block; font-size: 1.05em; line-height: 1; }
   .uni-recomendo { align-self: flex-start; font-size: clamp(38px, 4vw, 52px); line-height: 1; transform: rotate(-3deg); }
   /* Risco à mão sob a recomendação. */
-  .uni-recomendo::after { content: ""; display: block; height: 8px; border-bottom: 3px solid currentColor; border-radius: 0 0 60% 40% / 0 0 100% 60%; }
+  .uni-recomendo::after, .risco::after { content: ""; display: block; height: 8px; border-bottom: 3px solid currentColor; border-radius: 0 0 60% 40% / 0 0 100% 60%; }
   .uni-indicadores { margin: 8px 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
   .uni-indicadores div { padding-top: 14px; border-top: 1px solid rgba(33, 196, 206, .35); }
   .uni-indicadores dt { font-size: clamp(30px, 3vw, 40px); font-weight: 700; letter-spacing: -.03em; line-height: 1; color: var(--papel); }
@@ -167,20 +168,19 @@ const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', e
 
   .plataformas-titulo { margin-bottom: 32px; }
 
-  /* Destaque resumido; as informações completas ficam no painel lateral. */
-  .certificacoes { margin-bottom: clamp(48px, 6vw, 72px); padding: clamp(24px, 3.2vw, 40px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px clamp(28px, 4vw, 56px); align-items: center; border-radius: 24px; border: 1px solid rgba(33, 196, 206, .45); background: radial-gradient(90% 90% at 0 0, rgba(33, 196, 206, .2), transparent 70%), linear-gradient(160deg, var(--m-700), var(--m-800) 60%); }
-  .certificacoes h2 { scroll-margin-top: 130px; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.02; letter-spacing: -.03em; }
-  .certificacoes h2 .mao { display: block; margin-top: 6px; font-size: .8em; line-height: 1; letter-spacing: 0; }
-  .cert-abertura { margin-top: 16px; font-size: 18px; line-height: 1.55; color: var(--papel); }
+  /* Mesmo formato da seção da graduação; as informações completas ficam no painel lateral. */
+  .certificacoes { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px clamp(32px, 5vw, 72px); align-items: center; margin-bottom: clamp(48px, 6vw, 72px); padding-bottom: clamp(40px, 5vw, 56px); border-bottom: 1px solid var(--fio); }
+  .certificacoes h2 { scroll-margin-top: 150px; margin-top: 16px; font-size: clamp(28px, 3vw, 40px); line-height: 1.1; letter-spacing: -.02em; }
+  .certificacoes h2 .mao { display: block; width: fit-content; margin-top: 18px; font-size: clamp(38px, 4vw, 52px); line-height: 1; letter-spacing: 0; transform: rotate(-3deg); }
+  .cert-abertura { margin-top: 20px; max-width: 34em; font-size: 17px; line-height: 1.65; color: #cfe0ec; }
   .cert-regra { margin-top: 12px; font-size: 16px; line-height: 1.6; color: #cfe0ec; }
   .cert-regra strong { color: var(--papel); }
   .cert-regra a, .cert-painel dd a { color: var(--ciano); text-underline-offset: .2em; }
-  .cert-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-  .cert-lista button { position: relative; width: 100%; min-height: 76px; padding: 14px 60px 14px 20px; display: grid; gap: 4px; text-align: left; font: inherit; color: var(--papel); background: rgba(5, 18, 31, .55); border: 1px solid transparent; border-radius: 14px; cursor: pointer; }
-  .cert-lista button:hover { border-color: var(--ciano); background: var(--m-950); }
-  .cert-lista strong { font-size: 19px; line-height: 1.25; }
-  .cert-lista button span { font-size: 16px; color: var(--nevoa); }
-  .cert-lista svg { position: absolute; right: 20px; top: 50%; translate: 0 -50%; color: var(--ciano); }
+  /* Mesmo botão dos cursos; o contorno na cor da marca é o destaque. */
+  .cert-lista .produto { width: 100%; text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--marca); }
+  .cert-lista .produto:hover, .cert-lista .produto:focus-visible { background: var(--marca); color: var(--m-950); }
+  .cert-lista .produto:hover :is(span, .ir), .cert-lista .produto:focus-visible :is(span, .ir) { color: var(--m-950); }
+  .cert-lista .produto:hover .ir { transform: translateX(5px); }
 
   .cert-painel { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(480px, 100vw); height: 100dvh; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: clamp(24px, 5vw, 40px); border: 0; border-left: 3px solid var(--ciano); background: var(--m-800); color: var(--papel); }
   .cert-painel::backdrop { background: rgba(5, 18, 31, .7); }
