@@ -1,7 +1,7 @@
 import type { Idioma, Pagina } from './site';
 
-/** Páginas com imagem própria ao compartilhar o link; as demais usam a da abertura. */
-const proprias: Pagina[] = ['inicio', 'sobre', 'pesquisa', 'estudantes', 'palestras', 'servicos', 'dicas'];
+/** Páginas com imagem própria ao compartilhar o link; as demais usam a do portal, que é a da abertura. */
+const proprias: Pagina[] = ['sobre', 'pesquisa', 'estudantes', 'palestras', 'servicos', 'dicas'];
 
 /**
  * Imagem de 1200 x 630 px, gerada por scripts/imagens-compartilhar.mjs (menos a da imersão).
@@ -9,4 +9,4 @@ const proprias: Pagina[] = ['inicio', 'sobre', 'pesquisa', 'estudantes', 'palest
  */
 export const imagemCompartilhar = (pagina: Pagina, idioma: Idioma) => pagina === 'imersao'
   ? `images/compartilhar-imersao-${idioma}.jpg`
-  : `images/cartao-${proprias.includes(pagina) ? pagina : 'inicio'}-${idioma}.jpg`;
+  : `images/cartao-${proprias.includes(pagina) ? pagina : 'portal'}-${idioma}.jpg`;
