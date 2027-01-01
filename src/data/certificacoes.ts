@@ -19,11 +19,17 @@ const curso = (nome: string, rota: string): Curso => ({ nome, url: `https://acad
 export const certificacoes = {
   titulo: { pt: 'Certificações Claude', en: 'Claude certifications', es: 'Certificaciones Claude' } as Texto,
   recomendo: { pt: 'que eu recomendo', en: 'I recommend', es: 'que yo recomiendo' } as Texto,
-  abertura: {
-    pt: 'Comece pelo problema que você quer resolver. Depois escolha a trilha e a certificação que combinam com ele.',
-    en: 'Start with the problem you want to solve. Then choose the path and the certification that fit it.',
-    es: 'Empiece por el problema que quiere resolver. Después elija la ruta y la certificación que se ajustan a él.',
+  resumo: {
+    pt: 'Escolha uma certificação para ver por que recomendo, que problema ela ajuda a resolver e como se preparar.',
+    en: 'Choose a certification to see why I recommend it, which problem it helps solve and how to prepare.',
+    es: 'Elija una certificación para ver por qué la recomiendo, qué problema ayuda a resolver y cómo prepararse.',
   } as Texto,
+  regraCurta: {
+    pt: 'hoje, só quem trabalha em uma empresa da rede de parceiros do Claude. Os cursos de preparação são gratuitos e abertos.',
+    en: 'for now, only people who work at a company in the Claude Partner Network. The preparation courses are free and open.',
+    es: 'hoy, solo quienes trabajan en una empresa de la red de socios de Claude. Los cursos de preparación son gratuitos y abiertos.',
+  } as Texto,
+  fechar: { pt: 'Fechar', en: 'Close', es: 'Cerrar' } as Texto,
   quemPode: { pt: 'Quem pode fazer a prova:', en: 'Who can take the exam:', es: 'Quién puede hacer el examen:' } as Texto,
   regra: {
     pt: 'hoje, só quem trabalha em uma empresa da rede de parceiros do Claude. A prova é em inglês. Os cursos de preparação são gratuitos, também em inglês, e ajudam mesmo quem ainda não pode fazer a prova.',
