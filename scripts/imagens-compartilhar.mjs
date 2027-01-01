@@ -4,8 +4,9 @@ import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
 
 const cartoes = {
-  // A abertura apresenta o site inteiro; a imersão tem a própria arte. Recorte: partes cortadas da foto (cima, direita, baixo, esquerda).
-  portal: { foto: 'palco-cimatec-microfone', foco: '50% 0', recorte: '0 22.4% 33% 17.1%', pt: ['Ensine, pesquise e inove nos negócios', 'Educação, pesquisa, consultoria e negócios'], en: ['Teach, research and innovate in business', 'Education, research, consulting and business'], es: ['Enseñe, investigue e innove en los negocios', 'Educación, investigación, consultoría y negocios'] },
+  // A abertura apresenta Sanval, com o nome em destaque e as áreas no lugar do endereço.
+  // Recorte: partes cortadas da foto (cima, direita, baixo, esquerda).
+  portal: { foto: 'palco-cimatec-microfone', foco: '50% 0', recorte: '0 22.4% 33% 17.1%', pt: ['Sanval Ebert', 'Conheça meu trabalho', 'Educação, pesquisa e tecnologia'], en: ['Sanval Ebert', 'Get to know my work', 'Education, research and technology'], es: ['Sanval Ebert', 'Conozca mi trabajo', 'Educación, investigación y tecnología'] },
   sobre: { foto: 'conversa-jaqueta-jeans', foco: '46% 0', pt: ['Sobre mim', 'Trajetória, pesquisas e resultados'], en: ['About me', 'Path, research and results'], es: ['Sobre mí', 'Trayectoria, investigación y resultados'] },
   pesquisa: { foto: 'palco-cimatec-aplausos', foco: '50% 0', pt: ['Radar de Fomento', 'Para pesquisadores'], en: ['Radar de Fomento', 'For researchers'], es: ['Radar de Fomento', 'Para investigadores'] },
   estudantes: { foto: 'palco-cimatec-aplausos', foco: '50% 0', pt: ['Resultados', 'Educação, pesquisa e tecnologia'], en: ['Results', 'Education, research and technology'], es: ['Resultados', 'Educación, investigación y tecnología'] },
@@ -24,6 +25,8 @@ const estilo = `
   .texto { position: absolute; left: 65px; top: 60px; bottom: 60px; width: 670px; display: flex; flex-direction: column; justify-content: space-between; }
   .marca { width: 285px; align-self: flex-start; }
   h1 { font-size: 70px; line-height: 1.1; letter-spacing: -.025em; font-weight: 750; text-wrap: balance; }
+  .nome h1 { font-size: 100px; }
+  .nome .marca { width: 110px; }
   p { text-wrap: balance; margin-top: 26px; font-family: Caveat; font-size: 45px; line-height: 1.1; font-weight: 600; color: #21c4ce; }
   .site { font-size: 23px; color: #b9c9d8; }
   .foto { position: absolute; top: 0; right: 0; width: 455px; height: 630px; object-fit: cover; clip-path: polygon(77px 0, 100% 0, 100% 100%, 0 100%); }
@@ -32,8 +35,8 @@ const estilo = `
 const navegador = await chromium.launch({ executablePath: process.env.CHROMIUM });
 const pagina = await navegador.newPage({ viewport: { width: 1200, height: 630 } });
 for (const [nome, { foto, foco, recorte = '0', ...textos }] of Object.entries(cartoes)) {
-  for (const [idioma, [titulo, apoio]] of Object.entries(textos)) {
-    await pagina.setContent(`<html lang="${idioma}"><style>${estilo}</style><div class="faixa"></div><img class="foto" style="object-position:${foco};object-view-box:inset(${recorte})" src="${dados(`public/images/${foto}.jpg`, 'image/jpeg')}"><div class="texto"><img class="marca" src="${dados('public/brand/logo-horizontal-compacto-escuro.svg', 'image/svg+xml')}"><div><h1>${titulo}</h1><p>${apoio}</p></div><div class="site">sanvalebert.com.br</div></div></html>`);
+  for (const [idioma, [titulo, apoio, areas]] of Object.entries(textos)) {
+    await pagina.setContent(`<html lang="${idioma}"><style>${estilo}</style><div class="faixa"></div><img class="foto" style="object-position:${foco};object-view-box:inset(${recorte})" src="${dados(`public/images/${foto}.jpg`, 'image/jpeg')}"><div class="texto${areas ? ' nome' : ''}"><img class="marca" src="${dados(`public/brand/${areas ? 'simbolo' : 'logo-horizontal-compacto'}-escuro.svg`, 'image/svg+xml')}"><div><h1>${titulo}</h1><p>${apoio}</p></div><div class="site">${areas ?? 'sanvalebert.com.br'}</div></div></html>`);
     await pagina.evaluate(() => document.fonts.ready);
     await pagina.screenshot({ path: `public/images/cartao-${nome}-${idioma}.jpg`, type: 'jpeg', quality: 82 });
   }
