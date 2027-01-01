@@ -105,7 +105,7 @@ test('seletor de idioma mostra as siglas PT, EN e ES com o idioma atual marcado'
 
 test('a versão em espanhol traduz a abertura, Sobre mí, Consejos e o San', async ({ page }) => {
   await abrir(page, '/es/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('quienes enseñan');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Educación, investigación y tecnología');
   await expect(page.getByRole('button', { name: /^Para investigadores/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /Pregunte a San/ })).toBeVisible();
   await expect(page.locator('main')).not.toContainText(/Conheça|Pesquisa e publicações|Dicas e treinamentos/);
