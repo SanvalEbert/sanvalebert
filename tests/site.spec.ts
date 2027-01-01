@@ -738,7 +738,7 @@ test('dicas e treinamentos passam sozinhas em carrossel, com setas para voltar',
 });
 
 test('certificações informam quem pode fazer a prova e levam às páginas oficiais', async ({ page }) => {
-  for (const [rota, titulo, regra] of [['/dicas/', 'Certificações que recomendo', 'rede de parceiros'], ['/en/tips/', 'Certifications I recommend', 'Partner Network'], ['/es/consejos/', 'Certificaciones que recomiendo', 'red de socios']]) {
+  for (const [rota, titulo, regra] of [['/dicas/', 'Certificações Claude que eu recomendo', 'rede de parceiros'], ['/en/tips/', 'Claude certifications I recommend', 'Partner Network'], ['/es/consejos/', 'Certificaciones Claude que yo recomiendo', 'red de socios']]) {
     await abrir(page, rota);
     const secao = page.getByRole('region', { name: titulo });
     await expect(secao).toContainText(regra);

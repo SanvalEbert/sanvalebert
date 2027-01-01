@@ -17,11 +17,12 @@ const pagina = 'https://anthropic-partners.skilljar.com/page/partner-certificati
 const curso = (nome: string, rota: string): Curso => ({ nome, url: `https://academy.claude.com/courses/${rota}` });
 
 export const certificacoes = {
-  titulo: { pt: 'Certificações que recomendo', en: 'Certifications I recommend', es: 'Certificaciones que recomiendo' } as Texto,
+  titulo: { pt: 'Certificações Claude', en: 'Claude certifications', es: 'Certificaciones Claude' } as Texto,
+  recomendo: { pt: 'que eu recomendo', en: 'I recommend', es: 'que yo recomiendo' } as Texto,
   abertura: {
-    pt: 'Comece pelo problema que você quer resolver. Depois escolha a trilha e a certificação Claude que combina com ele.',
-    en: 'Start with the problem you want to solve. Then choose the path and the Claude certification that fit it.',
-    es: 'Empiece por el problema que quiere resolver. Después elija la ruta y la certificación Claude que se ajustan a él.',
+    pt: 'Comece pelo problema que você quer resolver. Depois escolha a trilha e a certificação que combinam com ele.',
+    en: 'Start with the problem you want to solve. Then choose the path and the certification that fit it.',
+    es: 'Empiece por el problema que quiere resolver. Después elija la ruta y la certificación que se ajustan a él.',
   } as Texto,
   quemPode: { pt: 'Quem pode fazer a prova:', en: 'Who can take the exam:', es: 'Quién puede hacer el examen:' } as Texto,
   regra: {
@@ -33,7 +34,7 @@ export const certificacoes = {
   regrasUrl: 'https://anthropic-partners.skilljar.com/page/faq-certifications',
   problema: { pt: 'O problema', en: 'The problem', es: 'El problema' } as Texto,
   preparo: { pt: 'Como se preparar', en: 'How to prepare', es: 'Cómo prepararse' } as Texto,
-  conhecer: { pt: 'Conhecer a certificação', en: 'See the certification', es: 'Conocer la certificación' } as Texto,
+  conhecer: { pt: 'Certificação', en: 'Certification:', es: 'Certificación' } as Texto,
   url: pagina,
   itens: [
     {
@@ -49,7 +50,7 @@ export const certificacoes = {
     },
     {
       nome: 'Claude Certified Developer',
-      temas: { pt: 'API do Claude · Ferramentas · Testes', en: 'Claude API · Tools · Testing', es: 'API de Claude · Herramientas · Pruebas' },
+      temas: { pt: 'API · Ferramentas · Testes', en: 'API · Tools · Testing', es: 'API · Herramientas · Pruebas' },
       porque: {
         pt: 'É para quem programa e quer colocar o Claude dentro de uma aplicação. Você aprende a dar ferramentas ao modelo e a medir se ele acerta.',
         en: 'It is for those who code and want to put Claude inside an application. You learn to give the model tools and to measure whether it gets things right.',
