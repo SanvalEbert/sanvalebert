@@ -66,7 +66,7 @@ const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', e
         <p class="rotulo destaque">{tr(idioma, { pt: 'Inteligência artificial', en: 'Artificial intelligence', es: 'Inteligencia artificial' })}</p>
         <h2 id="certificacoes">{cert.titulo[idioma]} <span class="mao risco">{cert.recomendo[idioma]}</span></h2>
         <p class="cert-abertura">{cert.resumo[idioma]}</p>
-        <p class="cert-regra"><strong>{cert.quemPode[idioma]}</strong> {cert.regraCurta[idioma]}</p>
+        <p class="cert-regra">{cert.cursosCurto[idioma]}</p>
       </div>
       <ul class="produtos-lista cert-lista">
         {cert.itens.map((c, k) => (
@@ -94,7 +94,7 @@ const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', e
             <dt>{cert.preparo[idioma]}</dt>
             {c.preparo.map((p) => <dd><a href={p.url} rel="noopener" target="_blank" lang="en">{p.nome}<span class="so-leitor" lang={idioma}> ({novaAba})</span></a></dd>)}
           </dl>
-          <p class="cert-regra"><strong>{cert.quemPode[idioma]}</strong> {cert.regra[idioma]} <a href={cert.regrasUrl} rel="noopener" target="_blank">{cert.regrasLink[idioma]}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a></p>
+          <p class="cert-regra">{cert.cursos[idioma]} <a href={cert.regrasUrl} rel="noopener" target="_blank">{cert.regrasLink[idioma]}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a></p>
           <a class="nota-link" href={cert.url} rel="noopener" target="_blank">{cert.conhecer[idioma]} {c.nome.split(' ').at(-1)}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a>
         </div>
       ))}
@@ -174,7 +174,6 @@ const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', e
   .certificacoes h2 .mao { display: block; width: fit-content; margin-top: 18px; font-size: clamp(38px, 4vw, 52px); line-height: 1; letter-spacing: 0; transform: rotate(-3deg); }
   .cert-abertura { margin-top: 20px; max-width: 34em; font-size: 17px; line-height: 1.65; color: #cfe0ec; }
   .cert-regra { margin-top: 12px; font-size: 16px; line-height: 1.6; color: #cfe0ec; }
-  .cert-regra strong { color: var(--papel); }
   .cert-regra a, .cert-painel dd a { color: var(--ciano); text-underline-offset: .2em; }
   /* Mesmo botão dos cursos; o contorno na cor da marca é o destaque. */
   .cert-lista .produto { width: 100%; text-align: left; font: inherit; cursor: pointer; border: 1px solid var(--marca); }

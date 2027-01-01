@@ -738,17 +738,17 @@ test('dicas e treinamentos passam sozinhas em carrossel, com setas para voltar',
 });
 
 test('certificações ficam resumidas e abrem o painel lateral com os links oficiais', async ({ page }) => {
-  for (const [rota, titulo, regra, fechar] of [['/dicas/', 'Certificações Claude que eu recomendo', 'rede de parceiros', 'Fechar'], ['/en/tips/', 'Claude certifications I recommend', 'Partner Network', 'Close'], ['/es/consejos/', 'Certificaciones Claude que yo recomiendo', 'red de socios', 'Cerrar']]) {
+  for (const [rota, titulo, regra, fechar] of [['/dicas/', 'Certificações Claude que eu recomendo', /rede de parceiros|quem pode fazer/i, 'Fechar'], ['/en/tips/', 'Claude certifications I recommend', /partner network|who can take/i, 'Close'], ['/es/consejos/', 'Certificaciones Claude que yo recomiendo', /red de socios|quién puede hacer/i, 'Cerrar']] as [string, string, RegExp, string][]) {
     await abrir(page, rota);
     const secao = page.getByRole('region', { name: titulo });
-    await expect(secao.locator('.cert-topo')).toContainText(regra);
+    await expect(secao.locator('.cert-topo')).not.toContainText(regra);
     for (const nome of ['Claude Certified Associate', 'Claude Certified Developer', 'Claude Certified Architect']) {
       const botao = secao.getByRole('button', { name: nome });
       const painel = page.getByRole('dialog', { name: nome });
       await expect(painel).toBeHidden();
       await botao.click();
       await expect(painel).toBeVisible();
-      await expect(painel).toContainText(regra);
+      await expect(painel).not.toContainText(regra);
       for (const elo of await painel.getByRole('link').all()) await expect(elo).toHaveAttribute('href', /^https:\/\/(academy\.claude\.com|anthropic-partners\.skilljar\.com)\//);
       if (nome.endsWith('Associate')) await page.keyboard.press('Escape');
       else await painel.getByRole('button', { name: fechar }).click();
