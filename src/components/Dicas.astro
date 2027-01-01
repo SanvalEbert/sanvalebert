@@ -64,31 +64,39 @@ const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', e
     <section class="certificacoes" aria-labelledby="certificacoes">
       <div class="cert-topo">
         <h2 id="certificacoes">{cert.titulo[idioma]} <span class="mao">{cert.recomendo[idioma]}</span></h2>
-        <div>
-          <p class="cert-abertura">{cert.abertura[idioma]}</p>
-          <p class="cert-regra"><strong>{cert.quemPode[idioma]}</strong> {cert.regra[idioma]} <a href={cert.regrasUrl} rel="noopener" target="_blank">{cert.regrasLink[idioma]}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a></p>
-        </div>
+        <p class="cert-abertura">{cert.resumo[idioma]}</p>
+        <p class="cert-regra"><strong>{cert.quemPode[idioma]}</strong> {cert.regraCurta[idioma]}</p>
       </div>
       <ul class="cert-lista">
-        {cert.itens.map((c) => (
+        {cert.itens.map((c, k) => (
           <li>
-            <p class="apoio">Anthropic · {tr(idioma, { pt: 'Certificação', en: 'Certification', es: 'Certificación' })}</p>
-            <h3>{c.nome}</h3>
-            <p class="nota-etiquetas">{c.temas[idioma]}</p>
-            <div class="cert-porque">
-              <p class="rotulo destaque">{tr(idioma, { pt: 'Por que recomendo', en: 'Why I recommend it', es: 'Por qué lo recomiendo' })}</p>
-              <p>{c.porque[idioma]}</p>
-            </div>
-            <dl>
-              <dt>{cert.problema[idioma]}</dt>
-              <dd>{c.problema[idioma]}</dd>
-              <dt>{cert.preparo[idioma]}</dt>
-              {c.preparo.map((p) => <dd><a href={p.url} rel="noopener" target="_blank" lang="en">{p.nome}<span class="so-leitor" lang={idioma}> ({novaAba})</span></a></dd>)}
-            </dl>
-            <a class="nota-link" href={cert.url} rel="noopener" target="_blank">{cert.conhecer[idioma]} {c.nome.split(' ').at(-1)}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a>
+            <button type="button" popovertarget={`cert-${k}`} aria-haspopup="dialog">
+              <strong>{c.nome}</strong>
+              <span>{c.temas[idioma]}</span>
+              <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+            </button>
           </li>
         ))}
       </ul>
+      {/* Painel lateral de cada certificação: nativo (popover), abre sem script e fecha com Esc ou clique fora. */}
+      {cert.itens.map((c, k) => (
+        <div class="cert-painel" id={`cert-${k}`} popover role="dialog" aria-labelledby={`cert-${k}-nome`}>
+          <button type="button" class="cert-fechar" popovertarget={`cert-${k}`} popovertargetaction="hide" autofocus>{cert.fechar[idioma]} <span aria-hidden="true">×</span></button>
+          <p class="apoio">Anthropic · {tr(idioma, { pt: 'Certificação', en: 'Certification', es: 'Certificación' })}</p>
+          <h3 id={`cert-${k}-nome`}>{c.nome}</h3>
+          <p class="nota-etiquetas">{c.temas[idioma]}</p>
+          <p class="rotulo destaque">{tr(idioma, { pt: 'Por que recomendo', en: 'Why I recommend it', es: 'Por qué lo recomiendo' })}</p>
+          <p class="cert-porque">{c.porque[idioma]}</p>
+          <dl>
+            <dt>{cert.problema[idioma]}</dt>
+            <dd>{c.problema[idioma]}</dd>
+            <dt>{cert.preparo[idioma]}</dt>
+            {c.preparo.map((p) => <dd><a href={p.url} rel="noopener" target="_blank" lang="en">{p.nome}<span class="so-leitor" lang={idioma}> ({novaAba})</span></a></dd>)}
+          </dl>
+          <p class="cert-regra"><strong>{cert.quemPode[idioma]}</strong> {cert.regra[idioma]} <a href={cert.regrasUrl} rel="noopener" target="_blank">{cert.regrasLink[idioma]}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a></p>
+          <a class="nota-link" href={cert.url} rel="noopener" target="_blank">{cert.conhecer[idioma]} {c.nome.split(' ').at(-1)}<span class="so-leitor"> ({novaAba})</span> <span aria-hidden="true">↗</span></a>
+        </div>
+      ))}
     </section>
 
     <h2 id="plataformas" class="plataformas-titulo">{tr(idioma, { pt: 'Plataformas que recomendo', en: 'Platforms I recommend', es: 'Plataformas que recomiendo' })}</h2>
@@ -159,25 +167,39 @@ const novaAba = tr(idioma, { pt: 'abre em nova aba', en: 'opens in a new tab', e
 
   .plataformas-titulo { margin-bottom: 32px; }
 
-  /* Destaque: painel próprio, mais claro que o fundo da página. */
-  .certificacoes { margin-bottom: clamp(48px, 6vw, 72px); padding: clamp(28px, 4.5vw, 60px); border-radius: 24px; border: 1px solid rgba(33, 196, 206, .45); background: radial-gradient(90% 70% at 0 0, rgba(33, 196, 206, .2), transparent 70%), linear-gradient(160deg, var(--m-700), var(--m-800) 60%); }
-  .cert-topo { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px clamp(28px, 4vw, 56px); align-items: center; }
-  .certificacoes h2 { scroll-margin-top: 130px; font-size: clamp(40px, 5.4vw, 68px); line-height: 1; letter-spacing: -.035em; }
-  .certificacoes h2 .mao { display: block; margin-top: 10px; font-size: .78em; line-height: 1; letter-spacing: 0; }
-  .cert-abertura { font-size: 20px; line-height: 1.55; color: var(--papel); }
-  .cert-regra { margin-top: 14px; font-size: 17px; line-height: 1.6; color: #cfe0ec; }
+  /* Destaque resumido; as informações completas ficam no painel lateral. */
+  .certificacoes { margin-bottom: clamp(48px, 6vw, 72px); padding: clamp(24px, 3.2vw, 40px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 28px clamp(28px, 4vw, 56px); align-items: center; border-radius: 24px; border: 1px solid rgba(33, 196, 206, .45); background: radial-gradient(90% 90% at 0 0, rgba(33, 196, 206, .2), transparent 70%), linear-gradient(160deg, var(--m-700), var(--m-800) 60%); }
+  .certificacoes h2 { scroll-margin-top: 130px; font-size: clamp(32px, 3.6vw, 46px); line-height: 1.02; letter-spacing: -.03em; }
+  .certificacoes h2 .mao { display: block; margin-top: 6px; font-size: .8em; line-height: 1; letter-spacing: 0; }
+  .cert-abertura { margin-top: 16px; font-size: 18px; line-height: 1.55; color: var(--papel); }
+  .cert-regra { margin-top: 12px; font-size: 16px; line-height: 1.6; color: #cfe0ec; }
   .cert-regra strong { color: var(--papel); }
-  .cert-regra a, .cert-lista dd a { color: var(--ciano); text-underline-offset: .2em; }
-  .cert-lista { list-style: none; margin: 36px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(28px, 3.5vw, 48px); }
-  .cert-lista li { display: flex; flex-direction: column; gap: 12px; padding-top: 20px; border-top: 3px solid var(--ciano); }
-  .cert-lista h3 { font-size: clamp(26px, 2.4vw, 32px); line-height: 1.1; letter-spacing: -.02em; }
-  .cert-porque { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
-  .cert-porque p:not(.rotulo) { font-size: 18px; line-height: 1.55; color: var(--papel); }
-  .cert-lista dl { margin: 4px 0 0; }
-  .cert-lista dt { margin-top: 12px; font-weight: 600; color: var(--papel); }
-  .cert-lista dd { margin: 4px 0 0; font-size: 17px; line-height: 1.55; color: #cfe0ec; }
-  .cert-lista dd a { display: inline-block; padding: 4px 0; }
-  .cert-lista .nota-link { margin-top: auto; }
-  @media (max-width: 860px) { .cert-topo, .cert-lista { grid-template-columns: 1fr; } }
+  .cert-regra a, .cert-painel dd a { color: var(--ciano); text-underline-offset: .2em; }
+  .cert-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .cert-lista button { position: relative; width: 100%; min-height: 76px; padding: 14px 60px 14px 20px; display: grid; gap: 4px; text-align: left; font: inherit; color: var(--papel); background: rgba(5, 18, 31, .55); border: 1px solid transparent; border-radius: 14px; cursor: pointer; }
+  .cert-lista button:hover { border-color: var(--ciano); background: var(--m-950); }
+  .cert-lista strong { font-size: 19px; line-height: 1.25; }
+  .cert-lista button span { font-size: 16px; color: var(--nevoa); }
+  .cert-lista svg { position: absolute; right: 20px; top: 50%; translate: 0 -50%; color: var(--ciano); }
+
+  .cert-painel { position: fixed; inset: 0 0 0 auto; margin: 0; width: min(480px, 100vw); height: 100dvh; max-height: none; overflow-y: auto; overscroll-behavior: contain; padding: clamp(24px, 5vw, 40px); border: 0; border-left: 3px solid var(--ciano); background: var(--m-800); color: var(--papel); }
+  .cert-painel::backdrop { background: rgba(5, 18, 31, .7); }
+  .cert-painel h3 { margin-top: 8px; font-size: 34px; line-height: 1.08; letter-spacing: -.025em; }
+  .cert-painel .nota-etiquetas { margin-top: 10px; }
+  .cert-painel .rotulo { margin-top: 24px; }
+  .cert-porque { margin-top: 8px; font-size: 19px; line-height: 1.55; }
+  .cert-painel dl { margin: 8px 0 0; }
+  .cert-painel dt { margin-top: 16px; font-weight: 600; }
+  .cert-painel dd { margin: 4px 0 0; font-size: 17px; line-height: 1.55; color: #cfe0ec; }
+  .cert-painel dd a { display: inline-block; padding: 4px 0; }
+  .cert-painel .cert-regra { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--fio); }
+  .cert-painel .nota-link { display: inline-block; margin-top: 12px; }
+  .cert-fechar { float: right; min-height: 44px; margin: -8px -8px 8px 16px; padding: 8px 16px; font: inherit; font-weight: 600; color: var(--papel); background: var(--m-700); border: 0; border-radius: 999px; cursor: pointer; }
+  .cert-fechar:hover { background: var(--ciano); color: var(--m-950); }
+  @media (prefers-reduced-motion: no-preference) {
+    .cert-painel:popover-open { animation: cert-entra .28s ease-out; }
+    @keyframes cert-entra { from { transform: translateX(100%); } }
+  }
+  @media (max-width: 860px) { .certificacoes { grid-template-columns: 1fr; } }
   .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>
